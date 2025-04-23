@@ -1,9 +1,10 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import {
-  Bar,
-  BarChart,
+  LineChart,
+  Line,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -11,7 +12,7 @@ import {
   YAxis,
   Legend
 } from 'recharts';
-import { BarChart as BarChartIcon } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
 import NoImageFallback from '../common/NoImageFallback';
 
@@ -39,14 +40,6 @@ const PiratedLinksBarChart = () => {
     if (platforms.has(item.name)) {
       const platform = platforms.get(item.name);
       platform.enforced = item.link_count;
-    } else {
-      platforms.set(item.name, { 
-        name: item.name,
-        detected: 0,
-        enforced: item.link_count,
-        removed: 0,
-        color: item.color_code
-      });
     }
   });
   
@@ -55,14 +48,6 @@ const PiratedLinksBarChart = () => {
     if (platforms.has(item.name)) {
       const platform = platforms.get(item.name);
       platform.removed = item.link_count;
-    } else {
-      platforms.set(item.name, { 
-        name: item.name,
-        detected: 0,
-        enforced: 0,
-        removed: item.link_count,
-        color: item.color_code
-      });
     }
   });
   
@@ -75,7 +60,7 @@ const PiratedLinksBarChart = () => {
       <Card className="h-full flex flex-col">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center">
-            <BarChartIcon className="h-5 w-5 mr-2" />
+            <TrendingUp className="h-5 w-5 mr-2" />
             Top Pirated Platforms
           </CardTitle>
         </CardHeader>
@@ -90,7 +75,7 @@ const PiratedLinksBarChart = () => {
     <Card className="h-full flex flex-col">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center">
-          <BarChartIcon className="h-5 w-5 mr-2" />
+          <TrendingUp className="h-5 w-5 mr-2" />
           Top Pirated Platforms
         </CardTitle>
       </CardHeader>
@@ -104,38 +89,61 @@ const PiratedLinksBarChart = () => {
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
+              <LineChart
                 data={chartData}
-                margin={{ top: 5, right: 20, left: 10, bottom: 20 }}
-                layout="vertical"
+                margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
               >
-                <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                <XAxis type="number" fontSize={12} />
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
+                  dataKey="name"
+                  height={60}
+                  tick={{ fontSize: 12 }}
+                  tickLine={false}
+                />
                 <YAxis 
-                  dataKey="name" 
-                  type="category"
-                  width={120}
-                  fontSize={12}
-                  tickFormatter={(value) => value.length > 15 ? `${value.substring(0, 15)}...` : value}
+                  tickLine={false}
+                  tick={{ fontSize: 12 }}
                 />
                 <Tooltip 
-                  content={<ChartTooltipContent />} 
-                  cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
+                  content={<ChartTooltipContent />}
+                  isAnimationActive={false}
                   wrapperStyle={{ 
-                    opacity: 0.9, 
-                    pointerEvents: 'none',
-                    zIndex: 100,
-                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                    opacity: 0.9,
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
                     borderRadius: '4px',
-                    padding: '4px',
+                    padding: '8px',
                     boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)'
                   }}
                 />
-                <Legend verticalAlign="bottom" />
-                <Bar dataKey="detected" name="Detected" stackId="a" fill="#0088FE" />
-                <Bar dataKey="enforced" name="Enforced" stackId="a" fill="#00C49F" />
-                <Bar dataKey="removed" name="Removed" stackId="a" fill="#FF8042" />
-              </BarChart>
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="detected"
+                  name="Detected"
+                  stroke="#0088FE"
+                  strokeWidth={2}
+                  dot={{ r: 4 }}
+                  activeDot={{ r: 6 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="enforced"
+                  name="Enforced"
+                  stroke="#00C49F"
+                  strokeWidth={2}
+                  dot={{ r: 4 }}
+                  activeDot={{ r: 6 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="removed"
+                  name="Removed"
+                  stroke="#FF8042"
+                  strokeWidth={2}
+                  dot={{ r: 4 }}
+                  activeDot={{ r: 6 }}
+                />
+              </LineChart>
             </ResponsiveContainer>
           </ChartContainer>
         </div>
