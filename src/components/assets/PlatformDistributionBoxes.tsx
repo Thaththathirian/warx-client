@@ -1,6 +1,6 @@
 import React from "react";
 import { useAssetStore } from "@/store/assetStore";
-import { Facebook, YouTube, Instagram, Twitter } from "lucide-react";
+import { Facebook, Youtube, Instagram, Twitter } from "lucide-react";
 
 const PLATFORM_COLORS = [
   "#8b5cf6", // Purple
@@ -13,7 +13,7 @@ const PLATFORM_COLORS = [
 
 const ICONS: Record<string, React.ReactNode> = {
   Facebook: <Facebook className="inline w-4 h-4 mr-1" />,
-  YouTube: <YouTube className="inline w-4 h-4 mr-1" />,
+  YouTube: <Youtube className="inline w-4 h-4 mr-1" />,
   Instagram: <Instagram className="inline w-4 h-4 mr-1" />,
   Twitter: <Twitter className="inline w-4 h-4 mr-1" />
 };
