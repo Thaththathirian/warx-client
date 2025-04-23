@@ -2,7 +2,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Globe } from "lucide-react";
-import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 import {
   AreaChart,
   Area,
@@ -10,8 +10,7 @@ import {
   ResponsiveContainer,
   Tooltip,
   XAxis,
-  YAxis,
-  Dot
+  YAxis
 } from "recharts";
 import { useAssetStore } from "@/store/assetStore";
 import ModernTooltip from "./ModernTooltip";
@@ -73,7 +72,7 @@ const AssetGeoPeerChart = () => {
                 />
                 <YAxis fontSize={12} tickCount={6} />
                 <CartesianGrid strokeDasharray="3 3" />
-                <Tooltip content={<ModernTooltip dataKey="peers" formatLabel={label => `Peers: ${label}`} />} />
+                <Tooltip content={(props) => <ModernTooltip {...props} dataKey="peers" formatLabel={(label) => `Peers: ${label}`} />} />
                 <Area
                   type="monotone"
                   dataKey="peers"

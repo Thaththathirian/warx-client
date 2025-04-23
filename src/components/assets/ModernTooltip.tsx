@@ -2,7 +2,21 @@
 import React from "react";
 
 // Modern Tooltip component for chart tooltips
-const ModernTooltip = ({ active, payload, label, dataKey, multi, formatLabel }) => {
+const ModernTooltip = ({ 
+  active, 
+  payload, 
+  label, 
+  dataKey, 
+  multi = false, 
+  formatLabel = null 
+}: { 
+  active?: boolean; 
+  payload?: any[]; 
+  label?: string; 
+  dataKey?: string; 
+  multi?: boolean; 
+  formatLabel?: ((value: any) => string) | null;
+}) => {
   if (!active || !payload || !payload.length) return null;
 
   if (multi) {

@@ -5,13 +5,11 @@ import { ChartContainer } from "@/components/ui/chart";
 import {
   AreaChart,
   Area,
-  Line,
   ResponsiveContainer,
   CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
   LabelList
 } from "recharts";
 import { Globe } from "lucide-react";
@@ -115,7 +113,7 @@ const DetectionActivityBarChart = ({
                 />
                 <YAxis fontSize={12} />
                 <CartesianGrid strokeDasharray="3 3" />
-                <Tooltip content={<ModernTooltip multi />} />
+                <Tooltip content={(props) => <ModernTooltip {...props} multi={true} />} />
                 <Area
                   type="monotone"
                   dataKey="detected"

@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/chart';
@@ -76,7 +77,7 @@ const PiratedLinksComparisonChart = () => {
                 />
                 <YAxis fontSize={12} />
                 <CartesianGrid strokeDasharray="3 3" />
-                <Tooltip content={<ModernTooltip multi />} />
+                <Tooltip content={(props) => <ModernTooltip {...props} multi={true} />} />
                 <Area
                   type="monotone"
                   dataKey="Today"
