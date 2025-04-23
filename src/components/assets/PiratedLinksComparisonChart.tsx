@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
@@ -20,7 +19,6 @@ const PiratedLinksComparisonChart = () => {
 
   if (!assetDetail) return null;
 
-  // Create data for the comparison chart
   const comparisonData = [
     {
       name: 'Today vs Yesterday',
@@ -35,15 +33,15 @@ const PiratedLinksComparisonChart = () => {
   ];
 
   return (
-    <Card className="h-full">
+    <Card className="flex flex-col h-full">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center">
           <BarChartIcon className="h-5 w-5 mr-2" />
           Pirated Links Comparison
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-0">
-        <div className="h-[320px] w-full">
+      <CardContent className="flex-1">
+        <div className="h-[300px] min-h-[300px] w-full">
           <ChartContainer
             config={{
               today: { color: "#0088FE", label: "Today" },
