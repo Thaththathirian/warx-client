@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, Network, Database } from 'lucide-react';
@@ -8,12 +8,11 @@ import AssetMap from './AssetMap';
 import TorrentClientBarChart from './TorrentClientBarChart';
 import IspDistributionChart from './IspDistributionChart';
 import TorrentClientChart from './TorrentClientChart';
-import LatestPeersTable from './LatestPeersTable';
+import PaginatedLatestPeersTable from './PaginatedLatestPeersTable';
 import { useAssetStore } from '@/store/assetStore';
 
 const TorrentsTabContent = () => {
   const { assetDetail } = useAssetStore();
-  const [rowsPerPage, setRowsPerPage] = useState(10);
   
   if (!assetDetail) return null;
 
@@ -81,7 +80,7 @@ const TorrentsTabContent = () => {
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-1">
-            <LatestPeersTable rowsPerPage={rowsPerPage} setRowsPerPage={setRowsPerPage} />
+            <PaginatedLatestPeersTable />
           </div>
         </>
       )}
