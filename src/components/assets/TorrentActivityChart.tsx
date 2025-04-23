@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Network } from "lucide-react";
@@ -45,7 +46,7 @@ const TorrentActivityChart = ({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={torrentActivityData}
-                margin={{ top: 20, right: 20, left: 10, bottom: 24 }}
+                margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
               >
                 <defs>
                   <linearGradient id="uniqueIPGradient" x1="0" y1="0" x2="0" y2="1">

@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { ChartContainer } from "@/components/ui/chart";
@@ -80,7 +81,7 @@ const DetectionActivityBarChart = ({
         </ToggleGroup>
       </CardHeader>
       <CardContent>
-        <div className="h-[300px] w-full overflow-hidden">
+        <div className="h-[250px] w-full overflow-hidden">
           <ChartContainer config={{
             detected: { color: colors.detected },
             enforced: { color: colors.enforced },
@@ -89,7 +90,7 @@ const DetectionActivityBarChart = ({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={detectionData}
-                margin={{ top: 30, bottom: 40, left: 40, right: 10 }}
+                margin={{ top: 20, bottom: 20, left: 20, right: 10 }}
                 style={{ position: 'relative' }}
               >
                 <defs>
@@ -127,8 +128,8 @@ const DetectionActivityBarChart = ({
                   stroke={colors.detected}
                   fill="url(#reportGradient)"
                   strokeWidth={2.6}
-                  dot={{ r: 5, fill: "#fff", stroke: colors.detected, strokeWidth: 2 }}
-                  activeDot={{ r: 7, fill: colors.detected, stroke: "#fff", strokeWidth: 2 }}
+                  dot={{ r: 3, fill: "#fff", stroke: colors.detected, strokeWidth: 2 }}
+                  activeDot={{ r: 5, fill: colors.detected, stroke: "#fff", strokeWidth: 2 }}
                 >
                   <LabelList dataKey="detected" content={valueTag} />
                 </Area>
@@ -139,8 +140,8 @@ const DetectionActivityBarChart = ({
                   stroke={colors.enforced}
                   fill="url(#removeGradient)"
                   strokeWidth={2.4}
-                  dot={{ r: 5, fill: "#fff", stroke: colors.enforced, strokeWidth: 2 }}
-                  activeDot={{ r: 7, fill: colors.enforced, stroke: "#fff", strokeWidth: 2 }}
+                  dot={{ r: 3, fill: "#fff", stroke: colors.enforced, strokeWidth: 2 }}
+                  activeDot={{ r: 5, fill: colors.enforced, stroke: "#fff", strokeWidth: 2 }}
                 >
                   <LabelList dataKey="enforced" content={valueTag} />
                 </Area>
