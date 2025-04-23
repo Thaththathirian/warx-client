@@ -36,7 +36,7 @@ const LinksTabContent = ({
         <PiratedLinksPieCharts />
       </div>
       
-      {/* Bar Chart and Detection Bar Graph, Full Width Stacked */}
+      {/* Bar Chart and Detection Timeline, Full Width Stacked */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
         <div className="flex-1 min-w-0">
           <PiratedLinksBarChart />

@@ -1,5 +1,5 @@
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { AssetDetail as AssetDetailComponent } from '@/components/assets/AssetDetail';
@@ -7,6 +7,32 @@ import { useAssetStore } from '@/store/assetStore';
 import { useAuthStore } from '@/store/authStore';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import { toast } from "sonner";
+import { ErrorBoundary } from 'react-error-boundary';
+
+const ErrorFallback = ({ error, resetErrorBoundary }) => {
+  const navigate = useNavigate();
+  
+  return (
+    <div className="p-6 bg-red-50 dark:bg-red-900/20 rounded-md text-center">
+      <h3 className="text-lg font-medium text-red-800 dark:text-red-200">Something went wrong</h3>
+      <p className="mt-2 text-red-700 dark:text-red-300">{error.message}</p>
+      <div className="mt-4 flex space-x-4 justify-center">
+        <button 
+          onClick={() => navigate('/assets')} 
+          className="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-md"
+        >
+          Go back to Assets
+        </button>
+        <button 
+          onClick={resetErrorBoundary} 
+          className="px-4 py-2 bg-blue-500 text-white rounded-md"
+        >
+          Try again
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const AssetDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +40,7 @@ const AssetDetailPage = () => {
   const navigate = useNavigate();
   const { getAssets, assets, selectedAsset, selectAsset, getAssetDetail } = useAssetStore();
   const { isAuthenticated } = useProtectedRoute();
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -28,6 +55,8 @@ const AssetDetailPage = () => {
     
     const fetchAsset = async () => {
       try {
+        setIsLoading(true);
+        
         // If no assets loaded, get them first
         if (assets.length === 0) {
           await getAssets();
@@ -53,6 +82,8 @@ const AssetDetailPage = () => {
         console.error("Error fetching asset:", error);
         toast.error("Failed to load asset details");
         navigate('/assets');
+      } finally {
+        setIsLoading(false);
       }
     };
     
@@ -63,21 +94,43 @@ const AssetDetailPage = () => {
     navigate('/assets');
   };
 
+  const handleReset = () => {
+    // Reset the error state and try loading again
+    if (id) {
+      const assetId = parseInt(id);
+      if (!isNaN(assetId)) {
+        getAssetDetail(assetId);
+      }
+    }
+  };
+
   if (!isAuthenticated) return null;
 
   return (
     <DashboardLayout>
       <div className="container mx-auto p-4 max-w-screen-2xl">
-        {selectedAsset ? (
-          <AssetDetailComponent 
-            asset={selectedAsset} 
-            onBack={handleBack}
-          />
-        ) : (
-          <div className="text-center py-12">
-            <p>Loading asset details...</p>
-          </div>
-        )}
+        <ErrorBoundary FallbackComponent={ErrorFallback} onReset={handleReset}>
+          {isLoading ? (
+            <div className="text-center py-12">
+              <p>Loading asset details...</p>
+            </div>
+          ) : selectedAsset ? (
+            <AssetDetailComponent 
+              asset={selectedAsset} 
+              onBack={handleBack}
+            />
+          ) : (
+            <div className="text-center py-12">
+              <p>Asset not found</p>
+              <button 
+                onClick={() => navigate('/assets')} 
+                className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-md"
+              >
+                Go back to Assets
+              </button>
+            </div>
+          )}
+        </ErrorBoundary>
       </div>
     </DashboardLayout>
   );

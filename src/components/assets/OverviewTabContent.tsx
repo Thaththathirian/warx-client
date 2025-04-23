@@ -57,11 +57,11 @@ const OverviewTabContent = ({
       </div>
 
       {/* Top Pirated Platforms Chart + Asset Preview side by side */}
-      <div className="flex flex-col md:flex-row gap-8">
-        <div className="flex-1 md:w-2/3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="md:col-span-2">
           <TopPiratedPlatformsDonutChart />
         </div>
-        <div className="md:w-1/3">
+        <div className="md:col-span-1">
           <AssetPreview
             imageSrc={assetDetail.asset.image}
             assetName={assetDetail.asset.name}
