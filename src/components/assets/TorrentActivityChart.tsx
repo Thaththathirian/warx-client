@@ -37,7 +37,7 @@ const TorrentActivityChart = ({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="h-[180px] w-full">
+        <div className="h-[150px] w-full">
           <ChartContainer
             config={{
               uniqueIPs: { color: "#8b5cf6" },
@@ -46,7 +46,7 @@ const TorrentActivityChart = ({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={torrentActivityData}
-                margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
+                margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
               >
                 <defs>
                   <linearGradient id="uniqueIPGradient" x1="0" y1="0" x2="0" y2="1">
@@ -57,7 +57,7 @@ const TorrentActivityChart = ({
                 <CartesianGrid strokeDasharray="4 4" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  fontSize={12}
+                  fontSize={10}
                   tickFormatter={(value) =>
                     new Date(value).toLocaleDateString("en-US", {
                       month: "short",
@@ -65,14 +65,17 @@ const TorrentActivityChart = ({
                     })
                   }
                   minTickGap={10}
+                  height={30}
+                  tick={{ dy: 5 }}
                 />
-                <YAxis fontSize={12} />
+                <YAxis fontSize={10} width={30} tickMargin={5} />
                 <Tooltip
                   content={<ChartTooltipContent labelKey="uniqueIPs" />}
                   wrapperStyle={{
                     opacity: 0.95,
                     zIndex: 100,
-                    borderRadius: "8px"
+                    borderRadius: "8px",
+                    pointerEvents: "none"
                   }}
                 />
                 <Area
@@ -82,8 +85,8 @@ const TorrentActivityChart = ({
                   stroke="#8b5cf6"
                   strokeWidth={2}
                   fill="url(#uniqueIPGradient)"
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
+                  dot={{ r: 2, fill: "#fff", stroke: "#8b5cf6", strokeWidth: 1.5 }}
+                  activeDot={{ r: 4, fill: "#8b5cf6", stroke: "#fff", strokeWidth: 1.5 }}
                 />
               </AreaChart>
             </ResponsiveContainer>

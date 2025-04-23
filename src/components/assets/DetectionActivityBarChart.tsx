@@ -22,13 +22,13 @@ const valueTag = ({ x, y, value }) => (
       background: "#fff",
       color: "#13cc77",
       borderRadius: 6,
-      padding: "1px 8px",
-      fontSize: 12,
+      padding: "1px 6px",
+      fontSize: 11,
       boxShadow: "0 1px 6px #eee",
       border: "1.5px solid #13cc77",
       textAlign: "center",
       fontWeight: 600,
-      minWidth: 32,
+      minWidth: 28,
       display: "inline-block"
     }}>{value}</div>
   </foreignObject>
@@ -81,7 +81,7 @@ const DetectionActivityBarChart = ({
         </ToggleGroup>
       </CardHeader>
       <CardContent>
-        <div className="h-[250px] w-full overflow-hidden">
+        <div className="h-[220px] w-full overflow-hidden">
           <ChartContainer config={{
             detected: { color: colors.detected },
             enforced: { color: colors.enforced },
@@ -90,7 +90,7 @@ const DetectionActivityBarChart = ({
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={detectionData}
-                margin={{ top: 20, bottom: 20, left: 20, right: 10 }}
+                margin={{ top: 15, bottom: 15, left: 15, right: 10 }}
                 style={{ position: 'relative' }}
               >
                 <defs>
@@ -105,20 +105,20 @@ const DetectionActivityBarChart = ({
                 </defs>
                 <XAxis
                   dataKey="name"
-                  fontSize={12}
+                  fontSize={10}
                   angle={-24}
                   textAnchor="end"
                   interval={0}
-                  height={40}
-                  tickMargin={8}
-                  tick={{ dy: 8 }}
+                  height={35}
+                  tickMargin={5}
+                  tick={{ dy: 5 }}
                 />
-                <YAxis fontSize={12} tickMargin={8} />
+                <YAxis fontSize={10} tickMargin={5} width={30} />
                 <CartesianGrid strokeDasharray="3 3" />
                 <Tooltip 
                   content={(props) => <ModernTooltip {...props} multi={true} />} 
                   cursor={false}
-                  position={{ y: -50 }}
+                  position={{ y: -40 }}
                   wrapperStyle={{ zIndex: 100, pointerEvents: 'none' }}
                 />
                 <Area
@@ -127,9 +127,9 @@ const DetectionActivityBarChart = ({
                   name="Detected"
                   stroke={colors.detected}
                   fill="url(#reportGradient)"
-                  strokeWidth={2.6}
-                  dot={{ r: 3, fill: "#fff", stroke: colors.detected, strokeWidth: 2 }}
-                  activeDot={{ r: 5, fill: colors.detected, stroke: "#fff", strokeWidth: 2 }}
+                  strokeWidth={2}
+                  dot={{ r: 2, fill: "#fff", stroke: colors.detected, strokeWidth: 1.5 }}
+                  activeDot={{ r: 4, fill: colors.detected, stroke: "#fff", strokeWidth: 1.5 }}
                 >
                   <LabelList dataKey="detected" content={valueTag} />
                 </Area>
@@ -139,9 +139,9 @@ const DetectionActivityBarChart = ({
                   name="Enforced"
                   stroke={colors.enforced}
                   fill="url(#removeGradient)"
-                  strokeWidth={2.4}
-                  dot={{ r: 3, fill: "#fff", stroke: colors.enforced, strokeWidth: 2 }}
-                  activeDot={{ r: 5, fill: colors.enforced, stroke: "#fff", strokeWidth: 2 }}
+                  strokeWidth={2}
+                  dot={{ r: 2, fill: "#fff", stroke: colors.enforced, strokeWidth: 1.5 }}
+                  activeDot={{ r: 4, fill: colors.enforced, stroke: "#fff", strokeWidth: 1.5 }}
                 >
                   <LabelList dataKey="enforced" content={valueTag} />
                 </Area>

@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import AssetPreview from './AssetPreview';
@@ -7,6 +8,7 @@ import { useAssetStore } from '@/store/assetStore';
 import DetectionActivityBarChart from "./DetectionActivityBarChart";
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
 import AssetGeoPeerChart from "./AssetMap";
+import NoImageFallback from '../common/NoImageFallback';
 
 interface OverviewTabContentProps {
   detectionData: any[];
@@ -39,7 +41,7 @@ const OverviewTabContent = ({
   const hasTorrentData = !!assetDetail.torrent && Object.keys(assetDetail.torrent).length > 0;
 
   return (
-    <TabsContent value="overview" className="flex flex-col gap-8 mt-6">
+    <TabsContent value="overview" className="flex flex-col gap-6 mt-6">
       {/* Detection Activity Modern View (Stacked Bar) */}
       <div className="w-full">
         <DetectionActivityBarChart
@@ -56,22 +58,30 @@ const OverviewTabContent = ({
       </div>
 
       {/* Top Pirated Platforms Chart + Asset Preview side by side */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2">
           <TopPiratedPlatformsDonutChart />
         </div>
         <div className="md:col-span-1">
-          <AssetPreview
-            imageSrc={assetDetail.asset.image}
-            assetName={assetDetail.asset.name}
-          />
+          {assetDetail.asset.image ? (
+            <AssetPreview
+              imageSrc={assetDetail.asset.image}
+              assetName={assetDetail.asset.name}
+            />
+          ) : (
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm h-full flex items-center justify-center p-6">
+              <NoImageFallback className="w-full h-full" />
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Peer Distribution Map (Now Peer Distribution Chart) */}
+      {/* Peer Distribution Map */}
       <div className="w-full">
         {hasTorrentData ? (
-          <AssetGeoPeerChart />
+          <div className="h-[300px]">
+            <AssetGeoPeerChart />
+          </div>
         ) : (
           <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[200px]">
             <p className="text-muted-foreground">No geographic data available</p>

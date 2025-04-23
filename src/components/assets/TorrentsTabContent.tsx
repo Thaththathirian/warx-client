@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, Network, Database } from 'lucide-react';
@@ -13,6 +13,7 @@ import { useAssetStore } from '@/store/assetStore';
 
 const TorrentsTabContent = () => {
   const { assetDetail } = useAssetStore();
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   
   if (!assetDetail) return null;
 
@@ -29,7 +30,7 @@ const TorrentsTabContent = () => {
     : [];
   
   return (
-    <TabsContent value="torrents" className="space-y-8 mt-6">
+    <TabsContent value="torrents" className="space-y-6 mt-6">
       {!hasTorrentData ? (
         <Card>
           <CardContent className="pt-6">
@@ -61,26 +62,26 @@ const TorrentsTabContent = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-            <div className="h-[400px]">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
+            <div className="h-[350px]">
               <AssetMap />
             </div>
-            <div className="h-[400px]">
+            <div className="h-[350px]">
               <TorrentClientBarChart />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-            <div className="h-[400px]">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
+            <div className="h-[350px]">
               <IspDistributionChart ispData={ispData} />
             </div>
-            <div className="h-[400px]">
+            <div className="h-[350px]">
               <TorrentClientChart />
             </div>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-1">
-            <LatestPeersTable />
+            <LatestPeersTable rowsPerPage={rowsPerPage} setRowsPerPage={setRowsPerPage} />
           </div>
         </>
       )}
