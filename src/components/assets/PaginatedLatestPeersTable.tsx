@@ -16,11 +16,10 @@ const PaginatedLatestPeersTable = () => {
       <div className="flex items-center justify-end gap-2">
         <Label htmlFor="rows-per-page">Rows per page:</Label>
         <Select
-          id="rows-per-page"
           value={rowsPerPage.toString()}
           onValueChange={handleRowsPerPageChange}
         >
-          <SelectTrigger className="w-20">
+          <SelectTrigger id="rows-per-page" className="w-20">
             <SelectValue placeholder="10" />
           </SelectTrigger>
           <SelectContent>
