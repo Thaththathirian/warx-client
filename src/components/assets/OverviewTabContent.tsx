@@ -1,13 +1,10 @@
 
 import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
-import PiratedLinksBarChart from './PiratedLinksBarChart';
 import AssetPreview from './AssetPreview';
-import CountryDistributionChart from './CountryDistributionChart';
 import PlatformDistributionBoxes from './PlatformDistributionBoxes';
 import TorrentActivityChart from './TorrentActivityChart';
 import { useAssetStore } from '@/store/assetStore';
-import DetectionBarChart from './DetectionBarChart';
 import DetectionActivityBarChart from "./DetectionActivityBarChart";
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
 import AssetMap from "./AssetMap";
@@ -33,17 +30,6 @@ const OverviewTabContent = ({
 
   if (!assetDetail) return null;
   
-  // Transform country data to match expected format in CountryDistributionChart
-  const countryData = assetDetail.torrent?.country_stats
-    ? assetDetail.torrent.country_stats.map(item => ({
-        name: item.country || 'Unknown',
-        total: item.total,
-        seeders: item.seeders,
-        leechers: item.leechers,
-        country_code: item.country_code
-      })).slice(0, 10)
-    : [];
-
   const torrentActivityData = assetDetail.torrent?.activity
     ? assetDetail.torrent.activity.map(item => ({
         name: item.date,
@@ -55,7 +41,6 @@ const OverviewTabContent = ({
 
   return (
     <TabsContent value="overview" className="flex flex-col gap-8 mt-6">
-
       {/* Detection Activity Modern View (Stacked Bar) */}
       <div className="w-full">
         <DetectionActivityBarChart
@@ -86,7 +71,13 @@ const OverviewTabContent = ({
 
       {/* Peer Distribution Map (Geographic) */}
       <div className="w-full">
-        <AssetMap />
+        {hasTorrentData ? (
+          <AssetMap />
+        ) : (
+          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[200px]">
+            <p className="text-muted-foreground">No geographic data available</p>
+          </div>
+        )}
       </div>
 
       {/* Torrent Activity */}

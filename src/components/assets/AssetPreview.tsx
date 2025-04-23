@@ -19,14 +19,16 @@ const AssetPreview = ({ imageSrc, assetName }: AssetPreviewProps) => {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="w-full aspect-video bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden flex items-center justify-center">
+        <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden flex items-center justify-center p-2">
           {imageSrc ? (
-            <img 
-              src={imageSrc} 
-              alt={assetName}
-              className="w-full h-full object-contain rounded-lg bg-white dark:bg-gray-900 transition-all duration-200 p-2"
-              loading="lazy"
-            />
+            <div className="w-full h-full flex items-center justify-center">
+              <img 
+                src={imageSrc} 
+                alt={assetName}
+                className="w-[90%] object-contain rounded-lg bg-white dark:bg-gray-900 transition-all duration-200"
+                loading="lazy"
+              />
+            </div>
           ) : (
             <NoImageFallback className="py-5" />
           )}

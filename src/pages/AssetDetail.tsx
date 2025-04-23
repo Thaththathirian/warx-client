@@ -6,6 +6,7 @@ import { AssetDetail as AssetDetailComponent } from '@/components/assets/AssetDe
 import { useAssetStore } from '@/store/assetStore';
 import { useAuthStore } from '@/store/authStore';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
+import { toast } from "sonner";
 
 const AssetDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -19,21 +20,43 @@ const AssetDetailPage = () => {
       return;
     }
     
-    // If no assets loaded, get them first
-    if (assets.length === 0) {
-      getAssets();
+    // If no ID provided, redirect to assets
+    if (!id) {
+      navigate('/assets');
+      return;
     }
     
-    // If we have an ID but no selected asset, find and select it
-    if (id && (!selectedAsset || selectedAsset.id.toString() !== id)) {
-      const asset = assets.find(a => a.id.toString() === id);
-      if (asset) {
-        selectAsset(asset);
-      } else if (id) {
-        // If we couldn't find the asset in the loaded assets, try to get its details directly
-        getAssetDetail(parseInt(id));
+    const fetchAsset = async () => {
+      try {
+        // If no assets loaded, get them first
+        if (assets.length === 0) {
+          await getAssets();
+        }
+        
+        // If we have an ID but no selected asset, find and select it
+        if (!selectedAsset || selectedAsset.id.toString() !== id) {
+          const asset = assets.find(a => a.id.toString() === id);
+          if (asset) {
+            selectAsset(asset);
+          } else {
+            // If we couldn't find the asset in the loaded assets, try to get its details directly
+            const assetId = parseInt(id);
+            if (!isNaN(assetId)) {
+              await getAssetDetail(assetId);
+            } else {
+              toast.error("Invalid asset ID");
+              navigate('/assets');
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching asset:", error);
+        toast.error("Failed to load asset details");
+        navigate('/assets');
       }
-    }
+    };
+    
+    fetchAsset();
   }, [id, isAuthenticated, assets, selectedAsset, navigate, getAssets, selectAsset, getAssetDetail]);
 
   const handleBack = () => {

@@ -10,7 +10,7 @@ import {
   Cell,
   Legend
 } from 'recharts';
-import { ChartPie } from 'lucide-react';
+import { ChartPie, Donut } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -69,12 +69,12 @@ const PiratedLinksPieCharts = () => {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-      {/* Today vs Yesterday Pie Chart */}
+      {/* Today vs Yesterday - Now a Donut Chart */}
       <Card className="h-full">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center">
-            <ChartPie className="h-5 w-5 mr-2" />
-            Today vs Yesterday
+            <Donut className="h-5 w-5 mr-2" />
+            Today vs Yesterday (Donut)
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
@@ -99,11 +99,12 @@ const PiratedLinksPieCharts = () => {
                           data={todayData}
                           cx="50%"
                           cy="50%"
-                          labelLine={false}
-                          outerRadius={80}
+                          innerRadius={60}
+                          outerRadius={90}
                           fill="#8884d8"
                           dataKey="value"
                           nameKey="name"
+                          label={({ name, percent }) => `${name} (${Math.round(percent * 100)}%)`}
                         >
                           {todayData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
@@ -133,11 +134,12 @@ const PiratedLinksPieCharts = () => {
                           data={yesterdayData}
                           cx="50%"
                           cy="50%"
-                          labelLine={false}
-                          outerRadius={80}
+                          innerRadius={60}
+                          outerRadius={90}
                           fill="#8884d8"
                           dataKey="value"
                           nameKey="name"
+                          label={({ name, percent }) => `${name} (${Math.round(percent * 100)}%)`}
                         >
                           {yesterdayData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />

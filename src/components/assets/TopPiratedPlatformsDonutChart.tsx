@@ -4,6 +4,7 @@ import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { Donut } from "lucide-react";
 import { PieChart, Pie, Cell, Legend, ResponsiveContainer, Tooltip } from "recharts";
 import { useAssetStore } from "@/store/assetStore";
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 
 const COLORS = [
   "#8b5cf6", "#0ea5e9", "#f43f5e", "#f97316", "#10b981", "#eab308"
@@ -46,48 +47,66 @@ const TopPiratedPlatformsDonutChart = () => {
         { name: "Twitter", link_count: 0 }
       ];
 
-  const chartData = data.map((item, idx) => ({
+  const chartData = data.map((item) => ({
     name: item.name,
     value: item.link_count || 0
+  })).filter(item => item.value > 0);
+
+  // If no data, show placeholder data with zero values
+  const displayData = chartData.length > 0 ? chartData : data.map(item => ({
+    name: item.name,
+    value: 0
   }));
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader className="flex items-center mb-2 pb-2">
         <Donut className="text-fuchsia-500 mr-2 h-5 w-5" />
-        <CardTitle>Top Pirated Platforms (Donut)</CardTitle>
+        <CardTitle>Top Pirated Platforms</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="w-full flex flex-col items-center justify-center h-[260px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={chartData}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={90}
-                fill="#8884d8"
-                label={({ name, percent }) =>
-                  `${name} (${Math.round(percent * 100)}%)`
-                }
-              >
-                {chartData.map((entry, idx) => (
-                  <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
-                ))}
-              </Pie>
-              <Legend
-                layout="horizontal"
-                verticalAlign="bottom"
-                align="center"
-                content={renderCustomLegend}
-              />
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
+        {displayData.some(item => item.value > 0) ? (
+          <div className="w-full flex flex-col items-center justify-center h-[260px]">
+            <ChartContainer
+              config={{
+                value: { color: "#8b5cf6" }
+              }}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={displayData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={90}
+                    fill="#8884d8"
+                    label={({ name, percent }) =>
+                      `${name} (${Math.round(percent * 100)}%)`
+                    }
+                  >
+                    {displayData.map((entry, idx) => (
+                      <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Legend
+                    layout="horizontal"
+                    verticalAlign="bottom"
+                    align="center"
+                    content={renderCustomLegend}
+                  />
+                  <Tooltip content={<ChartTooltipContent />} />
+                </PieChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center h-[260px]">
+            <p className="text-muted-foreground">No pirated platform data available</p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
