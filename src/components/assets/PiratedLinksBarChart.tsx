@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { BarChart as BarChartIcon } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
+import NoImageFallback from '../common/NoImageFallback';
 
 const PiratedLinksBarChart = () => {
   const { assetDetail } = useAssetStore();
@@ -69,6 +70,22 @@ const PiratedLinksBarChart = () => {
     .sort((a, b) => (b.detected + b.enforced + b.removed) - (a.detected + a.enforced + a.removed))
     .slice(0, 5); // Top 5 platforms
   
+  if (chartData.length === 0) {
+    return (
+      <Card className="h-full flex flex-col">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center">
+            <BarChartIcon className="h-5 w-5 mr-2" />
+            Top Pirated Platforms
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex-1 flex items-center justify-center">
+          <NoImageFallback className="text-center p-6" />
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="h-full flex flex-col">
       <CardHeader className="pb-3">

@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { ChartContainer } from "@/components/ui/chart";
@@ -16,7 +15,6 @@ import { Globe } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import ModernTooltip from "./ModernTooltip";
 
-// Tag style as in your reference image
 const valueTag = ({ x, y, value }) => (
   <foreignObject x={x - 20} y={y - 30} width="50" height="24">
     <div style={{
@@ -82,7 +80,7 @@ const DetectionActivityBarChart = ({
         </ToggleGroup>
       </CardHeader>
       <CardContent>
-        <div className="h-[350px] w-full overflow-x-auto rounded-lg">
+        <div className="h-[400px] w-full overflow-hidden">
           <ChartContainer config={{
             detected: { color: colors.detected },
             enforced: { color: colors.enforced },
@@ -110,10 +108,16 @@ const DetectionActivityBarChart = ({
                   textAnchor="end"
                   interval={0}
                   height={40}
+                  tickMargin={8}
                 />
                 <YAxis fontSize={12} />
                 <CartesianGrid strokeDasharray="3 3" />
-                <Tooltip content={(props) => <ModernTooltip {...props} multi={true} />} />
+                <Tooltip 
+                  content={(props) => <ModernTooltip {...props} multi={true} />} 
+                  cursor={false}
+                  position={{ y: 0 }}
+                  wrapperStyle={{ zIndex: 100 }}
+                />
                 <Area
                   type="monotone"
                   dataKey="detected"

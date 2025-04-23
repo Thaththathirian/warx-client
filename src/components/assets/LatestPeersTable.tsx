@@ -1,5 +1,11 @@
-
-import React from 'react';
+import React, { useState } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +13,15 @@ import { useAssetStore } from '@/store/assetStore';
 import { Globe, Users } from 'lucide-react';
 import PaginatedTable from './PaginatedTable';
 
+const rowOptions = [
+  { label: '10', value: '10' },
+  { label: '25', value: '25' },
+  { label: '50', value: '50' },
+  { label: '100', value: '100' }
+];
+
 const LatestPeersTable = () => {
+  const [rowsPerPage, setRowsPerPage] = useState('10');
   const { assetDetail } = useAssetStore();
   
   if (!assetDetail?.torrent?.latest_peers || assetDetail.torrent.latest_peers.length === 0) {
@@ -95,16 +109,31 @@ const LatestPeersTable = () => {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center">
           <Users className="h-5 w-5 mr-2" />
           Latest Peers
         </CardTitle>
+        <Select
+          defaultValue={rowsPerPage}
+          onValueChange={setRowsPerPage}
+        >
+          <SelectTrigger className="w-[100px]">
+            <SelectValue placeholder="10 rows" />
+          </SelectTrigger>
+          <SelectContent>
+            {rowOptions.map(option => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label} rows
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </CardHeader>
       <CardContent>
         <PaginatedTable 
           data={assetDetail.torrent.latest_peers}
-          itemsPerPage={6}
+          itemsPerPage={parseInt(rowsPerPage)}
           renderTable={renderTable}
         />
       </CardContent>

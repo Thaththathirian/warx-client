@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Network } from "lucide-react";
@@ -37,7 +36,7 @@ const TorrentActivityChart = ({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="h-[260px] w-full">
+        <div className="h-[220px] w-full">
           <ChartContainer
             config={{
               uniqueIPs: { color: "#8b5cf6" },
