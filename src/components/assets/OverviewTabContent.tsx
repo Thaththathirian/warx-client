@@ -29,8 +29,16 @@ const OverviewTabContent = ({
   const { assetDetail } = useAssetStore();
 
   if (!assetDetail) return null;
+  
+  // Transform country data to match expected format in CountryDistributionChart
   const countryData = assetDetail.torrent?.country_stats
-    ? assetDetail.torrent.country_stats.slice(0, 10)
+    ? assetDetail.torrent.country_stats.map(item => ({
+        name: item.country || 'Unknown',
+        total: item.total,
+        seeders: item.seeders,
+        leechers: item.leechers,
+        country_code: item.country_code
+      })).slice(0, 10)
     : [];
 
   const torrentActivityData = assetDetail.torrent?.activity

@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useAssetStore, Asset } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -132,7 +133,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
         />
         <TorrentsTabContent />
         <LinksTabContent 
-          assetDetail={assetDetail || {}} 
+          assetDetail={assetDetail} 
           detectionData={getActivityData()} 
           timeframe={timeframe} 
           colors={COLORS}
