@@ -35,6 +35,7 @@ const LinksTabContent = ({ assetDetail, detectionData, timeframe, colors }) => {
       
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6" style={{ gridAutoRows: "1fr" }}>
   <PiratedLinksComparisonChart />
+  {/* <OtherComponent /> */}
 </div>
       
       <PiratedLinksTable />
