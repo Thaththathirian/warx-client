@@ -1,32 +1,27 @@
 
 import React, { useEffect, useRef } from 'react';
 
-interface CountryData {
-  country: string;
-  country_code: string;
-  total: number;
-}
-
+// Define the props for the GeoChart component
 interface GeoChartProps {
-  countryData: CountryData[];
-  height?: string;
+  countryData: Array<{
+    country: string;
+    country_code: string;
+    total: number;
+  }>;
   width?: string;
+  height?: string;
 }
 
 declare global {
   interface Window {
     google: any;
-    drawGeoChart: (elementId: string, data: any[]) => void;
+    drawGeoChart: (elementId: string, data: any) => void;
   }
 }
 
-const GeoChart: React.FC<GeoChartProps> = ({ 
-  countryData, 
-  height = '100%', 
-  width = '100%' 
-}) => {
+const GeoChart: React.FC<GeoChartProps> = ({ countryData, width = '100%', height = '400px' }) => {
   const chartRef = useRef<HTMLDivElement>(null);
-  const chartId = `geo-chart-${Math.random().toString(36).substr(2, 9)}`;
+  const chartId = `geo-chart-${Math.random().toString(36).substring(2, 11)}`;
 
   useEffect(() => {
     // Load Google Charts
@@ -34,9 +29,8 @@ const GeoChart: React.FC<GeoChartProps> = ({
       const script = document.createElement('script');
       script.src = 'https://www.gstatic.com/charts/loader.js';
       script.async = true;
-      script.defer = true;
       script.onload = () => initializeChart();
-      document.head.appendChild(script);
+      document.body.appendChild(script);
     } else {
       initializeChart();
     }
@@ -52,51 +46,48 @@ const GeoChart: React.FC<GeoChartProps> = ({
     }
 
     function drawChart() {
-      if (!window.google || !countryData.length) return;
+      if (!chartRef.current || !window.google) return;
 
-      const dataArray = [['Country', 'Peers', { role: 'tooltip' }]];
+      const data = new window.google.visualization.DataTable();
+      data.addColumn('string', 'Country');
+      data.addColumn('number', 'Total');
       
-      countryData.forEach(item => {
-        dataArray.push([
-          item.country_code, 
-          item.total,
-          `${item.country}: ${item.total} peers`
-        ]);
-      });
+      // Add tooltip column with customized role
+      data.addColumn({role: 'tooltip', type: 'string'});
 
-      const data = window.google.visualization.arrayToDataTable(dataArray);
+      // Format data for Google Charts with tooltips
+      const rows = countryData.map(item => [
+        item.country_code,
+        item.total,
+        `${item.country}: ${item.total} peers` // This is the tooltip string
+      ]);
+      
+      data.addRows(rows);
 
       const options = {
-        colorAxis: {colors: ['#8b5cf6', '#7e69ab', '#ea384c']},
-        backgroundColor: 'transparent',
-        datalessRegionColor: '#f5f5f5',
+        colorAxis: {colors: ['#7EB9F5', '#2962FF']},
+        backgroundColor: '#f7f7f7',
+        datalessRegionColor: '#f0f0f0',
         defaultColor: '#f5f5f5',
-        tooltip: { isHtml: true },
+        tooltip: { isHtml: true }
       };
 
-      const chart = new window.google.visualization.GeoChart(document.getElementById(chartId));
+      const chart = new window.google.visualization.GeoChart(chartRef.current);
       chart.draw(data, options);
     }
 
+    // Cleanup function
     return () => {
-      // Cleanup if needed
+      // If necessary, perform any cleanup here
     };
   }, [countryData]);
 
-  if (!countryData || countryData.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-muted-foreground">No location data available</p>
-      </div>
-    );
-  }
-
   return (
-    <div
+    <div 
       id={chartId}
-      ref={chartRef}
+      ref={chartRef} 
       style={{ width, height }}
-      className="rounded-md overflow-hidden"
+      className="geochart-container"
     />
   );
 };
