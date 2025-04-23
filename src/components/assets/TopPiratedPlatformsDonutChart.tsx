@@ -38,25 +38,92 @@ const TopPiratedPlatformsDonutChart = () => {
 
   if (!assetDetail) return null;
 
-  const data = assetDetail.count.detected.length
-    ? assetDetail.count.detected
-    : [
-        { name: "Facebook", link_count: 0 },
-        { name: "YouTube", link_count: 0 },
-        { name: "Instagram", link_count: 0 },
-        { name: "Twitter", link_count: 0 }
-      ];
+  const topPlatforms = assetDetail.count.detected
+    .filter(({ link_count }) => link_count > 0)
+    .sort((a, b) => b.link_count - a.link_count)
+    .slice(0, 5);
 
-  const chartData = data.map((item) => ({
-    name: item.name,
-    value: item.link_count || 0
-  })).filter(item => item.value > 0);
+  // Pie chart fallback if not enough platform variety
+  const usePie = topPlatforms.length < 2;
 
-  // If no data, show placeholder data with zero values
-  const displayData = chartData.length > 0 ? chartData : data.map(item => ({
-    name: item.name,
-    value: 0
-  }));
+  let chartContent = null;
+
+  if (topPlatforms.length === 0) {
+    chartContent = (
+      <div className="flex items-center justify-center h-[260px]">
+        <p className="text-muted-foreground">No pirated platform data available</p>
+      </div>
+    );
+  } else if (!usePie) {
+    // Iconful horizontal bar for top platforms
+    chartContent = (
+      <div className="w-full flex flex-col items-center justify-center h-[260px] pt-6">
+        <ul className="flex flex-col gap-3 w-full">
+          {topPlatforms.map((p, idx) => (
+            <li key={p.name} className="flex items-center gap-3">
+              {ICON_MAP[p.name] ? ICON_MAP[p.name] : (
+                <span className="mr-2">
+                  <svg width="24" height="24"><circle cx="12" cy="12" r="9" fill={COLORS[idx % COLORS.length]} /></svg>
+                </span>
+              )}
+              <span className="min-w-[100px] font-medium">{p.name}</span>
+              <div className="flex-1 relative ml-3">
+                <div
+                  className="bg-gray-100 dark:bg-gray-900 rounded-full h-3 w-full"
+                  style={{ minWidth: 64 }}
+                >
+                  <div
+                    className="h-3 rounded-full"
+                    style={{
+                      width: `${Math.max(Math.round((p.link_count / topPlatforms[0].link_count) * 100), 8)}%`,
+                      background: COLORS[idx % COLORS.length],
+                      transition: "width 0.5s"
+                    }}
+                  />
+                </div>
+              </div>
+              <span className="ml-4 py-1 px-3 rounded bg-gray-50 dark:bg-gray-800 border text-xs font-bold" style={{ color: COLORS[idx % COLORS.length] }}>
+                {p.link_count}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  } else {
+    // fallback donut if not enough data for a bar
+    chartContent = (
+      <div className="w-full flex flex-col items-center justify-center h-[260px]">
+        <ChartContainer
+          config={{ value: { color: "#8b5cf6" } }}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={topPlatforms}
+                dataKey="link_count"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={90}
+                fill="#8884d8"
+                label={({ name, percent }) =>
+                  `${name} (${Math.round(percent * 100)}%)`
+                }
+              >
+                {topPlatforms.map((entry, idx) => (
+                  <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                ))}
+              </Pie>
+              <Legend layout="horizontal" verticalAlign="bottom" align="center" content={renderCustomLegend} />
+              <Tooltip content={<ChartTooltipContent />} />
+            </PieChart>
+          </ResponsiveContainer>
+        </ChartContainer>
+      </div>
+    );
+  }
 
   return (
     <Card className="h-full">
@@ -65,48 +132,7 @@ const TopPiratedPlatformsDonutChart = () => {
         <CardTitle>Top Pirated Platforms</CardTitle>
       </CardHeader>
       <CardContent>
-        {displayData.some(item => item.value > 0) ? (
-          <div className="w-full flex flex-col items-center justify-center h-[260px]">
-            <ChartContainer
-              config={{
-                value: { color: "#8b5cf6" }
-              }}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={displayData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={90}
-                    fill="#8884d8"
-                    label={({ name, percent }) =>
-                      `${name} (${Math.round(percent * 100)}%)`
-                    }
-                  >
-                    {displayData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Legend
-                    layout="horizontal"
-                    verticalAlign="bottom"
-                    align="center"
-                    content={renderCustomLegend}
-                  />
-                  <Tooltip content={<ChartTooltipContent />} />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartContainer>
-          </div>
-        ) : (
-          <div className="flex items-center justify-center h-[260px]">
-            <p className="text-muted-foreground">No pirated platform data available</p>
-          </div>
-        )}
+        {chartContent}
       </CardContent>
     </Card>
   );

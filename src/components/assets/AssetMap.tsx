@@ -1,65 +1,104 @@
 
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAssetStore } from '@/store/assetStore';
-import { Skeleton } from '@/components/ui/skeleton';
-import { MapPin } from 'lucide-react';
-import GeoChart from './GeoChart';
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Globe } from "lucide-react";
+import { ChartContainer } from "@/components/ui/chart";
+import {
+  AreaChart,
+  Area,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
+import { useAssetStore } from "@/store/assetStore";
+import ModernTooltip from "./ModernTooltip";
 
-const AssetMap = () => {
+const getCountryChartData = (assetDetail) => {
+  if (!assetDetail?.torrent?.country_distribution) return [];
+  return assetDetail.torrent.country_distribution.map(item => ({
+    name: item.country,
+    code: item.country_code,
+    peers: item.total
+  }));
+};
+
+const AssetGeoPeerChart = () => {
   const { assetDetail } = useAssetStore();
-  
-  if (!assetDetail?.torrent?.latest_peers || assetDetail?.torrent?.latest_peers.length === 0) {
+  const chartData = getCountryChartData(assetDetail);
+
+  if (!chartData.length) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <MapPin className="h-5 w-5 mr-2" />
-            Peer Distribution Map
-          </CardTitle>
+          <CardTitle><Globe className="inline mr-2" />Peer Distribution</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="p-6 flex justify-center items-center">
-            <p className="text-muted-foreground">No peer data available for map visualization</p>
+          <div className="flex items-center justify-center h-[260px]">
+            <span className="text-muted-foreground">No geographic/peer data available.</span>
           </div>
         </CardContent>
       </Card>
     );
   }
 
-  // Format country data for the GeoChart
-  const countryData = assetDetail.torrent.country_stats.map(stat => ({
-    country: stat.country,
-    country_code: stat.country_code,
-    total: stat.total
-  }));
-
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center">
-          <MapPin className="h-5 w-5 mr-2" />
-          Peer Distribution Map
-        </CardTitle>
+        <CardTitle><Globe className="inline mr-2" />Peer Distribution by Country</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="w-full h-[400px] relative rounded-md overflow-hidden">
-          <GeoChart countryData={countryData} height="100%" width="100%" />
-        </div>
-        
-        <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-          <div className="flex items-center">
-            <span className="inline-block w-3 h-3 bg-green-500 rounded-full mr-1"></span>
-            <span>Seeders</span>
-          </div>
-          <div className="flex items-center">
-            <span className="inline-block w-3 h-3 bg-orange-500 rounded-full mr-1"></span>
-            <span>Leechers</span>
-          </div>
+        <div className="h-[320px] w-full">
+          <ChartContainer config={{ peers: { color: "#13cc77" } }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={chartData}
+                margin={{ top: 20, right: 30, left: 20, bottom: 30 }}
+              >
+                <defs>
+                  <linearGradient id="geoPeerGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#13cc77" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="#13cc77" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <XAxis 
+                  dataKey="name"
+                  fontSize={12}
+                  tickFormatter={name => name.length > 10 ? name.substr(0, 9) + "…" : name}
+                  interval={0}
+                  angle={-30}
+                  height={50}
+                />
+                <YAxis fontSize={12} tickCount={6} />
+                <CartesianGrid strokeDasharray="3 3" />
+                <Tooltip content={(props) => <ModernTooltip {...props} dataKey="peers" formatLabel={(label) => `Peers: ${label}`} />} />
+                <Area
+                  type="monotone"
+                  dataKey="peers"
+                  stroke="#13cc77"
+                  fill="url(#geoPeerGradient)"
+                  strokeWidth={2}
+                  dot={{
+                    r: 5,
+                    fill: "#fff",
+                    stroke: "#13cc77",
+                    strokeWidth: 2,
+                  }}
+                  activeDot={{
+                    r: 7,
+                    fill: "#13cc77",
+                    stroke: "#fff",
+                    strokeWidth: 2,
+                  }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
         </div>
       </CardContent>
     </Card>
   );
 };
 
-export default AssetMap;
+export default AssetGeoPeerChart;

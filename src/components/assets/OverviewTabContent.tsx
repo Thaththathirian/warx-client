@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import AssetPreview from './AssetPreview';
@@ -7,7 +6,7 @@ import TorrentActivityChart from './TorrentActivityChart';
 import { useAssetStore } from '@/store/assetStore';
 import DetectionActivityBarChart from "./DetectionActivityBarChart";
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
-import AssetMap from "./AssetMap";
+import AssetGeoPeerChart from "./AssetMap";
 
 interface OverviewTabContentProps {
   detectionData: any[];
@@ -69,10 +68,10 @@ const OverviewTabContent = ({
         </div>
       </div>
 
-      {/* Peer Distribution Map (Geographic) */}
+      {/* Peer Distribution Map (Now Peer Distribution Chart) */}
       <div className="w-full">
         {hasTorrentData ? (
-          <AssetMap />
+          <AssetGeoPeerChart />
         ) : (
           <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[200px]">
             <p className="text-muted-foreground">No geographic data available</p>

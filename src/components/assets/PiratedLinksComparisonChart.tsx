@@ -1,18 +1,18 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer } from '@/components/ui/chart';
 import {
-  Bar,
-  BarChart,
+  AreaChart,
+  Area,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  Legend
 } from 'recharts';
 import { BarChartIcon } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
+import ModernTooltip from "./ModernTooltip";
 
 const PiratedLinksComparisonChart = () => {
   const { assetDetail } = useAssetStore();
@@ -22,15 +22,20 @@ const PiratedLinksComparisonChart = () => {
   const comparisonData = [
     {
       name: 'Today vs Yesterday',
-      today: assetDetail.statistics.today.detected,
-      yesterday: assetDetail.statistics.yesterday.detected,
+      Today: assetDetail.statistics.today.detected,
+      Yesterday: assetDetail.statistics.yesterday.detected,
     },
     {
       name: 'This Week vs Last Week',
-      thisWeek: assetDetail.statistics.this_week.detected,
-      lastWeek: assetDetail.statistics.last_week.detected,
+      Today: assetDetail.statistics.this_week.detected,
+      Yesterday: assetDetail.statistics.last_week.detected,
     }
   ];
+
+  const COLORS = {
+    Today: "#0088FE",
+    Yesterday: "#8884d8",
+  };
 
   return (
     <Card className="flex flex-col h-full">
@@ -44,30 +49,54 @@ const PiratedLinksComparisonChart = () => {
         <div className="h-[300px] min-h-[300px] w-full">
           <ChartContainer
             config={{
-              today: { color: "#0088FE", label: "Today" },
-              yesterday: { color: "#8884d8", label: "Yesterday" },
-              thisWeek: { color: "#00C49F", label: "This Week" },
-              lastWeek: { color: "#FF8042", label: "Last Week" },
+              Today: { color: COLORS.Today, label: "Today" },
+              Yesterday: { color: COLORS.Yesterday, label: "Yesterday" }
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
+              <AreaChart
                 data={comparisonData}
-                margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+                margin={{ top: 24, right: 24, left: 32, bottom: 36 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  fontSize={12}
+                <defs>
+                  <linearGradient id="compToday" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={COLORS.Today} stopOpacity={0.18} />
+                    <stop offset="100%" stopColor={COLORS.Today} stopOpacity={0.01} />
+                  </linearGradient>
+                  <linearGradient id="compYes" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={COLORS.Yesterday} stopOpacity={0.15} />
+                    <stop offset="100%" stopColor={COLORS.Yesterday} stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <XAxis
+                  dataKey="name"
+                  fontSize={13}
+                  tickMargin={12}
                 />
                 <YAxis fontSize={12} />
-                <Tooltip content={<ChartTooltipContent />} />
-                <Legend />
-                <Bar dataKey="today" name="Today" fill="#0088FE" />
-                <Bar dataKey="yesterday" name="Yesterday" fill="#8884d8" />
-                <Bar dataKey="thisWeek" name="This Week" fill="#00C49F" />
-                <Bar dataKey="lastWeek" name="Last Week" fill="#FF8042" />
-              </BarChart>
+                <CartesianGrid strokeDasharray="3 3" />
+                <Tooltip content={(props) => <ModernTooltip {...props} multi={true} />} />
+                <Area
+                  type="monotone"
+                  dataKey="Today"
+                  name="Today"
+                  stroke={COLORS.Today}
+                  fill="url(#compToday)"
+                  strokeWidth={2.5}
+                  dot={{ r: 5, fill: "#fff", stroke: COLORS.Today, strokeWidth: 2 }}
+                  activeDot={{ r: 7, fill: COLORS.Today, stroke: "#fff", strokeWidth: 2 }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="Yesterday"
+                  name="Yesterday"
+                  stroke={COLORS.Yesterday}
+                  fill="url(#compYes)"
+                  strokeWidth={2.5}
+                  dot={{ r: 5, fill: "#fff", stroke: COLORS.Yesterday, strokeWidth: 2 }}
+                  activeDot={{ r: 7, fill: COLORS.Yesterday, stroke: "#fff", strokeWidth: 2 }}
+                />
+              </AreaChart>
             </ResponsiveContainer>
           </ChartContainer>
         </div>
