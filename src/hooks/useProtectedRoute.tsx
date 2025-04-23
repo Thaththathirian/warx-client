@@ -9,19 +9,17 @@ export const useProtectedRoute = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Set axios default to use credentials with all requests
   useEffect(() => {
     axios.defaults.withCredentials = true;
   }, []);
 
   useEffect(() => {
-    // Run auth check on component mount
     checkAuth();
-    
-    // If not on login page and not authenticated, redirect to login
+    // Correct auth redirect logic:
     if (!isLoading && !isAuthenticated && location.pathname !== '/login') {
       navigate('/login');
     }
+    // Do not redirect to dashboard if not authenticated
   }, [isAuthenticated, isLoading, navigate, location.pathname, checkAuth]);
 
   return { isLoading, isAuthenticated };

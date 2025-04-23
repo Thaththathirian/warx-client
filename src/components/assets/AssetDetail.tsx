@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAssetStore, Asset } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,9 +16,9 @@ interface AssetDetailProps {
 }
 
 const COLORS = {
-  detected: '#8b5cf6', // Updated to a purple tone
-  enforced: '#10b981', // Updated to a green tone
-  removed: '#f43f5e',  // Updated to a red tone
+  detected: '#8b5cf6',
+  enforced: '#10b981',
+  removed: '#f43f5e',
 };
 
 export function AssetDetail({ asset, onBack }: AssetDetailProps) {
@@ -27,7 +26,6 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [activeTab, setActiveTab] = useState<'overview' | 'torrents' | 'links'>('overview');
 
-  // Get the activity data based on the selected timeframe
   const getActivityData = () => {
     if (!assetDetail) return [];
     
@@ -58,7 +56,6 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     }
   };
 
-  // Calculate completion percentage based on days passed
   const calculateProgress = () => {
     if (!assetDetail) return 0;
     
@@ -76,21 +73,6 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     return <AssetDetailSkeleton onBack={onBack} />;
   }
 
-  if (!assetDetail) {
-    return (
-      <div className="space-y-6">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm">
-          <div className="flex items-center justify-center h-40">
-            <p className="text-muted-foreground">No data available for this asset.</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const detectionData = getActivityData();
-  const hasTorrentData = !!assetDetail.torrent && Object.keys(assetDetail.torrent).length > 0;
-
   return (
     <div className="space-y-6">
       <AssetHeader 
@@ -103,19 +85,19 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           title="Total Detections"
-          value={assetDetail.count.totals.detected.toString()}
+          value={assetDetail?.count.totals.detected?.toString() || '0'}
           icon={<Activity className="h-4 w-4" />}
           delay={0}
         />
         <StatCard
           title="Enforcements"
-          value={assetDetail.count.totals.enforced.toString()}
+          value={assetDetail?.count.totals.enforced?.toString() || '0'}
           icon={<Shield className="h-4 w-4" />}
           delay={1}
         />
         <StatCard
           title="Removals"
-          value={assetDetail.count.totals.removed.toString()}
+          value={assetDetail?.count.totals.removed?.toString() || '0'}
           icon={<Check className="h-4 w-4" />}
           delay={2}
         />
@@ -131,7 +113,6 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
           </TabsTrigger>
           <TabsTrigger 
             value="torrents" 
-            disabled={!hasTorrentData}
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
           >
             Torrent Data
@@ -143,22 +124,16 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
             Pirated Links
           </TabsTrigger>
         </TabsList>
-
-        {/* Overview Tab */}
         <OverviewTabContent 
-          detectionData={detectionData} 
+          detectionData={getActivityData()} 
           timeframe={timeframe} 
           setTimeframe={setTimeframe} 
           colors={COLORS}
         />
-
-        {/* Torrents Tab */}
         <TorrentsTabContent />
-
-        {/* Pirated Links Tab */}
         <LinksTabContent 
-          assetDetail={assetDetail}
-          detectionData={detectionData} 
+          assetDetail={assetDetail || {}} 
+          detectionData={getActivityData()} 
           timeframe={timeframe} 
           colors={COLORS}
         />

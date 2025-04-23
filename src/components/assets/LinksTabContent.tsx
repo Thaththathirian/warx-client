@@ -1,7 +1,7 @@
 
 import { TabsContent } from "@/components/ui/tabs";
 import PiratedLinksTable from './PiratedLinksTable';
-import DetectionTimelineChart from './DetectionTimelineChart';
+import DetectionBarChart from './DetectionBarChart'; // Use new chart here
 import PiratedLinksBarChart from './PiratedLinksBarChart';
 import PiratedLinksComparisonChart from './PiratedLinksComparisonChart';
 import PiratedLinksPieCharts from './PiratedLinksPieCharts';
@@ -30,28 +30,30 @@ const LinksTabContent = ({
   colors 
 }: LinksTabContentProps) => {
   return (
-    <TabsContent value="links" className="space-y-8 mt-6">
-      <div className="grid grid-cols-1 gap-8">
+    <TabsContent value="links" className="flex flex-col gap-8 mt-6">
+      {/* Pie and Donut Graphs for Content Distribution */}
+      <div className="w-full">
         <PiratedLinksPieCharts />
       </div>
-      
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        <div className="h-[400px]">
+      {/* Bar Chart and Detection Bar Graph, Full Width Stacked */}
+      <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex-1 min-w-0">
           <PiratedLinksBarChart />
         </div>
-        <div className="h-[400px]">
-          <DetectionTimelineChart 
+        <div className="flex-1 min-w-0">
+          <DetectionBarChart 
             detectionData={detectionData} 
             timeframe={timeframe} 
-            colors={colors} 
+            setTimeframe={() => {}} // Not selectable in this tab
+            colors={colors}
           />
         </div>
       </div>
-      
-      <div className="grid grid-cols-1 gap-8">
+      {/* Comparison Graph */}
+      <div className="w-full">
         <PiratedLinksComparisonChart />
       </div>
-      
+      {/* Table Always Renders */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md">
         <PiratedLinksTable />
       </div>
