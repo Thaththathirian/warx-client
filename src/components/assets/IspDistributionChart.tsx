@@ -1,17 +1,18 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart } from 'lucide-react';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import {
-  Bar,
-  BarChart as RechartsBarChart,
+  LineChart,
+  Line,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
-  YAxis
+  YAxis,
+  Legend
 } from 'recharts';
+import { TrendingUp } from 'lucide-react';
 
 interface IspDistributionChartProps {
   ispData: Array<{
@@ -21,48 +22,48 @@ interface IspDistributionChartProps {
 }
 
 const IspDistributionChart = ({ ispData }: IspDistributionChartProps) => {
-  // Add colors to the ISP data
-  const coloredIspData = ispData.map((item, index) => {
-    const colors = ["#8b5cf6", "#a855f7", "#d946ef", "#ec4899", "#f43f5e"];
-    return {
-      ...item,
-      fill: colors[index % colors.length]
-    };
-  });
-  
+  const formattedData = ispData.map((item, index) => ({
+    name: item.name,
+    value: item.value,
+    color: `hsl(${index * 40}, 70%, 50%)`
+  }));
+
   return (
     <Card className="h-full">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center">
-          <BarChart className="h-5 w-5 mr-2" />
+          <TrendingUp className="h-5 w-5 mr-2" />
           Top ISP Distribution
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
         <div className="h-[320px] w-full">
-          <ChartContainer 
-            config={{
-              value: { color: "#8b5cf6" },
-            }}
-          >
+          <ChartContainer config={{}}>
             <ResponsiveContainer width="100%" height="100%">
-              <RechartsBarChart
-                data={coloredIspData}
-                layout="vertical"
-                margin={{ top: 5, right: 30, left: 130, bottom: 5 }}
+              <LineChart
+                data={formattedData}
+                margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
               >
-                <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                <XAxis type="number" fontSize={12} />
-                <YAxis 
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
                   dataKey="name" 
-                  type="category" 
+                  angle={-45}
+                  textAnchor="end"
+                  height={60}
+                  interval={0}
                   fontSize={12}
-                  width={120}
-                  tickFormatter={(value) => value.length > 18 ? `${value.substring(0, 18)}...` : value}
                 />
+                <YAxis />
                 <Tooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="value" name="Connection Count" fill="#8b5cf6" />
-              </RechartsBarChart>
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#8884d8"
+                  strokeWidth={2}
+                  dot={{ r: 4, strokeWidth: 2 }}
+                  activeDot={{ r: 6, strokeWidth: 2 }}
+                />
+              </LineChart>
             </ResponsiveContainer>
           </ChartContainer>
         </div>

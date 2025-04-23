@@ -36,7 +36,7 @@ const TorrentActivityChart = ({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="h-[220px] w-full">
+        <div className="h-[180px] w-full">
           <ChartContainer
             config={{
               uniqueIPs: { color: "#8b5cf6" },

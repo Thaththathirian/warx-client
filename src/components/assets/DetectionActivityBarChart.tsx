@@ -80,7 +80,7 @@ const DetectionActivityBarChart = ({
         </ToggleGroup>
       </CardHeader>
       <CardContent>
-        <div className="h-[400px] w-full overflow-hidden">
+        <div className="h-[300px] w-full overflow-hidden">
           <ChartContainer config={{
             detected: { color: colors.detected },
             enforced: { color: colors.enforced },
@@ -90,6 +90,7 @@ const DetectionActivityBarChart = ({
               <AreaChart
                 data={detectionData}
                 margin={{ top: 30, bottom: 40, left: 40, right: 10 }}
+                style={{ position: 'relative' }}
               >
                 <defs>
                   <linearGradient id="reportGradient" x1="0" y1="0" x2="0" y2="1">
@@ -109,14 +110,15 @@ const DetectionActivityBarChart = ({
                   interval={0}
                   height={40}
                   tickMargin={8}
+                  tick={{ dy: 8 }}
                 />
-                <YAxis fontSize={12} />
+                <YAxis fontSize={12} tickMargin={8} />
                 <CartesianGrid strokeDasharray="3 3" />
                 <Tooltip 
                   content={(props) => <ModernTooltip {...props} multi={true} />} 
                   cursor={false}
-                  position={{ y: 0 }}
-                  wrapperStyle={{ zIndex: 100 }}
+                  position={{ y: -50 }}
+                  wrapperStyle={{ zIndex: 100, pointerEvents: 'none' }}
                 />
                 <Area
                   type="monotone"
