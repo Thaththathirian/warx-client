@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
@@ -13,6 +12,15 @@ import {
 import { ChartPie, Donut } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+const renderNoDataMessage = (label = "No data available for this period") => (
+  <div className="flex items-center justify-center h-[280px] bg-gray-50 rounded-lg dark:bg-gray-900 border border-dashed border-gray-200">
+    <span className="text-sm text-muted-foreground flex flex-col gap-2 items-center">
+      <Donut className="h-10 w-10 opacity-70" />
+      {label}
+    </span>
+  </div>
+);
 
 const PiratedLinksPieCharts = () => {
   const { assetDetail } = useAssetStore();
@@ -60,12 +68,6 @@ const PiratedLinksPieCharts = () => {
     thisWeek: thisWeekData.length > 0,
     lastWeek: lastWeekData.length > 0
   };
-
-  const renderNoDataMessage = () => (
-    <div className="flex items-center justify-center h-[280px]">
-      <p className="text-muted-foreground">No data available for this period</p>
-    </div>
-  );
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
@@ -116,7 +118,7 @@ const PiratedLinksPieCharts = () => {
                     </ResponsiveContainer>
                   </ChartContainer>
                 </div>
-              ) : renderNoDataMessage()}
+              ) : renderNoDataMessage("No 'Today' stats to show for this asset.")}
             </TabsContent>
             <TabsContent value="yesterday">
               {hasData.yesterday ? (
@@ -151,7 +153,7 @@ const PiratedLinksPieCharts = () => {
                     </ResponsiveContainer>
                   </ChartContainer>
                 </div>
-              ) : renderNoDataMessage()}
+              ) : renderNoDataMessage("No 'Yesterday' stats to show.")}
             </TabsContent>
           </Tabs>
         </CardContent>

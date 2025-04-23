@@ -1,0 +1,41 @@
+
+import React from "react";
+
+// Modern Tooltip component for chart tooltips
+const ModernTooltip = ({ active, payload, label, dataKey, multi, formatLabel }) => {
+  if (!active || !payload || !payload.length) return null;
+
+  if (multi) {
+    // Multi-series tooltip style
+    return (
+      <div className="bg-white rounded-lg border shadow-lg px-4 py-3 min-w-[110px] max-w-[200px] text-xs text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-700">
+        <div className="font-medium mb-1">{label}</div>
+        {payload.map((entry, i) => (
+          <div key={i} className="flex items-center gap-1 mb-0.5">
+            <span
+              className="inline-block rounded-full w-3 h-3 mr-1"
+              style={{ background: entry.color || "#bbb" }}
+            />
+            <span className="font-semibold">{entry.name}: </span>
+            <span className="ml-1">{entry.value}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Single value (geo/country/peer) tooltip
+  const mainLabelValue = payload[0];
+  return (
+    <div className="bg-white rounded-lg border shadow-lg px-4 py-3 min-w-[90px] max-w-[180px] text-xs text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-700">
+      <div className="font-medium mb-1">{mainLabelValue?.payload?.name || label}</div>
+      <span className="font-semibold">
+        {formatLabel
+          ? formatLabel(mainLabelValue.value)
+          : `${(dataKey && mainLabelValue[dataKey]) || mainLabelValue.value}`}
+      </span>
+    </div>
+  );
+};
+
+export default ModernTooltip;
