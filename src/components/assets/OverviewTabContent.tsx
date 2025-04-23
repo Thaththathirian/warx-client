@@ -1,12 +1,13 @@
+
 import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import PiratedLinksBarChart from './PiratedLinksBarChart';
 import AssetPreview from './AssetPreview';
 import CountryDistributionChart from './CountryDistributionChart';
-import PlatformDistributionBoxes from './PlatformDistributionBoxes'; // <-- New
+import PlatformDistributionBoxes from './PlatformDistributionBoxes';
 import TorrentActivityChart from './TorrentActivityChart';
 import { useAssetStore } from '@/store/assetStore';
-import DetectionBarChart from './DetectionBarChart'; // <-- New Graph (see below)
+import DetectionBarChart from './DetectionBarChart';
 import DetectionActivityBarChart from "./DetectionActivityBarChart";
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
 import AssetMap from "./AssetMap";
@@ -65,23 +66,23 @@ const OverviewTabContent = ({
         />
       </div>
 
-      {/* Social Platform Distribution Boxes + Donut View side by side */}
-      <div className="flex flex-col md:flex-row gap-8">
-        <div className="flex-1 min-w-0">
-          <PlatformDistributionBoxes />
-        </div>
-        <div className="flex-1 min-w-0">
-          <TopPiratedPlatformsDonutChart />
-        </div>
+      {/* Social Platform Distribution Boxes */}
+      <div className="w-full">
+        <PlatformDistributionBoxes />
       </div>
 
-      {/* Asset Preview Full Width */}
-      <div className="max-w-xl w-full mx-auto">
-        <AssetPreview
-          imageSrc={assetDetail.asset.image}
-          assetName={assetDetail.asset.name}
-        />
-      </div>   
+      {/* Top Pirated Platforms Chart + Asset Preview side by side */}
+      <div className="flex flex-col md:flex-row gap-8">
+        <div className="flex-1 md:w-2/3">
+          <TopPiratedPlatformsDonutChart />
+        </div>
+        <div className="md:w-1/3">
+          <AssetPreview
+            imageSrc={assetDetail.asset.image}
+            assetName={assetDetail.asset.name}
+          />
+        </div>
+      </div>
 
       {/* Peer Distribution Map (Geographic) */}
       <div className="w-full">
