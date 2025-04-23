@@ -1,6 +1,8 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Image } from 'lucide-react';
+import NoImageFallback from '@/components/common/NoImageFallback';
 
 interface AssetPreviewProps {
   imageSrc: string;
@@ -17,18 +19,16 @@ const AssetPreview = ({ imageSrc, assetName }: AssetPreviewProps) => {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="w-full aspect-video bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden">
+        <div className="w-full aspect-[4/3] bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden min-h-[240px] flex items-center justify-center">
           {imageSrc ? (
             <img 
               src={imageSrc} 
               alt={assetName}
-              className="w-full h-full object-cover" 
+              className="w-full h-full object-contain rounded-lg bg-white dark:bg-gray-900 transition-all duration-200"
               loading="lazy"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Image className="h-16 w-16 text-gray-300" />
-            </div>
+            <NoImageFallback className="py-5" />
           )}
         </div>
       </CardContent>

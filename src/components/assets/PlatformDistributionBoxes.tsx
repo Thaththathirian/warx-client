@@ -1,8 +1,7 @@
-
 import React from "react";
 import { useAssetStore } from "@/store/assetStore";
+import { Facebook, YouTube, Instagram, Twitter } from "lucide-react";
 
-// Fallback colors if asset platform doesn't have its color
 const PLATFORM_COLORS = [
   "#8b5cf6", // Purple
   "#0ea5e9", // Blue
@@ -12,12 +11,18 @@ const PLATFORM_COLORS = [
   "#eab308", // Yellow
 ];
 
+const ICONS: Record<string, React.ReactNode> = {
+  Facebook: <Facebook className="inline w-4 h-4 mr-1" />,
+  YouTube: <YouTube className="inline w-4 h-4 mr-1" />,
+  Instagram: <Instagram className="inline w-4 h-4 mr-1" />,
+  Twitter: <Twitter className="inline w-4 h-4 mr-1" />
+};
+
 const PlatformDistributionBoxes = () => {
   const { assetDetail } = useAssetStore();
 
   if (!assetDetail) return null;
 
-  // Show all platforms, even when count is 0 (for consistent look)
   const platformList = assetDetail.count.detected.length
     ? assetDetail.count.detected
     : [
@@ -25,7 +30,7 @@ const PlatformDistributionBoxes = () => {
         { name: "YouTube", color_code: "#0ea5e9", link_count: 0 },
         { name: "Instagram", color_code: "#f43f5e", link_count: 0 },
         { name: "Twitter", color_code: "#f97316", link_count: 0 },
-      ]; // Use default if no data
+      ];
 
   return (
     <div>
@@ -34,13 +39,16 @@ const PlatformDistributionBoxes = () => {
         {platformList.map((item, idx) => (
           <div
             key={item.name}
-            className="rounded-lg px-5 py-4 flex flex-col items-center shadow hover:scale-105 transition-transform w-32 min-w-fit"
+            className="rounded-lg px-5 py-4 flex flex-col items-center shadow hover:scale-105 transition-transform w-36 min-w-fit"
             style={{
               background: item.color_code || PLATFORM_COLORS[idx % PLATFORM_COLORS.length],
             }}
           >
-            <div className="text-white font-bold text-lg">{item.link_count || 0}</div>
-            <div className="text-white text-xs mt-1">{item.name}</div>
+            <div className="text-white font-bold text-xl mb-1">{item.link_count || 0}</div>
+            <div className="flex items-center text-white text-sm mt-1">
+              {ICONS[item.name] || null}
+              <span>{item.name}</span>
+            </div>
           </div>
         ))}
       </div>

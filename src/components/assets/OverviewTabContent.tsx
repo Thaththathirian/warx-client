@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import PiratedLinksBarChart from './PiratedLinksBarChart';
@@ -8,6 +7,9 @@ import PlatformDistributionBoxes from './PlatformDistributionBoxes'; // <-- New
 import TorrentActivityChart from './TorrentActivityChart';
 import { useAssetStore } from '@/store/assetStore';
 import DetectionBarChart from './DetectionBarChart'; // <-- New Graph (see below)
+import DetectionActivityBarChart from "./DetectionActivityBarChart";
+import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
+import AssetMap from "./AssetMap";
 
 interface OverviewTabContentProps {
   detectionData: any[];
@@ -50,12 +52,12 @@ const OverviewTabContent = ({
 
   const hasTorrentData = !!assetDetail.torrent && Object.keys(assetDetail.torrent).length > 0;
 
-  // Layout: each main graph in full row, consistent across assets.
   return (
     <TabsContent value="overview" className="flex flex-col gap-8 mt-6">
-      {/* New Stacked Bar Chart for Detection Activity */}
+
+      {/* Detection Activity Modern View (Stacked Bar) */}
       <div className="w-full">
-        <DetectionBarChart
+        <DetectionActivityBarChart
           timeframe={timeframe}
           setTimeframe={setTimeframe}
           detectionData={detectionData}
@@ -63,38 +65,30 @@ const OverviewTabContent = ({
         />
       </div>
 
-      {/* Social Platform Distribution as Boxes */}
+      {/* Social Platform Distribution Boxes + Donut View side by side */}
+      <div className="flex flex-col md:flex-row gap-8">
+        <div className="flex-1 min-w-0">
+          <PlatformDistributionBoxes />
+        </div>
+        <div className="flex-1 min-w-0">
+          <TopPiratedPlatformsDonutChart />
+        </div>
+      </div>
+
+      {/* Asset Preview Full Width */}
+      <div className="max-w-xl w-full mx-auto">
+        <AssetPreview
+          imageSrc={assetDetail.asset.image}
+          assetName={assetDetail.asset.name}
+        />
+      </div>   
+
+      {/* Peer Distribution Map (Geographic) */}
       <div className="w-full">
-        <PlatformDistributionBoxes />
+        <AssetMap />
       </div>
 
-      {/* Top Pirated Platforms & Asset Preview - both full row, stacked on mobile */}
-      <div className="flex flex-col lg:flex-row gap-8">
-        <div className="flex-1 min-w-0">
-          <PiratedLinksBarChart />
-        </div>
-        <div className="flex-1 lg:max-w-xs min-w-0">
-          <AssetPreview
-            imageSrc={assetDetail.asset.image}
-            assetName={assetDetail.asset.name}
-          />
-        </div>
-      </div>
-
-      {/* Geographic Distribution - always shows, even if no data */}
-      <div className="flex flex-col lg:flex-row gap-8">
-        <div className="flex-1 min-w-0">
-          {hasTorrentData && countryData.length > 0 ? (
-            <CountryDistributionChart countryData={countryData} />
-          ) : (
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[300px]">
-              <p className="text-muted-foreground">No country distribution data available</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Torrent Activity (full width bottom) */}
+      {/* Torrent Activity */}
       <div className="w-full">
         {hasTorrentData ? (
           <TorrentActivityChart
@@ -102,7 +96,7 @@ const OverviewTabContent = ({
             stats={assetDetail.torrent.stats}
           />
         ) : (
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[220px]">
+          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[200px]">
             <p className="text-muted-foreground">No torrent activity available</p>
           </div>
         )}
