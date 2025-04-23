@@ -5,18 +5,17 @@ import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { AssetDetail as AssetDetailComponent } from '@/components/assets/AssetDetail';
 import { useAssetStore } from '@/store/assetStore';
 import { useAuthStore } from '@/store/authStore';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 
 const AssetDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const { getAssets, assets, selectedAsset, selectAsset, getAssetDetail } = useAssetStore();
+  const { isAuthenticated } = useProtectedRoute();
 
   useEffect(() => {
-    if (!user) {
-      navigate('/login');
+    if (!isAuthenticated) {
       return;
     }
     
@@ -35,17 +34,17 @@ const AssetDetailPage = () => {
         getAssetDetail(parseInt(id));
       }
     }
-  }, [id, user, assets, selectedAsset, navigate, getAssets, selectAsset, getAssetDetail]);
+  }, [id, isAuthenticated, assets, selectedAsset, navigate, getAssets, selectAsset, getAssetDetail]);
 
   const handleBack = () => {
     navigate('/assets');
   };
 
-  if (!user) return null;
+  if (!isAuthenticated) return null;
 
   return (
     <DashboardLayout>
-      <div className="container mx-auto p-4">
+      <div className="container mx-auto p-4 max-w-screen-2xl">
         {selectedAsset ? (
           <AssetDetailComponent 
             asset={selectedAsset} 

@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/store/authStore';
@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { FiLock, FiMail, FiEye, FiEyeOff } from 'react-icons/fi';
-import { useEffect } from 'react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -18,6 +17,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Only redirect if actually authenticated
     if (isAuthenticated) {
       navigate('/dashboard');
     }

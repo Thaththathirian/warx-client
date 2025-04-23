@@ -21,6 +21,7 @@ interface AuthState {
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  checkAuth: () => void;
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -65,10 +66,23 @@ export const useAuthStore = create<AuthState>()(
         logout: () => {
           set({ user: null, isAuthenticated: false });
           toast.info('Logged out successfully');
+        },
+        checkAuth: () => {
+          // Reset auth state to ensure login is required
+          set(state => {
+            if (!state.user) {
+              return { isAuthenticated: false };
+            }
+            return state;
+          });
         }
       }),
       {
-        name: 'auth-storage'
+        name: 'auth-storage',
+        partialize: (state) => ({
+          user: state.user,
+          isAuthenticated: state.isAuthenticated
+        })
       }
     )
   )

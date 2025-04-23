@@ -1,12 +1,13 @@
 
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import axios from 'axios';
 
 export const useProtectedRoute = () => {
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, checkAuth } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Set axios default to use credentials with all requests
   useEffect(() => {
@@ -14,10 +15,14 @@ export const useProtectedRoute = () => {
   }, []);
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    // Run auth check on component mount
+    checkAuth();
+    
+    // If not on login page and not authenticated, redirect to login
+    if (!isLoading && !isAuthenticated && location.pathname !== '/login') {
       navigate('/login');
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, navigate, location.pathname, checkAuth]);
 
   return { isLoading, isAuthenticated };
 };
