@@ -7,8 +7,24 @@ import { MapPin, Globe } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
 import 'leaflet/dist/leaflet.css';
 
+// Define types for our map data
+interface MapDataPoint {
+  lat: number;
+  lng: number;
+  count: number;
+  platform: string;
+  country: string;
+}
+
+interface Cluster {
+  lat: number;
+  lng: number;
+  count: number;
+  platforms: Record<string, number>;
+}
+
 // This component will handle the clustering logic when zooming
-const ClusteringLogic = ({ data, minZoom = 2 }) => {
+const ClusteringLogic = ({ data, minZoom = 2 }: { data: MapDataPoint[], minZoom: number }) => {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   
@@ -26,12 +42,12 @@ const ClusteringLogic = ({ data, minZoom = 2 }) => {
   // Logic for clustering markers based on the zoom level
   const clusteredData = useMemo(() => {
     // Simple hash function to group nearby coordinates
-    const hashCoordinate = (lat, lng, precision) => {
+    const hashCoordinate = (lat: number, lng: number, precision: number) => {
       const factor = Math.pow(10, precision);
       return `${Math.floor(lat * factor) / factor},${Math.floor(lng * factor) / factor}`;
     };
 
-    const clusters = {};
+    const clusters: Record<string, Cluster> = {};
     const zoomFactor = Math.max(1, zoom - minZoom + 1);
     // Precision increases with zoom level (1 at minZoom, 5 at zoom level 7)
     const precision = Math.min(5, Math.floor(zoomFactor / 2) + 1);
@@ -67,7 +83,7 @@ const ClusteringLogic = ({ data, minZoom = 2 }) => {
         
         // Get the top 2 platforms for this cluster
         const topPlatforms = Object.entries(cluster.platforms)
-          .sort(([, countA], [, countB]) => (countB as number) - (countA as number))
+          .sort(([, countA], [, countB]) => countB - countA)
           .slice(0, 2);
         
         const tooltipContent = (
@@ -76,7 +92,7 @@ const ClusteringLogic = ({ data, minZoom = 2 }) => {
             <div className="text-sm">
               {topPlatforms.map(([platform, count]) => (
                 <div key={platform}>
-                  {platform}: {count} {(count as number) === 1 ? 'link' : 'links'}
+                  {platform}: {count} {count === 1 ? 'link' : 'links'}
                 </div>
               ))}
               {Object.keys(cluster.platforms).length > 2 && (
@@ -111,47 +127,47 @@ const GeoLinksMap = () => {
   const { theme } = useTheme();
 
   // Generate mock data based on assetDetail
-  const generateMapData = () => {
+  const generateMapData = (): MapDataPoint[] => {
     if (!assetDetail) return [];
     
-    const mapData = [];
+    const mapData: MapDataPoint[] = [];
 
-    // Countries from assetDetail.torrent.country_distribution if available
-    if (assetDetail.torrent?.country_distribution) {
-      const countryCoords = {
-        'United States': [37.0902, -95.7129],
-        'United Kingdom': [55.3781, -3.4360],
-        'Canada': [56.1304, -106.3468],
-        'Australia': [-25.2744, 133.7751],
-        'Germany': [51.1657, 10.4515],
-        'France': [46.2276, 2.2137],
-        'India': [20.5937, 78.9629],
-        'Brazil': [-14.2350, -51.9253],
-        'Japan': [36.2048, 138.2529],
-        'China': [35.8617, 104.1954],
-      };
+    // Countries with their coordinates for mapping
+    const countryCoords: Record<string, [number, number]> = {
+      'United States': [37.0902, -95.7129],
+      'United Kingdom': [55.3781, -3.4360],
+      'Canada': [56.1304, -106.3468],
+      'Australia': [-25.2744, 133.7751],
+      'Germany': [51.1657, 10.4515],
+      'France': [46.2276, 2.2137],
+      'India': [20.5937, 78.9629],
+      'Brazil': [-14.2350, -51.9253],
+      'Japan': [36.2048, 138.2529],
+      'China': [35.8617, 104.1954],
+    };
+    
+    // Create data points based on detected links
+    assetDetail.count.detected.forEach(platform => {
+      const totalLinks = platform.link_count;
+      const linkPerCountry = Math.max(1, Math.floor(totalLinks / 10)); // Distribute links across countries
       
-      // Create data points based on detected links
-      assetDetail.count.detected.forEach(platform => {
-        const totalLinks = platform.link_count;
-        const linkPerCountry = Math.max(1, Math.floor(totalLinks / 10)); // Distribute links across countries
+      Object.entries(countryCoords).forEach(([country, [lat, lng]], idx) => {
+        // Add some randomness to prevent perfect overlap
+        const randomLat = lat + (Math.random() * 10 - 5);
+        const randomLng = lng + (Math.random() * 10 - 5);
         
-        Object.entries(countryCoords).forEach(([country, [lat, lng]], idx) => {
-          // Add some randomness to prevent perfect overlap
-          const randomLat = lat + (Math.random() * 10 - 5);
-          const randomLng = lng + (Math.random() * 10 - 5);
-          
-          mapData.push({
-            lat: randomLat,
-            lng: randomLng,
-            count: linkPerCountry + Math.floor(Math.random() * 5),
-            platform: platform.name,
-            country
-          });
+        mapData.push({
+          lat: randomLat,
+          lng: randomLng,
+          count: linkPerCountry + Math.floor(Math.random() * 5),
+          platform: platform.name,
+          country
         });
       });
-    } else {
-      // Fallback: Generate completely random data if no country distribution
+    });
+    
+    // If no data is generated, add fallback random data
+    if (mapData.length === 0) {
       const platforms = assetDetail.count.detected.map(p => p.name);
       
       for (let i = 0; i < 50; i++) {
