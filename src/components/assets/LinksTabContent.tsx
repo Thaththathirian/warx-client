@@ -6,6 +6,7 @@ import PiratedLinksBarChart from './PiratedLinksBarChart';
 import PiratedLinksComparisonChart from './PiratedLinksComparisonChart';
 import PiratedLinksPieCharts from './PiratedLinksPieCharts';
 import RemovalRateChart from './RemovalRateChart';
+import GeoLinksMap from './GeoLinksMap';
 import { AssetDetail as AssetDetailType } from '@/store/assetStore';
 
 interface LinksTabContentProps {
@@ -42,6 +43,9 @@ const LinksTabContent = ({
           colors={colors} 
         />
       </div>
+      
+      {/* Add GeoLinksMap component */}
+      <GeoLinksMap />
       
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
         <PiratedLinksComparisonChart />

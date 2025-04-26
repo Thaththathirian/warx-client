@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
@@ -39,21 +40,26 @@ const CustomizedDot = (props: any) => {
   );
 };
 
+// Fixed width for the platform name column in the legend
+const PLATFORM_NAME_WIDTH = 80;
+
 const renderCustomLegend = (props: any) => {
   const { payload } = props;
   
   return (
     <div className="flex flex-wrap justify-center gap-6 mt-4">
-      {payload.map((entry: any, idx: number) => (
-        <div key={entry.value} className="flex items-center whitespace-nowrap">
-          <span className="inline-flex items-center mr-2">
-            {PLATFORM_ICONS[entry.payload?.name] || (
-              <span style={{ backgroundColor: entry.color }} className="w-3 h-3 rounded-full" />
-            )}
-          </span>
-          <span className="text-sm font-medium" style={{ color: entry.color }}>
-            {entry.value}
-          </span>
+      {payload.map((entry: any) => (
+        <div key={entry.value} className="flex items-center">
+          <div className="flex items-center min-w-[80px]">
+            <span className="inline-flex items-center mr-2">
+              {PLATFORM_ICONS[entry.payload?.name] || (
+                <span style={{ backgroundColor: entry.color }} className="w-3 h-3 rounded-full" />
+              )}
+            </span>
+            <span className="text-sm font-medium truncate" style={{ color: entry.color }}>
+              {entry.value}
+            </span>
+          </div>
         </div>
       ))}
     </div>
