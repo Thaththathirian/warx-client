@@ -44,7 +44,7 @@ const LinksTabContent = ({
         />
       </div>
       
-      {/* Add GeoLinksMap component */}
+      {/* Interactive Map showing geographical distribution of pirated links */}
       <GeoLinksMap />
       
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">

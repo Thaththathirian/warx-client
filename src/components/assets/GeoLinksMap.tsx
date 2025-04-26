@@ -24,7 +24,7 @@ interface Cluster {
 }
 
 // This component will handle the clustering logic when zooming
-const ClusteringLogic = ({ data, minZoom = 2 }: { data: MapDataPoint[], minZoom: number }) => {
+const ClusteringLogic: React.FC<{ data: MapDataPoint[], minZoom: number }> = ({ data, minZoom = 2 }) => {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   
@@ -107,9 +107,9 @@ const ClusteringLogic = ({ data, minZoom = 2 }: { data: MapDataPoint[], minZoom:
             key={`cluster-${idx}`}
             center={[cluster.lat, cluster.lng]}
             radius={radius}
-            fillColor="#ff4444"
+            fillColor="#6366f1"
             fillOpacity={0.7}
-            color="#990000"
+            color="#4338ca"
             weight={1}
           >
             <Tooltip permanent={false} direction="top" opacity={0.9} className="custom-tooltip">
@@ -144,12 +144,17 @@ const GeoLinksMap = () => {
       'Brazil': [-14.2350, -51.9253],
       'Japan': [36.2048, 138.2529],
       'China': [35.8617, 104.1954],
+      'Russia': [61.5240, 105.3188],
+      'South Africa': [-30.5595, 22.9375],
+      'Mexico': [23.6345, -102.5528],
+      'Spain': [40.4637, -3.7492],
+      'Italy': [41.8719, 12.5674],
     };
     
     // Create data points based on detected links
     assetDetail.count.detected.forEach(platform => {
       const totalLinks = platform.link_count;
-      const linkPerCountry = Math.max(1, Math.floor(totalLinks / 10)); // Distribute links across countries
+      const linkPerCountry = Math.max(1, Math.floor(totalLinks / 15)); // Distribute links across countries
       
       Object.entries(countryCoords).forEach(([country, [lat, lng]], idx) => {
         // Add some randomness to prevent perfect overlap
@@ -168,7 +173,7 @@ const GeoLinksMap = () => {
     
     // If no data is generated, add fallback random data
     if (mapData.length === 0) {
-      const platforms = assetDetail.count.detected.map(p => p.name);
+      const platforms = ['YouTube', 'Facebook', 'Twitter', 'Instagram', 'TikTok'];
       
       for (let i = 0; i < 50; i++) {
         const randomLat = (Math.random() * 140) - 70;
