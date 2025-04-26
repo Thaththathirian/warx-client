@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
@@ -12,9 +11,54 @@ import {
   YAxis,
   Legend
 } from 'recharts';
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp, Facebook, Youtube, Instagram, Twitter } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
 import NoImageFallback from '../common/NoImageFallback';
+
+const PLATFORM_ICONS: Record<string, React.ReactNode> = {
+  Facebook: <Facebook size={16} className="text-[#1877f2]" />,
+  YouTube: <Youtube size={16} className="text-[#ff0000]" />,
+  Instagram: <Instagram size={16} className="text-[#e1306c]" />,
+  Twitter: <Twitter size={16} className="text-[#1da1f2]" />
+};
+
+const CustomizedDot = (props: any) => {
+  const { cx, cy, payload } = props;
+  const icon = PLATFORM_ICONS[payload.name];
+  
+  return (
+    <g transform={`translate(${cx - 8},${cy - 8})`}>
+      {icon ? (
+        <foreignObject width={16} height={16}>
+          {icon}
+        </foreignObject>
+      ) : (
+        <circle r={4} cx={8} cy={8} fill={props.stroke} />
+      )}
+    </g>
+  );
+};
+
+const renderCustomLegend = (props: any) => {
+  const { payload } = props;
+  
+  return (
+    <div className="flex flex-wrap justify-center gap-6 mt-4">
+      {payload.map((entry: any, idx: number) => (
+        <div key={entry.value} className="flex items-center whitespace-nowrap">
+          <span className="inline-flex items-center mr-2">
+            {PLATFORM_ICONS[entry.payload?.name] || (
+              <span style={{ backgroundColor: entry.color }} className="w-3 h-3 rounded-full" />
+            )}
+          </span>
+          <span className="text-sm font-medium" style={{ color: entry.color }}>
+            {entry.value}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const PiratedLinksBarChart = () => {
   const { assetDetail } = useAssetStore();
@@ -96,7 +140,7 @@ const PiratedLinksBarChart = () => {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
                   dataKey="name"
-                  height={60}
+                  height={40}
                   tick={{ fontSize: 12 }}
                   tickLine={false}
                 />
@@ -107,23 +151,17 @@ const PiratedLinksBarChart = () => {
                 <Tooltip 
                   content={<ChartTooltipContent />}
                   isAnimationActive={false}
-                  wrapperStyle={{ 
-                    opacity: 0.9,
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                    borderRadius: '4px',
-                    padding: '8px',
-                    boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)'
-                  }}
                 />
-                <Legend />
+                <Legend content={renderCustomLegend} />
                 <Line
                   type="monotone"
                   dataKey="detected"
                   name="Detected"
                   stroke="#0088FE"
                   strokeWidth={2}
-                  dot={{ r: 4 }}
+                  dot={<CustomizedDot />}
                   activeDot={{ r: 6 }}
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -131,8 +169,9 @@ const PiratedLinksBarChart = () => {
                   name="Enforced"
                   stroke="#00C49F"
                   strokeWidth={2}
-                  dot={{ r: 4 }}
+                  dot={<CustomizedDot />}
                   activeDot={{ r: 6 }}
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -140,8 +179,9 @@ const PiratedLinksBarChart = () => {
                   name="Removed"
                   stroke="#FF8042"
                   strokeWidth={2}
-                  dot={{ r: 4 }}
+                  dot={<CustomizedDot />}
                   activeDot={{ r: 6 }}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
