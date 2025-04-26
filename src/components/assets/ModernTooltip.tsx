@@ -2,7 +2,7 @@
 import React from "react";
 
 // Modern Tooltip component for chart tooltips
-const ModernTooltip = ({ 
+const ModernTooltip = ({
   active, 
   payload, 
   label, 

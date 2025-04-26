@@ -20,7 +20,7 @@ const COLORS = {
   detected: '#8b5cf6',
   enforced: '#10b981',
   removed: '#f43f5e',
-};
+};  
 
 export function AssetDetail({ asset, onBack }: AssetDetailProps) {
   const { assetDetail, isLoadingDetail } = useAssetStore();   

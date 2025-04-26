@@ -1,11 +1,10 @@
-
 import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import AssetPreview from './AssetPreview';
 import PlatformDistributionBoxes from './PlatformDistributionBoxes';
 import TorrentActivityChart from './TorrentActivityChart';
 import { useAssetStore } from '@/store/assetStore';
-import DetectionActivityBarChart from "./DetectionActivityBarChart";
+import DetectionActivityGoogleChart from "./DetectionActivityBarChart"; // Updated import
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
 import AssetGeoPeerChart from "./AssetMap";
 import NoImageFallback from '../common/NoImageFallback';
@@ -42,12 +41,12 @@ const OverviewTabContent = ({
 
   return (
     <TabsContent value="overview" className="flex flex-col gap-6 mt-6">
-      {/* Detection Activity Modern View (Stacked Bar) */}
+      {/* Detection Activity Chart - Now using Google Charts */}
       <div className="w-full">
-        <DetectionActivityBarChart
+        <DetectionActivityGoogleChart
           timeframe={timeframe}
           setTimeframe={setTimeframe}
-          detectionData={detectionData}
+          detectionData={detectionData || []}
           colors={colors}
         />
       </div>
@@ -83,7 +82,7 @@ const OverviewTabContent = ({
             <AssetGeoPeerChart />
           </div>
         ) : (
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[200px]">
+          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-[200px] flex items-center justify-center">
             <p className="text-muted-foreground">No geographic data available</p>
           </div>
         )}
@@ -97,7 +96,7 @@ const OverviewTabContent = ({
             stats={assetDetail.torrent.stats}
           />
         ) : (
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-full flex items-center justify-center min-h-[200px]">
+          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-[200px] flex items-center justify-center">
             <p className="text-muted-foreground">No torrent activity available</p>
           </div>
         )}
