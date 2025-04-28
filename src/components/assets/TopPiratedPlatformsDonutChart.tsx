@@ -57,7 +57,7 @@ const TopPiratedPlatformsDonutChart = () => {
   } else if (!usePie) {
     // Iconful horizontal bar for top platforms
     chartContent = (
-      <div className="w-full flex flex-col items-center justify-center h-[260px] pt-6">
+      <div className="w-full flex flex-col items-center justify-center h-[260px]">
         <ul className="flex flex-col gap-3 w-full">
           {topPlatforms.map((p, idx) => (
             <li key={p.name} className="flex items-center gap-3">
@@ -128,7 +128,7 @@ const TopPiratedPlatformsDonutChart = () => {
   return (
     <Card className="h-full">
       <CardHeader className="flex items-center mb-2 pb-2">
-        <Donut className="text-fuchsia-500 mr-2 h-5 w-5" />
+        {/* <Donut className="text-fuchsia-500 mr-2 h-5 w-5" /> */}
         <CardTitle>Top Pirated Platforms</CardTitle>
       </CardHeader>
       <CardContent>
