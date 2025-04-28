@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Globe } from "lucide-react";
@@ -26,14 +27,14 @@ const DetectionTimelineChart = ({
 }: DetectionTimelineChartProps) => {
   return (
     <Card className="h-full">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2">
         <CardTitle className="flex items-center">
           <Globe className="h-5 w-5 mr-2" />
           Detection Timeline
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
-        <div className="h-[320px] w-full">
+        <div className="h-[300px] w-full">
           <ChartContainer
             config={{
               detected: { color: colors.detected },
@@ -44,12 +45,12 @@ const DetectionTimelineChart = ({
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={detectionData}
-                margin={{ top: 20, right: 30, left: 20, bottom: 20 }} // Increased margins
+                margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
               >
                 <XAxis
                   dataKey="name"
                   fontSize={12}
-                  tickMargin={10}
+                  tickMargin={8}
                   tickFormatter={(value) => {
                     if (timeframe === "daily") {
                       return new Date(value).toLocaleDateString("en-US", {
@@ -67,9 +68,12 @@ const DetectionTimelineChart = ({
                 />
                 <YAxis fontSize={12} />
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <Tooltip content={<ChartTooltipContent />} />
+                <Tooltip 
+                  content={<ChartTooltipContent />}
+                  wrapperStyle={{ padding: 0 }}
+                />
                 <Line
-                  type="monotone"
+                  type="monotoneX"
                   dataKey="detected"
                   stroke={colors.detected}
                   strokeWidth={2}
@@ -78,7 +82,7 @@ const DetectionTimelineChart = ({
                   activeDot={{ r: 5 }}
                 />
                 <Line
-                  type="monotone"
+                  type="monotoneX"
                   dataKey="enforced"
                   stroke={colors.enforced}
                   strokeWidth={2}
@@ -87,7 +91,7 @@ const DetectionTimelineChart = ({
                   activeDot={{ r: 5 }}
                 />
                 <Line
-                  type="monotone"
+                  type="monotoneX"
                   dataKey="removed"
                   stroke={colors.removed}
                   strokeWidth={2}

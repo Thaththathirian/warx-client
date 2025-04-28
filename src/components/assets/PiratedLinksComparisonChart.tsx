@@ -39,14 +39,14 @@ const PiratedLinksComparisonChart = () => {
 
   return (
     <Card className="flex flex-col h-full">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2">
         <CardTitle className="flex items-center">
           <BarChartIcon className="h-5 w-5 mr-2" />
           Pirated Links Comparison
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-1">
-        <div className="h-[300px] min-h-[300px] w-full">
+        <div className="h-[280px] w-full">
           <ChartContainer
             config={{
               Today: { color: COLORS.Today, label: "Today" },
@@ -56,7 +56,7 @@ const PiratedLinksComparisonChart = () => {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={comparisonData}
-                margin={{ top: 24, right: 24, left: 32, bottom: 36 }}
+                margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
               >
                 <defs>
                   <linearGradient id="compToday" x1="0" y1="0" x2="0" y2="1">
