@@ -96,7 +96,6 @@ const DetectionTimelineChart = ({
                   dot={{ r: 3, strokeWidth: 2 }}
                   activeDot={{ r: 5 }}
                   style={{ stroke: colors.detected }}
-                  curve="smooth"
                 />
                 <Area
                   type="monotone"
@@ -108,7 +107,6 @@ const DetectionTimelineChart = ({
                   dot={{ r: 3, strokeWidth: 2 }}
                   activeDot={{ r: 5 }}
                   style={{ stroke: colors.enforced }}
-                  curve="smooth"
                 />
                 <Area
                   type="monotone"
@@ -120,7 +118,6 @@ const DetectionTimelineChart = ({
                   dot={{ r: 3, strokeWidth: 2 }}
                   activeDot={{ r: 5 }}
                   style={{ stroke: colors.removed }}
-                  curve="smooth"
                 />
                 <Legend />
               </AreaChart>

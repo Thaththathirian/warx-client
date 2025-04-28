@@ -140,7 +140,6 @@ const PiratedLinksBarChart = () => {
                   stroke={COLORS.detected}
                   fill="url(#colorDetected)"
                   strokeWidth={2}
-                  curve="smooth"
                 />
                 <Area
                   type="monotone"
@@ -149,7 +148,6 @@ const PiratedLinksBarChart = () => {
                   stroke={COLORS.enforced}
                   fill="url(#colorEnforced)"
                   strokeWidth={2}
-                  curve="smooth"
                 />
                 <Area
                   type="monotone"
@@ -158,7 +156,6 @@ const PiratedLinksBarChart = () => {
                   stroke={COLORS.removed}
                   fill="url(#colorRemoved)"
                   strokeWidth={2}
-                  curve="smooth"
                 />
               </AreaChart>
             </ResponsiveContainer>

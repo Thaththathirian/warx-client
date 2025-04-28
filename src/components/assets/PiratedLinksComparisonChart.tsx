@@ -86,7 +86,6 @@ const PiratedLinksComparisonChart = () => {
                   strokeWidth={2}
                   dot={{ r: 4, fill: "#fff", stroke: COLORS.Today, strokeWidth: 2 }}
                   activeDot={{ r: 6, fill: COLORS.Today, stroke: "#fff", strokeWidth: 2 }}
-                  curve="smooth"
                 />
                 <Area
                   type="monotone"
@@ -97,7 +96,6 @@ const PiratedLinksComparisonChart = () => {
                   strokeWidth={2}
                   dot={{ r: 4, fill: "#fff", stroke: COLORS.Yesterday, strokeWidth: 2 }}
                   activeDot={{ r: 6, fill: COLORS.Yesterday, stroke: "#fff", strokeWidth: 2 }}
-                  curve="smooth"
                 />
               </AreaChart>
             </ResponsiveContainer>

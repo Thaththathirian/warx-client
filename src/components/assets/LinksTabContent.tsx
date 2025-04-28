@@ -8,6 +8,7 @@ import PiratedLinksPieCharts from './PiratedLinksPieCharts';
 import RemovalRateChart from './RemovalRateChart';
 import GeoLinksMap from './GeoLinksMap';
 import { AssetDetail as AssetDetailType } from '@/store/assetStore';
+import TopPiratedPlatformsDonutChart from './TopPiratedPlatformsDonutChart';
 
 interface LinksTabContentProps {
   assetDetail: AssetDetailType;
@@ -33,7 +34,10 @@ const LinksTabContent = ({
 }: LinksTabContentProps) => {
   return (
     <TabsContent value="links" className="space-y-6">
-      <PiratedLinksPieCharts />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <TopPiratedPlatformsDonutChart />
+        <PiratedLinksPieCharts />
+      </div>
       
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <PiratedLinksBarChart />
