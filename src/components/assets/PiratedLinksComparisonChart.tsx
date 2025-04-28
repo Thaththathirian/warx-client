@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/chart';
@@ -49,8 +50,8 @@ const PiratedLinksComparisonChart = () => {
         <div className="h-[280px] w-full">
           <ChartContainer
             config={{
-              Today: { color: COLORS.Today, label: "Today" },
-              Yesterday: { color: COLORS.Yesterday, label: "Yesterday" }
+              Today: { color: COLORS.Today },
+              Yesterday: { color: COLORS.Yesterday }
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
@@ -59,13 +60,13 @@ const PiratedLinksComparisonChart = () => {
                 margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
               >
                 <defs>
-                  <linearGradient id="compToday" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={COLORS.Today} stopOpacity={0.18} />
-                    <stop offset="100%" stopColor={COLORS.Today} stopOpacity={0.01} />
+                  <linearGradient id="todayGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={COLORS.Today} stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor={COLORS.Today} stopOpacity={0}/>
                   </linearGradient>
-                  <linearGradient id="compYes" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={COLORS.Yesterday} stopOpacity={0.15} />
-                    <stop offset="100%" stopColor={COLORS.Yesterday} stopOpacity={0.01} />
+                  <linearGradient id="yesterdayGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={COLORS.Yesterday} stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor={COLORS.Yesterday} stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <XAxis
@@ -81,20 +82,20 @@ const PiratedLinksComparisonChart = () => {
                   dataKey="Today"
                   name="Today"
                   stroke={COLORS.Today}
-                  fill="url(#compToday)"
-                  strokeWidth={2.5}
-                  dot={{ r: 5, fill: "#fff", stroke: COLORS.Today, strokeWidth: 2 }}
-                  activeDot={{ r: 7, fill: COLORS.Today, stroke: "#fff", strokeWidth: 2 }}
+                  fill="url(#todayGradient)"
+                  strokeWidth={2}
+                  dot={{ r: 4, fill: "#fff", stroke: COLORS.Today, strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: COLORS.Today, stroke: "#fff", strokeWidth: 2 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="Yesterday"
                   name="Yesterday"
                   stroke={COLORS.Yesterday}
-                  fill="url(#compYes)"
-                  strokeWidth={2.5}
-                  dot={{ r: 5, fill: "#fff", stroke: COLORS.Yesterday, strokeWidth: 2 }}
-                  activeDot={{ r: 7, fill: COLORS.Yesterday, stroke: "#fff", strokeWidth: 2 }}
+                  fill="url(#yesterdayGradient)"
+                  strokeWidth={2}
+                  dot={{ r: 4, fill: "#fff", stroke: COLORS.Yesterday, strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: COLORS.Yesterday, stroke: "#fff", strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>

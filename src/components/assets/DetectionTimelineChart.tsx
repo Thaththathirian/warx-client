@@ -4,10 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Globe } from "lucide-react";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Legend,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -43,10 +43,24 @@ const DetectionTimelineChart = ({
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart
+              <AreaChart
                 data={detectionData}
                 margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
               >
+                <defs>
+                  <linearGradient id="colorDetected" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={colors.detected} stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor={colors.detected} stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorEnforced" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={colors.enforced} stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor={colors.enforced} stopOpacity={0}/>
+                  </linearGradient>
+                  <linearGradient id="colorRemoved" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={colors.removed} stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor={colors.removed} stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
                 <XAxis
                   dataKey="name"
                   fontSize={12}
@@ -72,35 +86,38 @@ const DetectionTimelineChart = ({
                   content={<ChartTooltipContent />}
                   wrapperStyle={{ padding: 0 }}
                 />
-                <Line
-                  type="monotoneX"
+                <Area
+                  type="monotone"
                   dataKey="detected"
-                  stroke={colors.detected}
-                  strokeWidth={2}
                   name="Detected"
-                  dot={{ r: 3 }}
+                  stroke={colors.detected}
+                  fill="url(#colorDetected)"
+                  strokeWidth={2}
+                  dot={{ r: 3, strokeWidth: 2 }}
                   activeDot={{ r: 5 }}
                 />
-                <Line
-                  type="monotoneX"
+                <Area
+                  type="monotone"
                   dataKey="enforced"
-                  stroke={colors.enforced}
-                  strokeWidth={2}
                   name="Enforced"
-                  dot={{ r: 3 }}
+                  stroke={colors.enforced}
+                  fill="url(#colorEnforced)"
+                  strokeWidth={2}
+                  dot={{ r: 3, strokeWidth: 2 }}
                   activeDot={{ r: 5 }}
                 />
-                <Line
-                  type="monotoneX"
+                <Area
+                  type="monotone"
                   dataKey="removed"
-                  stroke={colors.removed}
-                  strokeWidth={2}
                   name="Removed"
-                  dot={{ r: 3 }}
+                  stroke={colors.removed}
+                  fill="url(#colorRemoved)"
+                  strokeWidth={2}
+                  dot={{ r: 3, strokeWidth: 2 }}
                   activeDot={{ r: 5 }}
                 />
                 <Legend />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </ChartContainer>
         </div>

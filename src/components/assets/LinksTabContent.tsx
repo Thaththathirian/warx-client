@@ -31,7 +31,7 @@ const LinksTabContent = ({
   colors 
 }: LinksTabContentProps) => {
   return (
-    <TabsContent value="links" className="space-y-4 mt-4">
+    <TabsContent value="links" className="space-y-4">
       <PiratedLinksPieCharts />
       
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
