@@ -62,11 +62,12 @@ const TopPiratedPlatformsDonutChart = () => {
       gradient: {
         shade: 'light',
         type: 'vertical',
-        shadeIntensity: 0.2,
-        gradientToColors: COLORS.map(color => adjustColor(color, 40)),
+        shadeIntensity: 0.5,
+        // gradientToColors: COLORS.map(color => adjustColor(color, 40)),
+        gradientToColors: COLORS,
         inverseColors: false,
         opacityFrom: 1,
-        opacityTo: 0.8,
+        opacityTo: 1,
       }
     },
     legend: {
