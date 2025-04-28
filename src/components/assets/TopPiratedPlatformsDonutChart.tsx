@@ -1,10 +1,10 @@
 
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { Donut } from "lucide-react";
 import { PieChart, Pie, Cell, Legend, ResponsiveContainer, Tooltip } from "recharts";
 import { useAssetStore } from "@/store/assetStore";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
+import ReactApexChart from "react-apexcharts";
 
 const COLORS = [
   "#8b5cf6", "#0ea5e9", "#f43f5e", "#f97316", "#10b981", "#eab308"
@@ -43,99 +43,112 @@ const TopPiratedPlatformsDonutChart = () => {
     .sort((a, b) => b.link_count - a.link_count)
     .slice(0, 5);
 
-  // Pie chart fallback if not enough platform variety
-  const usePie = topPlatforms.length < 2;
-
-  let chartContent = null;
-
+  // No data available
   if (topPlatforms.length === 0) {
-    chartContent = (
-      <div className="flex items-center justify-center h-[260px]">
-        <p className="text-muted-foreground">No pirated platform data available</p>
-      </div>
-    );
-  } else if (!usePie) {
-    // Iconful horizontal bar for top platforms
-    chartContent = (
-      <div className="w-full flex flex-col items-center justify-center h-[260px]">
-        <ul className="flex flex-col gap-3 w-full">
-          {topPlatforms.map((p, idx) => (
-            <li key={p.name} className="flex items-center gap-3">
-              {ICON_MAP[p.name] ? ICON_MAP[p.name] : (
-                <span className="mr-2">
-                  <svg width="24" height="24"><circle cx="12" cy="12" r="9" fill={COLORS[idx % COLORS.length]} /></svg>
-                </span>
-              )}
-              <span className="min-w-[100px] font-medium">{p.name}</span>
-              <div className="flex-1 relative ml-3">
-                <div
-                  className="bg-gray-100 dark:bg-gray-900 rounded-full h-3 w-full"
-                  style={{ minWidth: 64 }}
-                >
-                  <div
-                    className="h-3 rounded-full"
-                    style={{
-                      width: `${Math.max(Math.round((p.link_count / topPlatforms[0].link_count) * 100), 8)}%`,
-                      background: COLORS[idx % COLORS.length],
-                      transition: "width 0.5s"
-                    }}
-                  />
-                </div>
-              </div>
-              <span className="ml-4 py-1 px-3 rounded bg-gray-50 dark:bg-gray-800 border text-xs font-bold" style={{ color: COLORS[idx % COLORS.length] }}>
-                {p.link_count}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  } else {
-    // fallback donut if not enough data for a bar
-    chartContent = (
-      <div className="w-full flex flex-col items-center justify-center h-[260px]">
-        <ChartContainer
-          config={{ value: { color: "#8b5cf6" } }}
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={topPlatforms}
-                dataKey="link_count"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={90}
-                fill="#8884d8"
-                label={({ name, percent }) =>
-                  `${name} (${Math.round(percent * 100)}%)`
-                }
-              >
-                {topPlatforms.map((entry, idx) => (
-                  <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
-                ))}
-              </Pie>
-              <Legend layout="horizontal" verticalAlign="bottom" align="center" content={renderCustomLegend} />
-              <Tooltip content={<ChartTooltipContent />} />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartContainer>
-      </div>
+    return (
+      <Card className="h-full">
+        <CardHeader className="flex items-center mb-2 pb-2">
+          <CardTitle>Top Pirated Platforms</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-center h-[260px]">
+            <p className="text-muted-foreground">No pirated platform data available</p>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
+
+  // Calculate series and labels for ApexCharts
+  const series = topPlatforms.map(platform => platform.link_count);
+  const labels = topPlatforms.map(platform => platform.name);
+
+  const chartOptions = {
+    chart: {
+      type: 'donut',
+      background: 'transparent',
+    },
+    plotOptions: {
+      pie: {
+        startAngle: -90,
+        endAngle: 270,
+        donut: {
+          size: '60%',
+        }
+      }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: 'vertical',
+        shadeIntensity: 0.2,
+        gradientToColors: COLORS.map(color => adjustColor(color, 40)),
+        inverseColors: false,
+        opacityFrom: 1,
+        opacityTo: 0.8,
+      }
+    },
+    legend: {
+      position: 'bottom',
+      formatter: function(val: string, opts: any) {
+        return val + " - " + opts.w.globals.series[opts.seriesIndex];
+      },
+      offsetY: 0,
+    },
+    responsive: [{
+      breakpoint: 640,
+      options: {
+        chart: {
+          height: 320
+        },
+        legend: {
+          position: 'bottom',
+          offsetY: 10,
+        }
+      }
+    }],
+    tooltip: {
+      y: {
+        formatter: (value: number) => value.toString()
+      }
+    },
+    labels: labels,
+    colors: COLORS.slice(0, topPlatforms.length)
+  };
 
   return (
     <Card className="h-full">
       <CardHeader className="flex items-center mb-2 pb-2">
-        {/* <Donut className="text-fuchsia-500 mr-2 h-5 w-5" /> */}
         <CardTitle>Top Pirated Platforms</CardTitle>
       </CardHeader>
       <CardContent>
-        {chartContent}
+        <div className="flex items-center justify-center w-full">
+          <div className="w-full max-w-md mx-auto">
+            <ReactApexChart 
+              options={chartOptions} 
+              series={series} 
+              type="donut" 
+              height={320} 
+            />
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
 };
+
+// Helper function to adjust color brightness for gradient
+function adjustColor(hex: string, percent: number) {
+  const num = parseInt(hex.slice(1), 16);
+  const amt = Math.round(2.55 * percent);
+  const r = Math.min(255, Math.max(0, (num >> 16) + amt));
+  const g = Math.min(255, Math.max(0, (num >> 8 & 0x00FF) + amt));
+  const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+  return '#' + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
+}
 
 export default TopPiratedPlatformsDonutChart;
