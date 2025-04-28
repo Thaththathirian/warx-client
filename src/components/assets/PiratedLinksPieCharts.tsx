@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
@@ -87,7 +88,7 @@ const PiratedLinksPieCharts = () => {
             </TabsList>
             <TabsContent value="today">
               {hasData.today ? (
-                <div className="h-[280px] w-full">
+                <div className="h-[280px] w-full flex items-center justify-center">
                   <ChartContainer
                     config={{
                       detected: { color: COLORS.detected, label: "Detected" },
@@ -95,8 +96,8 @@ const PiratedLinksPieCharts = () => {
                       removed: { color: COLORS.removed, label: "Removed" },
                     }}
                   >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
+                    <ResponsiveContainer width="100%" height={280}>
+                      <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                         <Pie
                           data={todayData}
                           cx="50%"
@@ -113,7 +114,7 @@ const PiratedLinksPieCharts = () => {
                           ))}
                         </Pie>
                         <Tooltip content={<ChartTooltipContent />} />
-                        <Legend />
+                        <Legend layout="horizontal" verticalAlign="bottom" align="center" />
                       </PieChart>
                     </ResponsiveContainer>
                   </ChartContainer>
@@ -122,7 +123,7 @@ const PiratedLinksPieCharts = () => {
             </TabsContent>
             <TabsContent value="yesterday">
               {hasData.yesterday ? (
-                <div className="h-[280px] w-full">
+                <div className="h-[280px] w-full flex items-center justify-center">
                   <ChartContainer
                     config={{
                       detected: { color: COLORS.detected, label: "Detected" },
@@ -130,8 +131,8 @@ const PiratedLinksPieCharts = () => {
                       removed: { color: COLORS.removed, label: "Removed" },
                     }}
                   >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
+                    <ResponsiveContainer width="100%" height={280}>
+                      <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                         <Pie
                           data={yesterdayData}
                           cx="50%"
@@ -148,7 +149,7 @@ const PiratedLinksPieCharts = () => {
                           ))}
                         </Pie>
                         <Tooltip content={<ChartTooltipContent />} />
-                        <Legend />
+                        <Legend layout="horizontal" verticalAlign="bottom" align="center" />
                       </PieChart>
                     </ResponsiveContainer>
                   </ChartContainer>
@@ -175,7 +176,7 @@ const PiratedLinksPieCharts = () => {
             </TabsList>
             <TabsContent value="thisWeek">
               {hasData.thisWeek ? (
-                <div className="h-[280px] w-full">
+                <div className="h-[280px] w-full flex items-center justify-center">
                   <ChartContainer
                     config={{
                       detected: { color: COLORS.detected, label: "Detected" },
@@ -183,8 +184,8 @@ const PiratedLinksPieCharts = () => {
                       removed: { color: COLORS.removed, label: "Removed" },
                     }}
                   >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
+                    <ResponsiveContainer width="100%" height={280}>
+                      <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                         <Pie
                           data={thisWeekData}
                           cx="50%"
@@ -194,13 +195,14 @@ const PiratedLinksPieCharts = () => {
                           fill="#8884d8"
                           dataKey="value"
                           nameKey="name"
+                          label={({ name, percent }) => `${name} (${Math.round(percent * 100)}%)`}
                         >
                           {thisWeekData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
                           ))}
                         </Pie>
                         <Tooltip content={<ChartTooltipContent />} />
-                        <Legend />
+                        <Legend layout="horizontal" verticalAlign="bottom" align="center" />
                       </PieChart>
                     </ResponsiveContainer>
                   </ChartContainer>
@@ -209,7 +211,7 @@ const PiratedLinksPieCharts = () => {
             </TabsContent>
             <TabsContent value="lastWeek">
               {hasData.lastWeek ? (
-                <div className="h-[280px] w-full">
+                <div className="h-[280px] w-full flex items-center justify-center">
                   <ChartContainer
                     config={{
                       detected: { color: COLORS.detected, label: "Detected" },
@@ -217,8 +219,8 @@ const PiratedLinksPieCharts = () => {
                       removed: { color: COLORS.removed, label: "Removed" },
                     }}
                   >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
+                    <ResponsiveContainer width="100%" height={280}>
+                      <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                         <Pie
                           data={lastWeekData}
                           cx="50%"
@@ -228,13 +230,14 @@ const PiratedLinksPieCharts = () => {
                           fill="#8884d8"
                           dataKey="value"
                           nameKey="name"
+                          label={({ name, percent }) => `${name} (${Math.round(percent * 100)}%)`}
                         >
                           {lastWeekData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
                           ))}
                         </Pie>
                         <Tooltip content={<ChartTooltipContent />} />
-                        <Legend />
+                        <Legend layout="horizontal" verticalAlign="bottom" align="center" />
                       </PieChart>
                     </ResponsiveContainer>
                   </ChartContainer>

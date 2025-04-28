@@ -1,3 +1,4 @@
+
 import { TabsContent } from "@/components/ui/tabs";
 import PiratedLinksTable from './PiratedLinksTable';
 import DetectionTimelineChart from './DetectionTimelineChart';
@@ -31,10 +32,10 @@ const LinksTabContent = ({
   colors 
 }: LinksTabContentProps) => {
   return (
-    <TabsContent value="links" className="space-y-4">
+    <TabsContent value="links" className="space-y-6">
       <PiratedLinksPieCharts />
       
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <PiratedLinksBarChart />
         <DetectionTimelineChart 
           detectionData={detectionData} 
@@ -45,7 +46,7 @@ const LinksTabContent = ({
       
       <GeoLinksMap />
       
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <PiratedLinksComparisonChart />
         <RemovalRateChart />
       </div>

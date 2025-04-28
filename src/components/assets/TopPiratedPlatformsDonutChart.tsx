@@ -42,8 +42,12 @@ const TopPiratedPlatformsDonutChart = () => {
   // Define the chart options with correct TypeScript types
   const chartOptions: ApexOptions = {
     chart: {
-      type: "donut" as const, // Use "as const" to specify the exact string literal type
+      type: "donut" as const,
       background: 'transparent',
+      fontFamily: 'inherit',
+      height: 320,
+      redrawOnWindowResize: true,
+      redrawOnParentResize: true
     },
     plotOptions: {
       pie: {
@@ -63,7 +67,6 @@ const TopPiratedPlatformsDonutChart = () => {
         shade: 'light',
         type: 'vertical',
         shadeIntensity: 0.5,
-        // gradientToColors: COLORS.map(color => adjustColor(color, 40)),
         gradientToColors: COLORS,
         inverseColors: false,
         opacityFrom: 1,
@@ -75,20 +78,44 @@ const TopPiratedPlatformsDonutChart = () => {
       formatter: function(val, opts) {
         return val + " - " + opts.w.globals.series[opts.seriesIndex];
       },
+      horizontalAlign: 'center',
       offsetY: 0,
     },
-    responsive: [{
-      breakpoint: 640,
-      options: {
-        chart: {
-          height: 320
-        },
-        legend: {
-          position: 'bottom',
-          offsetY: 10,
+    responsive: [
+      {
+        breakpoint: 768,
+        options: {
+          chart: {
+            height: 280
+          },
+          legend: {
+            position: 'bottom',
+            offsetY: 0,
+            fontSize: '11px',
+            itemMargin: {
+              horizontal: 5,
+              vertical: 0
+            }
+          }
+        }
+      },
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            height: 260
+          },
+          legend: {
+            position: 'bottom',
+            fontSize: '10px',
+            itemMargin: {
+              horizontal: 4,
+              vertical: 0
+            }
+          }
         }
       }
-    }],
+    ],
     tooltip: {
       y: {
         formatter: (value) => value.toString()
@@ -103,30 +130,18 @@ const TopPiratedPlatformsDonutChart = () => {
       <CardHeader className="flex items-center mb-2 pb-2">
         <CardTitle>Top Pirated Platforms</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-center justify-center w-full">
-          <div className="w-full max-w-md mx-auto">
-            <ReactApexChart 
-              options={chartOptions} 
-              series={series} 
-              type="donut" 
-              height={320} 
-            />
-          </div>
+      <CardContent className="flex justify-center items-center">
+        <div className="w-full max-w-md mx-auto">
+          <ReactApexChart 
+            options={chartOptions} 
+            series={series} 
+            type="donut" 
+            height={320} 
+          />
         </div>
       </CardContent>
     </Card>
   );
 };
-
-// Helper function to adjust color brightness for gradient
-function adjustColor(hex: string, percent: number) {
-  const num = parseInt(hex.slice(1), 16);
-  const amt = Math.round(2.55 * percent);
-  const r = Math.min(255, Math.max(0, (num >> 16) + amt));
-  const g = Math.min(255, Math.max(0, (num >> 8 & 0x00FF) + amt));
-  const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
-  return '#' + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
-}
 
 export default TopPiratedPlatformsDonutChart;
