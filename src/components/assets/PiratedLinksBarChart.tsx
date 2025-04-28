@@ -1,7 +1,6 @@
-
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import {
   LineChart,
   Line,
@@ -10,23 +9,30 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  Legend
-} from 'recharts';
-import { TrendingUp, Facebook, Youtube, Instagram, Twitter } from 'lucide-react';
-import { useAssetStore } from '@/store/assetStore';
-import NoImageFallback from '../common/NoImageFallback';
+  Legend,
+} from "recharts";
+import {
+  TrendingUp,
+  Facebook,
+  Youtube,
+  // Instagram,
+  Twitter,
+} from "lucide-react";
+import { useAssetStore } from "@/store/assetStore";
+import NoImageFallback from "../common/NoImageFallback";
+import InstagramIcon from "@mui/icons-material/Instagram";
 
 const PLATFORM_ICONS: Record<string, React.ReactNode> = {
   Facebook: <Facebook size={16} className="text-[#1877f2]" />,
-  YouTube: <Youtube size={16} className="text-[#ff0000]" />,
-  Instagram: <Instagram size={16} className="text-[#e1306c]" />,
-  Twitter: <Twitter size={16} className="text-[#1da1f2]" />
+  // YouTube: <Youtube size={16} className="text-[#ff0000]" />,
+  Instagram: <InstagramIcon fontSize="large" className="text-[#e1306c]" />,
+  Twitter: <Twitter size={16} className="text-[#1da1f2]" />,
 };
 
 const CustomizedDot = (props: any) => {
   const { cx, cy, payload } = props;
   const icon = PLATFORM_ICONS[payload.name];
-  
+
   return (
     <g transform={`translate(${cx - 8},${cy - 8})`}>
       {icon ? (
@@ -45,7 +51,7 @@ const PLATFORM_NAME_WIDTH = 80;
 
 const renderCustomLegend = (props: any) => {
   const { payload } = props;
-  
+
   return (
     <div className="flex flex-wrap justify-center gap-6 mt-4">
       {payload.map((entry: any) => (
@@ -53,10 +59,16 @@ const renderCustomLegend = (props: any) => {
           <div className="flex items-center min-w-[80px]">
             <span className="inline-flex items-center mr-2">
               {PLATFORM_ICONS[entry.payload?.name] || (
-                <span style={{ backgroundColor: entry.color }} className="w-3 h-3 rounded-full" />
+                <span
+                  style={{ backgroundColor: entry.color }}
+                  className="w-3 h-3 rounded-full"
+                />
               )}
             </span>
-            <span className="text-sm font-medium truncate" style={{ color: entry.color }}>
+            <span
+              className="text-sm font-medium truncate"
+              style={{ color: entry.color }}
+            >
               {entry.value}
             </span>
           </div>
@@ -73,38 +85,44 @@ const PiratedLinksBarChart = () => {
 
   // Prepare data from all platforms (detected, enforced, removed)
   const platforms = new Map();
-  
+
   // Process detected links
-  assetDetail.count.detected.forEach(item => {
-    platforms.set(item.name, { 
+  assetDetail.count.detected.forEach((item) => {
+    platforms.set(item.name, {
       name: item.name,
       detected: item.link_count,
       enforced: 0,
       removed: 0,
-      color: item.color_code
+      color: item.color_code,
     });
   });
-  
+
   // Process enforced links
-  assetDetail.count.enforced.forEach(item => {
+  assetDetail.count.enforced.forEach((item) => {
     if (platforms.has(item.name)) {
       const platform = platforms.get(item.name);
       platform.enforced = item.link_count;
     }
   });
-  
+
   // Process removed links
-  assetDetail.count.removed.forEach(item => {
+  assetDetail.count.removed.forEach((item) => {
     if (platforms.has(item.name)) {
       const platform = platforms.get(item.name);
       platform.removed = item.link_count;
     }
   });
-  
+
   const chartData = Array.from(platforms.values())
-    .sort((a, b) => (b.detected + b.enforced + b.removed) - (a.detected + a.enforced + a.removed))
+    .sort(
+      (a, b) =>
+        b.detected +
+        b.enforced +
+        b.removed -
+        (a.detected + a.enforced + a.removed)
+    )
     .slice(0, 5); // Top 5 platforms
-  
+
   if (chartData.length === 0) {
     return (
       <Card className="h-full flex flex-col">
@@ -131,7 +149,7 @@ const PiratedLinksBarChart = () => {
       </CardHeader>
       <CardContent className="pt-0 flex-grow">
         <div className="h-full w-full">
-          <ChartContainer 
+          <ChartContainer
             config={{
               detected: { color: "#0088FE" },
               enforced: { color: "#00C49F" },
@@ -144,17 +162,14 @@ const PiratedLinksBarChart = () => {
                 margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
               >
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis 
+                <XAxis
                   dataKey="name"
                   height={40}
                   tick={{ fontSize: 12 }}
                   tickLine={false}
                 />
-                <YAxis 
-                  tickLine={false}
-                  tick={{ fontSize: 12 }}
-                />
-                <Tooltip 
+                <YAxis tickLine={false} tick={{ fontSize: 12 }} />
+                <Tooltip
                   content={<ChartTooltipContent />}
                   isAnimationActive={false}
                 />
