@@ -1,37 +1,13 @@
 
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Cell, Legend, ResponsiveContainer, Tooltip } from "recharts";
 import { useAssetStore } from "@/store/assetStore";
-import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
 
 const COLORS = [
   "#8b5cf6", "#0ea5e9", "#f43f5e", "#f97316", "#10b981", "#eab308"
 ];
-
-const ICON_MAP: Record<string, React.ReactNode> = {
-  Facebook: <span className="mr-1 text-blue-600"><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#1877f3" /></svg></span>,
-  YouTube: <span className="mr-1 text-red-500"><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#FF0000" /></svg></span>,
-  Instagram: <span className="mr-1 text-fuchsia-500"><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#E1306C" /></svg></span>,
-  Twitter: <span className="mr-1 text-blue-400"><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#1DA1F2" /></svg></span>
-};
-
-const renderCustomLegend = (props: any) => {
-  const { payload } = props;
-  return (
-    <ul className="flex flex-wrap gap-4 mt-3 mb-0 px-2">
-      {payload.map((entry: any, idx: number) => (
-        <li key={entry.value} className="flex items-center text-xs font-medium">
-          {ICON_MAP[entry.value] || (
-            <span className="mr-1"><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill={COLORS[idx % COLORS.length]} /></svg></span>
-          )}
-          <span style={{ color: entry.color }}>{entry.value}</span>
-        </li>
-      ))}
-    </ul>
-  );
-};
 
 const TopPiratedPlatformsDonutChart = () => {
   const { assetDetail } = useAssetStore();
@@ -63,9 +39,10 @@ const TopPiratedPlatformsDonutChart = () => {
   const series = topPlatforms.map(platform => platform.link_count);
   const labels = topPlatforms.map(platform => platform.name);
 
-  const chartOptions = {
+  // Define the chart options with correct TypeScript types
+  const chartOptions: ApexOptions = {
     chart: {
-      type: 'donut',
+      type: "donut" as const, // Use "as const" to specify the exact string literal type
       background: 'transparent',
     },
     plotOptions: {
@@ -94,7 +71,7 @@ const TopPiratedPlatformsDonutChart = () => {
     },
     legend: {
       position: 'bottom',
-      formatter: function(val: string, opts: any) {
+      formatter: function(val, opts) {
         return val + " - " + opts.w.globals.series[opts.seriesIndex];
       },
       offsetY: 0,
@@ -113,10 +90,10 @@ const TopPiratedPlatformsDonutChart = () => {
     }],
     tooltip: {
       y: {
-        formatter: (value: number) => value.toString()
+        formatter: (value) => value.toString()
       }
     },
-    labels: labels,
+    labels,
     colors: COLORS.slice(0, topPlatforms.length)
   };
 
