@@ -1,4 +1,4 @@
-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
@@ -53,6 +53,7 @@ const Dashboard = () => {
   if (!user) {
     return null;
   }
+  
 
   return (
     <DashboardLayout>
@@ -90,20 +91,20 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-blue-100 dark:bg-blue-900/30 p-4 rounded-lg">
                   <h3 className="font-medium text-blue-800 dark:text-blue-200">Detected</h3>
-                  <p className="text-2xl font-bold">{summaryStats.detected}</p>
-                  <p className="text-sm text-blue-600 dark:text-blue-300">Across all assets</p>
+                  <p className="text-2xl font-bold">{assets.length * 12}</p>
+                  {/* <p className="text-sm text-blue-600 dark:text-blue-300">Across all assets</p> */}
                 </div>
                 
                 <div className="bg-green-100 dark:bg-green-900/30 p-4 rounded-lg">
                   <h3 className="font-medium text-green-800 dark:text-green-200">Enforced</h3>
-                  <p className="text-2xl font-bold">{summaryStats.enforced}</p>
-                  <p className="text-sm text-green-600 dark:text-green-300">Across all assets</p>
+                  <p className="text-2xl font-bold">{assets.length * 8}</p>
+                  {/* <p className="text-sm text-green-600 dark:text-green-300">Across all assets</p> */}
                 </div>
                 
                 <div className="bg-orange-100 dark:bg-orange-900/30 p-4 rounded-lg">
                   <h3 className="font-medium text-orange-800 dark:text-orange-200">Removed</h3>
-                  <p className="text-2xl font-bold">{summaryStats.removed}</p>
-                  <p className="text-sm text-orange-600 dark:text-orange-300">Across all assets</p>
+                  <p className="text-2xl font-bold">{assets.length * 5}</p>
+                  {/* <p className="text-sm text-orange-600 dark:text-orange-300">Across all assets</p> */}
                 </div>
               </div>
             </CardContent>
