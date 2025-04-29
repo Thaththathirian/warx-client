@@ -2,7 +2,26 @@
 import React from "react";
 import { useAssetStore } from "@/store/assetStore";
 import { Facebook, Youtube, Instagram, Twitter, Search, MessageCircle } from "lucide-react";
-import { Telegram } from "lucide-react";
+
+// Custom Telegram icon component
+const TelegramIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="transition-transform duration-300 group-hover:scale-125"
+  >
+    <path d="m22 3-7.09 16.78a2 2 0 0 1-3.71 0L4 3"/>
+    <path d="M6.59 12.25C15.52 9.17 16.01 9.03 18.15 8.02c1.39-.65 1.39-1.02 1.39-1.68 0-.53-.39-.67-1.21-.73-.51-.23-2.11-.43-4.82.37C7.01 8.76 5.91 13.08 5.91 13.08"/>
+    <path d="M8.5 17.25 7 15l1.5-2.25L12 14l5-2"/>
+  </svg>
+);
 
 // Define platform colors matching the image
 const PLATFORMS = {
@@ -24,7 +43,7 @@ const PLATFORMS = {
   },
   Telegram: {
     color: "#0088cc", // Telegram blue
-    icon: <Telegram className="transition-transform duration-300 group-hover:scale-125" />
+    icon: <TelegramIcon />
   },
   Google: {
     color: "#34A853", // Google green
