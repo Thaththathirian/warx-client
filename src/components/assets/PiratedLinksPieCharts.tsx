@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
@@ -10,8 +11,8 @@ import {
   Legend,
 } from "recharts";
 import { ChartPie, Donut } from "lucide-react";
-import { useAssetStore } from "@/store/assetStore";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAssetStore } from "./development/mockAssetStore"; // for development
+// import { useAssetStore } from "@/store/assetStore"; // for production
 
 const renderNoDataMessage = (label = "No data available for this period") => (
   <div className="flex items-center justify-center h-[280px] bg-gray-50 rounded-lg dark:bg-gray-900 border border-dashed border-gray-200">

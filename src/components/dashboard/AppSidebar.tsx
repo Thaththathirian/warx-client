@@ -70,14 +70,17 @@ export function AppSidebar() {
               </span>
             )}
           </Link>
-          <Button 
-            onClick={toggleSidebar} 
-            variant="ghost" 
-            size="icon" 
-            className={cn("h-8 w-8", isMobile && "md:hidden")}
-          >
-            {isOpen ? <FiChevronLeft className="h-5 w-5" /> : <FiChevronRight className="h-5 w-5" />}
-          </Button>
+          {/* Only show the toggle button when not on mobile or when the sidebar is open */}
+          {(!isMobile || isOpen) && (
+            <Button 
+              onClick={toggleSidebar} 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8"
+            >
+              {isOpen ? <FiChevronLeft className="h-5 w-5" /> : <FiChevronRight className="h-5 w-5" />}
+            </Button>
+          )}
         </div>
 
         {/* Navigation */}

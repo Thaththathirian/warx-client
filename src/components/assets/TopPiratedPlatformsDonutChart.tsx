@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
@@ -234,13 +234,11 @@ const TopPiratedPlatformsDonutChart = () => {
     colors: platformColors,
     states: {
       hover: {
-        // Fix: Remove 'value' property from filter type
         filter: {
           type: "darken",
         },
       },
       active: {
-        // Fix: Remove 'value' property from filter type
         filter: {
           type: "darken",
         },
@@ -263,7 +261,6 @@ const TopPiratedPlatformsDonutChart = () => {
           />
         </div>
       </CardContent>
-      {/* Fix: Remove jsx and global properties from style tag */}
       <style>
         {`
         .apexcharts-legend-series {
