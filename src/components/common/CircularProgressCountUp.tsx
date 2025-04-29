@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { CircularProgress } from '@/components/ui/progress';
+import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
 import { useCountUp } from 'react-countup';
 
@@ -28,6 +28,7 @@ const CircularProgressCountUp = ({
     onUpdate: (newValue) => setProgress(Number(newValue)),
     onStart: () => setProgress(0),
     onReset: () => setProgress(0),
+    ref: null // Add the required ref property
   });
   
   useEffect(() => {
