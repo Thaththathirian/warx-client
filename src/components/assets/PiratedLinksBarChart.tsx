@@ -1,5 +1,4 @@
-
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import {
@@ -13,8 +12,10 @@ import {
   Legend,
 } from "recharts";
 import { TrendingUp } from "lucide-react";
-import { useAssetStore } from "@/store/assetStore";
+import { useAssetStore } from "./development/mockAssetStore"; // for development
+// import { useAssetStore } from "@/store/assetStore"; // for [production]
 import NoImageFallback from "../common/NoImageFallback";
+import { useResizeObserver } from "@/hooks/useResizeObserver";
 
 const COLORS = {
   detected: '#0088FE',
@@ -22,8 +23,29 @@ const COLORS = {
   removed: '#FF8042',
 };
 
+// Custom formatter for X-axis labels on small screens
+const formatXAxis = (value, index, isSmallScreen) => {
+  if (isSmallScreen) {
+    // On small screens, just use an abbreviated index marker
+    return `P${index + 1}`;
+  }
+  // On larger screens, return the full name if it's not too long
+  if (value.length > 12) {
+    return value.substring(0, 10) + '...';
+  }
+  return value;
+};
+
 const PiratedLinksBarChart = () => {
   const { assetDetail } = useAssetStore();
+  const [containerRef, dimensions] = useResizeObserver();
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  useEffect(() => {
+    if (dimensions) {
+      setIsSmallScreen(dimensions.width < 600);
+    }
+  }, [dimensions]);
 
   if (!assetDetail) return null;
 
@@ -38,6 +60,8 @@ const PiratedLinksBarChart = () => {
       enforced: 0,
       removed: 0,
       color: item.color_code,
+      // Add a shorter identifier for small screens
+      shortName: `P${platforms.size + 1}` 
     });
   });
 
@@ -69,7 +93,7 @@ const PiratedLinksBarChart = () => {
 
   if (chartData.length === 0) {
     return (
-      <Card className="h-full flex flex-col">
+      <Card className="h-full flex flex-col" ref={containerRef}>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center">
             <TrendingUp className="h-5 w-5 mr-2" />
@@ -83,16 +107,41 @@ const PiratedLinksBarChart = () => {
     );
   }
 
+  // Function to calculate total values for each platform to use in the legend
+  const getPlatformTotal = (item) => {
+    return item.detected + item.enforced + item.removed;
+  };
+
   return (
-    <Card className="h-full flex flex-col">
+    <Card className="h-full flex flex-col" ref={containerRef}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center">
           <TrendingUp className="h-5 w-5 mr-2" />
           Top Pirated Platforms
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-0 flex-grow">
-        <div className="h-[280px] w-full">
+      <CardContent className="pt-0 flex-grow flex flex-col">
+        {/* Platform names legend for small screens */}
+        {isSmallScreen && (
+          <div className="mb-3 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+              {chartData.map((item, index) => (
+                <div key={item.name} className="flex items-center">
+                  <div 
+                    className="w-3 h-3 rounded-full mr-2"
+                    // style={{ backgroundColor: item.color || COLORS.detected }}
+                  ></div>
+                  <span className="font-medium">{item.shortName}: </span>
+                  <span className="ml-1 truncate" title={item.name}>
+                    {item.name} ({getPlatformTotal(item)})
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        
+        <div className={`w-full aspect-[16/9]`}>
           <ChartContainer
             config={{
               detected: { color: COLORS.detected },
@@ -103,7 +152,12 @@ const PiratedLinksBarChart = () => {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={chartData}
-                margin={{ top: 10, right: 10, left: 5, bottom: 20 }}
+                margin={{ 
+                  top: 10, 
+                  right: 10, 
+                  left: isSmallScreen ? 0 : 5, 
+                  bottom: isSmallScreen ? 10 : 20 
+                }}
               >
                 <defs>
                   <linearGradient id="colorDetected" x1="0" y1="0" x2="0" y2="1">
@@ -121,17 +175,23 @@ const PiratedLinksBarChart = () => {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis
-                  dataKey="name"
-                  height={50}
-                  tick={{ fontSize: 12 }}
+                  dataKey={isSmallScreen ? "shortName" : "name"}
+                  height={isSmallScreen ? 30 : 50}
+                  tick={{ fontSize: isSmallScreen ? 10 : 12 }}
                   tickLine={false}
+                  tickFormatter={(value, index) => formatXAxis(value, index, isSmallScreen)}
                 />
-                <YAxis tickLine={false} tick={{ fontSize: 12 }} />
+                <YAxis 
+                  tickLine={false} 
+                  tick={{ fontSize: isSmallScreen ? 10 : 12 }}
+                  width={isSmallScreen ? 30 : 40}
+                />
                 <Tooltip content={<ChartTooltipContent />} />
                 <Legend 
                   verticalAlign="bottom"
-                  height={36}
+                  height={isSmallScreen ? 24 : 36}
                   iconType="circle"
+                  wrapperStyle={{ fontSize: isSmallScreen ? '10px' : '12px' }}
                 />
                 <Area
                   type="monotone"

@@ -60,7 +60,7 @@ const OverviewTabContent = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2">
           <TopPiratedPlatformsDonutChart />
-        </div>
+        </div>                                                                                                                                                                        
         <div className="md:col-span-1">
           {assetDetail.asset.image ? (
             <AssetPreview

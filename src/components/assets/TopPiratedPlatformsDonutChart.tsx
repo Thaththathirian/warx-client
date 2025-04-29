@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { useAssetStore } from "@/store/assetStore";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
+import { useResizeObserver } from "@/hooks/useResizeObserver";
+import { useAssetStore } from "./development/mockAssetStore"; // for development
+// import { useAssetStore } from "@/store/assetStore"; // for [production]
 
 const COLORS = [
   "#8b5cf6", "#0ea5e9", "#f43f5e", "#f97316", "#10b981", "#eab308"
@@ -77,6 +79,7 @@ const generateShade = (hexColor: string, shadeLevel: number): string => {
 
 const TopPiratedPlatformsDonutChart = () => {
   const { assetDetail } = useAssetStore();
+  const [containerRef, dimensions] = useResizeObserver();
 
   if (!assetDetail) return null;
 
@@ -92,10 +95,15 @@ const TopPiratedPlatformsDonutChart = () => {
     return getPlatformColor(platform.name, platformOccurrences[baseName] - 1);
   });
 
+  // Calculate chart height based on container width - similar to DetectionActivityGoogleChart
+  const chartHeight = dimensions?.width 
+    ? dimensions.width < 480 ? 260 : dimensions.width < 768 ? 280 : 320
+    : 320; // Default height
+
   // No data available
   if (topPlatforms.length === 0) {
     return (
-      <Card className="h-full">
+      <Card className="h-full" ref={containerRef}>
         <CardHeader className="flex items-center mb-2 pb-2">
           <CardTitle>Top Pirated Platforms</CardTitle>
         </CardHeader>
@@ -120,7 +128,7 @@ const TopPiratedPlatformsDonutChart = () => {
       type: "donut",
       background: "transparent",
       fontFamily: "inherit",
-      height: 320,
+      height: chartHeight,
       redrawOnWindowResize: true,
       redrawOnParentResize: true,
       events: {
@@ -183,7 +191,7 @@ const TopPiratedPlatformsDonutChart = () => {
         breakpoint: 768,
         options: {
           chart: {
-            height: 280,
+            height: chartHeight, // Use the dynamic height instead of fixed value
           },
           legend: {
             position: "bottom",
@@ -200,7 +208,7 @@ const TopPiratedPlatformsDonutChart = () => {
         breakpoint: 480,
         options: {
           chart: {
-            height: 260,
+            height: chartHeight, // Use the dynamic height instead of fixed value
           },
           legend: {
             position: "bottom",
@@ -242,7 +250,7 @@ const TopPiratedPlatformsDonutChart = () => {
   };
 
   return (
-    <Card className="h-full">
+    <Card className="h-full" ref={containerRef}>
       <CardHeader className="flex items-center mb-2 pb-2">
         <CardTitle>Top Pirated Platforms</CardTitle>
       </CardHeader>
@@ -252,7 +260,7 @@ const TopPiratedPlatformsDonutChart = () => {
             options={chartOptions}
             series={series}
             type="donut"
-            height={320}
+            height={chartHeight}
           />
         </div>
       </CardContent>

@@ -47,7 +47,7 @@ const PiratedLinksComparisonChart = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-1">
-        <div className="h-[280px] w-full">
+        <div className="aspect-[16/9] w-full">
           <ChartContainer
             config={{
               Today: { color: COLORS.Today },

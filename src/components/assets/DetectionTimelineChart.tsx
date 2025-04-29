@@ -34,7 +34,7 @@ const DetectionTimelineChart = ({
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
-        <div className="h-[300px] w-full">
+        <div className="aspect-[16/9] w-full">
           <ChartContainer
             config={{
               detected: { color: colors.detected },
