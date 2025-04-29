@@ -12,8 +12,7 @@ import {
   Legend,
 } from "recharts";
 import { TrendingUp } from "lucide-react";
-import { useAssetStore } from "./development/mockAssetStore"; // for development
-// import { useAssetStore } from "@/store/assetStore"; // for [production]
+import { useAssetStore } from "@/store/assetStore"; // for production
 import NoImageFallback from "../common/NoImageFallback";
 import { useResizeObserver } from "@/hooks/useResizeObserver";
 

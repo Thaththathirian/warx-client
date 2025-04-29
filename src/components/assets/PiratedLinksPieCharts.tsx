@@ -12,7 +12,6 @@ import {
   Legend,
 } from "recharts";
 import { ChartPie, Donut } from "lucide-react";
-// import { useAssetStore } from "./development/mockAssetStore"; // for development
 import { useAssetStore } from "@/store/assetStore"; // for production
 
 const renderNoDataMessage = (label = "No data available for this period") => (
@@ -54,86 +53,86 @@ const PiratedLinksPieCharts = () => {
     return data;
   };
 
-  // Create data for the daily comparison
-  const todayData = ensureValidData([
+  // Create data for the daily comparison - ensure we have positive values
+  const todayData = [
     {
       name: "Detected",
-      value: assetDetail.statistics.today.detected,
+      value: Math.max(1, assetDetail.statistics.today.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: assetDetail.statistics.today.enforced,
+      value: Math.max(1, assetDetail.statistics.today.enforced || 1), 
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: assetDetail.statistics.today.removed,
+      value: Math.max(1, assetDetail.statistics.today.removed || 1),
       color: COLORS.removed,
     },
-  ]);
+  ];
 
-  const yesterdayData = ensureValidData([
+  const yesterdayData = [
     {
       name: "Detected",
-      value: assetDetail.statistics.yesterday.detected,
+      value: Math.max(1, assetDetail.statistics.yesterday.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: assetDetail.statistics.yesterday.enforced,
+      value: Math.max(1, assetDetail.statistics.yesterday.enforced || 1),
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: assetDetail.statistics.yesterday.removed,
+      value: Math.max(1, assetDetail.statistics.yesterday.removed || 1),
       color: COLORS.removed,
     },
-  ]);
+  ];
 
   // Create data for the weekly comparison
-  const thisWeekData = ensureValidData([
+  const thisWeekData = [
     {
       name: "Detected",
-      value: assetDetail.statistics.this_week.detected,
+      value: Math.max(1, assetDetail.statistics.this_week.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: assetDetail.statistics.this_week.enforced,
+      value: Math.max(1, assetDetail.statistics.this_week.enforced || 1),
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: assetDetail.statistics.this_week.removed,
+      value: Math.max(1, assetDetail.statistics.this_week.removed || 1),
       color: COLORS.removed,
     },
-  ]);
+  ];
 
-  const lastWeekData = ensureValidData([
+  const lastWeekData = [
     {
       name: "Detected",
-      value: assetDetail.statistics.last_week.detected,
+      value: Math.max(1, assetDetail.statistics.last_week.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: assetDetail.statistics.last_week.enforced,
+      value: Math.max(1, assetDetail.statistics.last_week.enforced || 1),
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: assetDetail.statistics.last_week.removed,
+      value: Math.max(1, assetDetail.statistics.last_week.removed || 1),
       color: COLORS.removed,
     },
-  ]);
+  ];
 
   // Check if we have data to display
   const hasData = {
-    today: todayData.length > 0,
-    yesterday: yesterdayData.length > 0,
-    thisWeek: thisWeekData.length > 0,
-    lastWeek: lastWeekData.length > 0,
+    today: todayData.some(item => item.value > 0),
+    yesterday: yesterdayData.some(item => item.value > 0),
+    thisWeek: thisWeekData.some(item => item.value > 0),
+    lastWeek: lastWeekData.some(item => item.value > 0),
   };
 
   return (

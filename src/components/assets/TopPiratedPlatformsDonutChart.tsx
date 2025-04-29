@@ -3,8 +3,7 @@ import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { useResizeObserver } from "@/hooks/useResizeObserver";
-import { useAssetStore } from "./development/mockAssetStore"; // for development
-// import { useAssetStore } from "@/store/assetStore"; // for [production]
+import { useAssetStore } from "@/store/assetStore"; // for production
 
 const COLORS = [
   "#8b5cf6", "#0ea5e9", "#f43f5e", "#f97316", "#10b981", "#eab308"

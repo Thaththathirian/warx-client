@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import AssetPreview from './AssetPreview';
@@ -41,7 +42,14 @@ const OverviewTabContent = ({
 
   return (
     <TabsContent value="overview" className="flex flex-col gap-6 mt-6">
-      {/* Detection Activity Chart - Now using Google Charts */}
+      {/* Top Pirated Platforms Chart */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="md:col-span-3">
+          <TopPiratedPlatformsDonutChart />
+        </div>
+      </div>
+
+      {/* Detection Activity Chart - Now below Top Pirated Platforms */}
       <div className="w-full">
         <DetectionActivityGoogleChart
           timeframe={timeframe}
@@ -54,25 +62,6 @@ const OverviewTabContent = ({
       {/* Social Platform Distribution Boxes */}
       <div className="w-full">
         <PlatformDistributionBoxes />
-      </div>
-
-      {/* Top Pirated Platforms Chart + Asset Preview side by side */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-2">
-          <TopPiratedPlatformsDonutChart />
-        </div>                                                                                                                                                                        
-        <div className="md:col-span-1">
-          {assetDetail.asset.image ? (
-            <AssetPreview
-              imageSrc={assetDetail.asset.image}
-              assetName={assetDetail.asset.name}
-            />
-          ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm h-full flex items-center justify-center p-6">
-              <NoImageFallback className="w-full h-full" />
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Peer Distribution Map */}
