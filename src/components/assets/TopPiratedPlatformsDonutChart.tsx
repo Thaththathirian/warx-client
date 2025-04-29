@@ -1,4 +1,3 @@
-
 import React, { useRef } from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import ReactApexChart from "react-apexcharts";
@@ -173,9 +172,8 @@ const TopPiratedPlatformsDonutChart = () => {
       horizontalAlign: "center",
       offsetY: 0,
       markers: {
-        // Fix: Remove 'width' property and use 'size' instead
+        // Fix: Use only the valid properties for markers
         size: 8,
-        height: 8,
         offsetX: -4,
         offsetY: 0,
       },
