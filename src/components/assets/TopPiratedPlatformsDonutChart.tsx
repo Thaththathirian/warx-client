@@ -1,3 +1,4 @@
+
 import React, { useRef } from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import ReactApexChart from "react-apexcharts";
@@ -172,9 +173,9 @@ const TopPiratedPlatformsDonutChart = () => {
       horizontalAlign: "center",
       offsetY: 0,
       markers: {
-        width: 8,
+        // Fix: Remove 'width' property and use 'size' instead
+        size: 8,
         height: 8,
-        radius: 4,
         offsetX: -4,
         offsetY: 0,
       },
@@ -235,15 +236,15 @@ const TopPiratedPlatformsDonutChart = () => {
     colors: platformColors,
     states: {
       hover: {
+        // Fix: Remove 'value' property from filter type
         filter: {
           type: "darken",
-          value: 0.2, // Less darkening on hover
         },
       },
       active: {
+        // Fix: Remove 'value' property from filter type
         filter: {
           type: "darken",
-          value: 0.2,
         },
       },
     },
@@ -264,7 +265,9 @@ const TopPiratedPlatformsDonutChart = () => {
           />
         </div>
       </CardContent>
-      <style jsx global>{`
+      {/* Fix: Remove jsx and global properties from style tag */}
+      <style>
+        {`
         .apexcharts-legend-series {
           transition: all 0.2s ease;
           display: flex;
@@ -282,7 +285,8 @@ const TopPiratedPlatformsDonutChart = () => {
             0 2px 4px -1px rgba(0, 0, 0, 0.06);
           border-radius: 0.375rem;
         }
-      `}</style>
+        `}
+      </style>
     </Card>
   );
 };
