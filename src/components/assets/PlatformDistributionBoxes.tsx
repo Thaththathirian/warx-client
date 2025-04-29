@@ -1,22 +1,43 @@
 
 import React from "react";
 import { useAssetStore } from "@/store/assetStore";
-import { Facebook, Youtube, Instagram, Twitter } from "lucide-react";
+import { Facebook, Youtube, Instagram, Twitter, Search, MessageCircle } from "lucide-react";
+import { Telegram } from "lucide-react";
 
-const PLATFORM_COLORS = [
-  "#8b5cf6", // Purple
-  "#0ea5e9", // Blue
-  "#f43f5e", // Red
-  "#f97316", // Orange
-  "#10b981", // Green
-  "#eab308", // Yellow
-];
-
-const ICONS: Record<string, React.ReactNode> = {
-  Facebook: <Facebook className="inline w-4 h-4 mr-1" />,
-  YouTube: <Youtube className="inline w-4 h-4 mr-1" />,
-  Instagram: <Instagram className="inline w-4 h-4 mr-1" />,
-  Twitter: <Twitter className="inline w-4 h-4 mr-1" />
+// Define platform colors matching the image
+const PLATFORMS = {
+  Facebook: {
+    color: "#4267B2", // Facebook blue
+    icon: <Facebook className="transition-transform duration-300 group-hover:scale-125" />
+  },
+  Twitter: {
+    color: "#1DA1F2", // Twitter blue
+    icon: <Twitter className="transition-transform duration-300 group-hover:scale-125" />
+  },
+  YouTube: {
+    color: "#FF0000", // YouTube red
+    icon: <Youtube className="transition-transform duration-300 group-hover:scale-125" />
+  },
+  Instagram: {
+    color: "#E1306C", // Instagram pink/purple gradient
+    icon: <Instagram className="transition-transform duration-300 group-hover:scale-125" />
+  },
+  Telegram: {
+    color: "#0088cc", // Telegram blue
+    icon: <Telegram className="transition-transform duration-300 group-hover:scale-125" />
+  },
+  Google: {
+    color: "#34A853", // Google green
+    icon: <Search className="transition-transform duration-300 group-hover:scale-125" />
+  },
+  "Cyber Rockers": {
+    color: "#FF6B6B", // Salmon color for Cyber Rockers
+    icon: <MessageCircle className="transition-transform duration-300 group-hover:scale-125" />
+  },
+  Others: {
+    color: "#FFA500", // Orange for Others
+    icon: <div className="text-2xl font-bold transition-transform duration-300 group-hover:scale-125">X</div>
+  }
 };
 
 const PlatformDistributionBoxes = () => {
@@ -24,31 +45,46 @@ const PlatformDistributionBoxes = () => {
 
   if (!assetDetail) return null;
 
+  // Use detected platforms from asset or fallback to a default set
   const platformList = assetDetail.count.detected.length
-    ? assetDetail.count.detected
+    ? assetDetail.count.detected.map(item => ({
+        name: item.name,
+        color_code: PLATFORMS[item.name]?.color || item.color_code,
+        link_count: item.link_count,
+      }))
     : [
-        { name: "Facebook", color_code: "#8b5cf6", link_count: 0 },
-        { name: "YouTube", color_code: "#0ea5e9", link_count: 0 },
-        { name: "Instagram", color_code: "#f43f5e", link_count: 0 },
-        { name: "Twitter", color_code: "#f97316", link_count: 0 },
+        { name: "Facebook", color_code: PLATFORMS.Facebook.color, link_count: 0 },
+        { name: "Twitter", color_code: PLATFORMS.Twitter.color, link_count: 0 },
+        { name: "YouTube", color_code: PLATFORMS.YouTube.color, link_count: 0 },
+        { name: "Instagram", color_code: PLATFORMS.Instagram.color, link_count: 0 },
+        { name: "Telegram", color_code: PLATFORMS.Telegram.color, link_count: 0 },
+        { name: "Google", color_code: PLATFORMS.Google.color, link_count: 0 },
+        { name: "Cyber Rockers", color_code: PLATFORMS["Cyber Rockers"].color, link_count: 0 },
+        { name: "Others", color_code: PLATFORMS.Others.color, link_count: 0 },
       ];
 
   return (
     <div>
-      <div className="font-semibold text-base mb-2">Social Media Platform Distribution</div>
-      <div className="flex flex-wrap gap-3">
-        {platformList.map((item, idx) => (
+      <div className="font-semibold text-base mb-3">Social Media Platform Distribution</div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3">
+        {platformList.map((platform) => (
           <div
-            key={item.name}
-            className="rounded-lg px-5 py-4 flex flex-col items-center shadow hover:scale-105 transition-transform w-36 min-w-fit"
-            style={{
-              background: item.color_code || PLATFORM_COLORS[idx % PLATFORM_COLORS.length],
+            key={platform.name}
+            className="group relative rounded-md px-4 py-3 flex flex-col items-center transition-all duration-300 hover:shadow-md hover:brightness-110"
+            style={{ 
+              backgroundColor: platform.color_code,
             }}
           >
-            <div className="text-white font-bold text-xl mb-1">{item.link_count || 0}</div>
-            <div className="flex items-center text-white text-sm mt-1">
-              {ICONS[item.name] || null}
-              <span>{item.name}</span>
+            <div className="absolute right-3 top-3 text-white/70 transition-opacity duration-300 opacity-50 group-hover:opacity-100">
+              {PLATFORMS[platform.name]?.icon}
+            </div>
+            
+            <div className="text-white font-bold text-2xl mb-1">
+              {platform.link_count}
+            </div>
+            
+            <div className="text-white text-sm mt-1 whitespace-nowrap">
+              {platform.name} Links
             </div>
           </div>
         ))}

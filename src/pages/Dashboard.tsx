@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
+import PlatformDistributionSummary from '@/components/dashboard/PlatformDistributionSummary';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -25,12 +27,30 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="container mx-auto p-4">
-        <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
-        {content ? (
-          <p>{content}</p>
-        ) : (
-          <p>Loading dashboard content...</p>
-        )}
+        <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
+        
+        <div className="grid grid-cols-1 gap-6">
+          {content && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xl">Welcome</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p>{content}</p>
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Platform Distribution Summary */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl">Platform Analytics</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PlatformDistributionSummary />
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </DashboardLayout>
   );
