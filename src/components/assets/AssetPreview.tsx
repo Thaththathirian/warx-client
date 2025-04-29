@@ -25,12 +25,12 @@ const AssetPreview = ({ imageSrc, assetName }: AssetPreviewProps) => {
               <img 
                 src={imageSrc} 
                 alt={assetName}
-                className="w-[90%] h-[90%] object-contain rounded-lg bg-white dark:bg-gray-900 transition-all duration-200"
+                className="w-[95%] h-[95%] max-h-[400px] object-contain rounded-lg bg-white dark:bg-gray-900 transition-all duration-200"
                 loading="lazy"
               />
             </div>
           ) : (
-            <NoImageFallback className="py-5" />
+            <NoImageFallback className="py-12 h-[400px]" />
           )}
         </div>
       </CardContent>

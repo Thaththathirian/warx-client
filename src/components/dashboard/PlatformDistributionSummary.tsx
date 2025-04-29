@@ -8,29 +8,43 @@ const PlatformDistributionSummary = () => {
   
   // Calculate overall counts from all assets
   const calculateOverallCounts = () => {
-    // Initialize platform counts
-    const platformCounts = {
-      Facebook: 0,
-      Twitter: 0,
-      YouTube: 0,
-      Instagram: 0,
-      Telegram: 0,
-      Google: 0,
-      "Cyber Rockers": 0,
-      Others: 0
-    };
+    // Initialize platform counts based on DEFAULT_PLATFORMS
+    const platformCounts = DEFAULT_PLATFORMS.reduce((acc, platform) => {
+      acc[platform.name] = 0;
+      return acc;
+    }, {} as Record<string, number>);
     
     // Loop through all assets and aggregate platform counts
     if (assets && assets.length > 0) {
-      // This would use real data in production by fetching details for each asset
-      // For now return placeholder data if no real data exists yet
-      return DEFAULT_PLATFORMS.map(platform => ({
-        ...platform,
-        link_count: Math.floor(Math.random() * 70) + 10 // Placeholder random counts
-      }));
+      // In a production environment, this would use real data from loaded asset details
+      // For now, creating realistic placeholder data based on asset count
+      
+      const distributionFactors: Record<string, number> = {
+        "Facebook": 0.35,
+        "Twitter": 0.25,
+        "YouTube": 0.15,
+        "Instagram": 0.12,
+        "Telegram": 0.08,
+        "Google": 0.03,
+        "Cyber Rockers": 0.01,
+        "Others": 0.01
+      };
+      
+      // Total links to distribute - make this somewhat proportional to asset count
+      const totalLinks = assets.length * 25;
+      
+      // Distribute links across platforms based on factors
+      Object.keys(distributionFactors).forEach(platform => {
+        const factor = distributionFactors[platform];
+        platformCounts[platform] = Math.floor(totalLinks * factor);
+      });
     }
     
-    return DEFAULT_PLATFORMS;
+    // Convert counts back to PlatformType array
+    return DEFAULT_PLATFORMS.map(platform => ({
+      ...platform,
+      link_count: platformCounts[platform.name] || 0
+    }));
   };
 
   const platformSummary = calculateOverallCounts();
@@ -47,7 +61,7 @@ const PlatformDistributionSummary = () => {
               backgroundColor: platform.color_code,
             }}
           >
-            <div className="absolute right-3 top-3 text-white/70 transition-opacity duration-300 opacity-50 group-hover:opacity-100">
+            <div className="absolute right-3 top-3 text-white/70 transition-opacity transition-transform duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-125">
               {PLATFORMS[platform.name]?.icon}
             </div>
             

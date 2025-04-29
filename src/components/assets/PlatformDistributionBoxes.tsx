@@ -29,7 +29,7 @@ const PlatformDistributionBoxes = () => {
               backgroundColor: platform.color_code,
             }}
           >
-            <div className="absolute right-3 top-3 text-white/70 transition-opacity duration-300 opacity-50 group-hover:opacity-100">
+            <div className="absolute right-3 top-3 text-white/70 transition-opacity transition-transform duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-125">
               {PLATFORMS[platform.name]?.icon}
             </div>
             
