@@ -1,7 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { Progress } from '@/components/ui/progress';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { useCountUp } from 'react-countup';
 
 interface CircularProgressCountUpProps {
@@ -20,15 +19,17 @@ const CircularProgressCountUp = ({
   const [mounted, setMounted] = useState(false);
   const [progress, setProgress] = useState(0);
   
+  const countUpRef = React.useRef(null);
+  
   const { start, reset } = useCountUp({
+    ref: countUpRef,
     start: 0,
     end: value,
     duration: 1,
     decimals: 0,
     onUpdate: (newValue) => setProgress(Number(newValue)),
     onStart: () => setProgress(0),
-    onReset: () => setProgress(0),
-    ref: null // Add the required ref property
+    onReset: () => setProgress(0)
   });
   
   useEffect(() => {
@@ -48,7 +49,10 @@ const CircularProgressCountUp = ({
   }[size];
 
   return (
-    <div className={`relative ${sizeClass} ${className}`}>
+    <div className={`relative ${sizeClass} ${className || ''}`}>
+      {/* Hidden span for the countUp ref */}
+      <span ref={countUpRef} className="sr-only"></span>
+      
       <svg className="w-full h-full" viewBox="0 0 100 100">
         {/* Background circle */}
         <circle
