@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { useCountUp } from 'react-countup';
 
@@ -25,9 +26,8 @@ const CircularProgressCountUp = ({
   textSize = 'text-lg sm:text-xl'
 }: CircularProgressCountUpProps) => {
   // Force value to be a number and never NaN
-  const safeValue = typeof value === 'number' && !isNaN(value) ? value : 0;
-  const [progress, setProgress] = useState(safeValue);
-  const countUpRef = React.useRef(null);
+  const safeValue = typeof value === 'number' && !isNaN(value) ? Math.min(Math.max(value, 0), 100) : 0;
+  const [progress, setProgress] = useState(0);
   
   // Debug the value prop
   useEffect(() => {
@@ -39,6 +39,8 @@ const CircularProgressCountUp = ({
     });
   }, [value, safeValue]);
 
+  const countUpRef = React.useRef(null);
+  
   const { start, update, reset } = useCountUp({
     ref: countUpRef,
     start: 0,

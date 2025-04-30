@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
@@ -29,21 +30,26 @@ export function AssetHeader({
       try {
         const calculatedProgress = calculateProgress();
         
+        console.log("Progress calculation in AssetHeader:", {
+          calculatedValue: calculatedProgress,
+          isNaN: isNaN(calculatedProgress),
+          assetData: {
+            startDate: assetDetail.asset.start_date,
+            endDate: assetDetail.asset.end_date,
+            current: new Date().toISOString()
+          }
+        });
+        
         // Ensure the result is a valid number
         if (isNaN(calculatedProgress)) {
           console.error("Invalid progress value (NaN)");
           setProgressValue(0);
         } else {
-          setProgressValue(calculatedProgress);
+          // Make sure progress is between 0-100
+          const clampedProgress = Math.min(Math.max(calculatedProgress, 0), 100);
+          setProgressValue(clampedProgress);
         }
         
-        // For debugging
-        console.log("Progress set in AssetHeader:", {
-          calculatedProgress,
-          startDate: new Date(assetDetail.asset.start_date).toISOString(),
-          endDate: new Date(assetDetail.asset.end_date).toISOString(),
-          currentDate: new Date().toISOString()
-        });
       } catch (error) {
         console.error("Error setting progress value:", error);
         setProgressValue(0);
