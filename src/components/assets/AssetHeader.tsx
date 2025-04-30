@@ -1,80 +1,132 @@
-
-import { useState } from 'react';
-import { Asset } from '@/store/assetStore';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { ArrowLeft } from 'lucide-react';
-import CircularProgressCountUp from '@/components/common/CircularProgressCountUp';
-import AssetPreview from './AssetPreview';
+import { useEffect, useState } from "react";
+import { Asset } from "@/store/assetStore";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft } from "lucide-react";
+import CircularProgressCountUp from "@/components/common/CircularProgressCountUp";
+import AssetPreview from "./AssetPreview";
 
 interface AssetHeaderProps {
   asset: Asset;
   onBack: () => void;
-  assetDetail: any; // Using any type to avoid duplicating the entire type structure
+  assetDetail: any;
   calculateProgress: () => number;
 }
 
-export function AssetHeader({ asset, onBack, assetDetail, calculateProgress }: AssetHeaderProps) {
-  const progressValue = calculateProgress();
+export function AssetHeader({
+  asset,
+  onBack,
+  assetDetail,
+  calculateProgress,
+}: AssetHeaderProps) {
+  // Use local state to track the progress value
+  const [progressValue, setProgressValue] = useState(0);
   
+  // Calculate progress when component mounts or when assetDetail changes
+  useEffect(() => {
+    if (assetDetail?.asset) {
+      try {
+        const calculatedProgress = calculateProgress();
+        
+        // Ensure the result is a valid number
+        if (isNaN(calculatedProgress)) {
+          console.error("Invalid progress value (NaN)");
+          setProgressValue(0);
+        } else {
+          setProgressValue(calculatedProgress);
+        }
+        
+        // For debugging
+        console.log("Progress set in AssetHeader:", {
+          calculatedProgress,
+          startDate: new Date(assetDetail.asset.start_date).toISOString(),
+          endDate: new Date(assetDetail.asset.end_date).toISOString(),
+          currentDate: new Date().toISOString()
+        });
+      } catch (error) {
+        console.error("Error setting progress value:", error);
+        setProgressValue(0);
+      }
+    }
+  }, [assetDetail, calculateProgress]);
+
   return (
     <>
       <div className="flex items-center justify-between mb-4">
-        <Button 
-          variant="ghost" 
-          size="sm" 
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onBack}
           className="flex items-center"
         >
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back to all assets
         </Button>
-        <Badge variant={asset.status === 'active' ? 'success' : 'outline'}>
+        <Badge variant={asset.status === "active" ? "success" : "outline"}>
           {asset.status}
         </Badge>
       </div>
 
       <Card className="mb-6">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            {/* Asset details (left side) */}
-            <div className="md:col-span-8 space-y-4">
-              <div>
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold">{assetDetail.asset.name}</h2>
-                  <div className="text-sm text-muted-foreground">
-                    Project ID: {assetDetail.asset.project_id}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            {/* Left column - Asset details */}
+            <div className="md:col-span-8 flex flex-col">
+              <div className="flex-1">
+                <h2 className="text-xl font-semibold">
+                  {assetDetail.asset.name}
+                </h2>
+                <p className="mt-2">{assetDetail.asset.description}</p>
+
+                {/* Flex container for dates + progress */}
+                <div className="mt-4 flex items-center justify-between flex-wrap gap-4">
+                  <div className="space-y-2 text-sm">
+                    <div className="text-muted-foreground">
+                      Project ID: {assetDetail.asset.project_id}
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">
+                        Start Date:{" "}
+                      </span>
+                      <span>
+                        {new Date(
+                          assetDetail.asset.start_date
+                        ).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">End Date: </span>
+                      <span>
+                        {new Date(
+                          assetDetail.asset.end_date
+                        ).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Progress circle aligned to the right */}
+                  <div className="flex items-center justify-center">
+                    <CircularProgressCountUp
+                      value={progressValue}
+                      size="lg"
+                      className="max-w-[80px] md:max-w-[100px]"
+                    />
                   </div>
                 </div>
-                <p className="text-gray-600 dark:text-gray-300 mt-2">{assetDetail.asset.description}</p>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Start Date:</span>
-                  <p>{new Date(assetDetail.asset.start_date).toLocaleDateString()}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">End Date:</span>
-                  <p>{new Date(assetDetail.asset.end_date).toLocaleDateString()}</p>
-                </div>
               </div>
             </div>
-            
-            {/* Timeline progress (center) */}
-            <div className="md:col-span-1 flex justify-center">
-              <CircularProgressCountUp value={progressValue} size="md" />
-            </div>
-            
-            {/* Asset preview (right side) */}
-            <div className="md:col-span-3 h-36 md:h-full">
-              {assetDetail.asset.image ? (
-                <AssetPreview 
-                  imageSrc={assetDetail.asset.image}
-                  assetName={assetDetail.asset.name}
-                />
-              ) : null}
+
+            {/* Right column - Asset preview */}
+            <div className="md:col-span-4 h-full md:h-full flex items-center justify-center">
+              {assetDetail.asset.image && (
+                <div className="w-full h-full flex items-center justify-center">
+                  <AssetPreview
+                    imageSrc={assetDetail.asset.image}
+                    assetName={assetDetail.asset.name}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </CardContent>

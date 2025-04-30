@@ -57,18 +57,49 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     }
   };
 
-  const calculateProgress = () => {
-    if (!assetDetail) return 0;
-    
+// Replace your current calculateProgress function with this:
+
+const calculateProgress = () => {
+  if (!assetDetail?.asset?.start_date || !assetDetail?.asset?.end_date) {
+    console.log("Missing date information");
+    return 0;
+  }
+  
+  try {
+    // Basic date parsing using native Date constructor
     const startDate = new Date(assetDetail.asset.start_date);
     const endDate = new Date(assetDetail.asset.end_date);
     const currentDate = new Date();
     
+    // Check for valid dates
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      console.log("Invalid date format");
+      return 0;
+    }
+    
+    // Simple calculation just like your original code
     const totalDays = (endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
     const daysPassed = (currentDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
     
+    // Add a quick log to see what's happening
+    console.log("Progress:", { 
+      startDate: startDate.toISOString(), 
+      endDate: endDate.toISOString(),
+      totalDays, 
+      daysPassed, 
+      percent: Math.round((daysPassed / totalDays) * 100)
+    });
+    
+    // Exact same formula as your original code with protection for edge cases
+    if (totalDays <= 0) return 0;  // Prevent division by zero
+    if (daysPassed < 0) return 0;  // Not started yet
+    
     return Math.min(Math.max(Math.round((daysPassed / totalDays) * 100), 0), 100);
-  };
+  } catch (error) {
+    console.error("Progress calculation error:", error);
+    return 0;
+  }
+};
 
   if (isLoadingDetail) {
     return <AssetDetailSkeleton onBack={onBack} />;

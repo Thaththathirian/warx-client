@@ -1,86 +1,160 @@
-
 import React, { useEffect, useState } from 'react';
-import { Card } from '@/components/ui/card';
 import { useCountUp } from 'react-countup';
 
 interface CircularProgressCountUpProps {
   value: number;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  responsive?: boolean;
   showLabel?: boolean;
   className?: string;
+  strokeWidth?: number | { sm?: number; md?: number; lg?: number; xl?: number };
+  trackColor?: string;
+  progressColor?: string;
+  textSize?: string;
 }
 
 const CircularProgressCountUp = ({
-  value,
+  value = 0,
   size = 'md',
+  responsive = true,
   showLabel = true,
-  className,
+  className = '',
+  strokeWidth = 8,
+  trackColor = 'text-gray-200 dark:text-gray-700',
+  progressColor = 'text-primary',
+  textSize = 'text-lg sm:text-xl'
 }: CircularProgressCountUpProps) => {
-  const [mounted, setMounted] = useState(false);
-  const [progress, setProgress] = useState(0);
-  
+  // Force value to be a number and never NaN
+  const safeValue = typeof value === 'number' && !isNaN(value) ? value : 0;
+  const [progress, setProgress] = useState(safeValue);
   const countUpRef = React.useRef(null);
   
-  const { start, reset } = useCountUp({
+  // Debug the value prop
+  useEffect(() => {
+    console.log("CircularProgressCountUp received:", {
+      rawValue: value,
+      valueType: typeof value,
+      safeValue,
+      isNaN: isNaN(value)
+    });
+  }, [value, safeValue]);
+
+  const { start, update, reset } = useCountUp({
     ref: countUpRef,
     start: 0,
-    end: value,
-    duration: 1,
+    end: safeValue,
+    duration: 1.5,
     decimals: 0,
-    onUpdate: (newValue) => setProgress(Number(newValue)),
-    onStart: () => setProgress(0),
+    onUpdate: (newValue) => {
+      const validValue = !isNaN(Number(newValue)) ? Number(newValue) : 0;
+      setProgress(validValue);
+    },
     onReset: () => setProgress(0)
   });
-  
+
+  // Reset and update the count when value changes
   useEffect(() => {
-    if (mounted) {
-      reset();
-      start();
-    } else {
-      setMounted(true);
+    console.log(`Updating CircularProgress to: ${safeValue}`);
+    reset();
+    update(safeValue);
+  }, [safeValue, update, reset]);
+
+  // Size configuration
+  const sizeConfig = {
+    sm: {
+      container: 'w-20 h-20',
+      radius: 32,
+      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.sm || 6
+    },
+    md: {
+      container: 'w-32 h-32',
+      radius: 40,
+      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.md || 8
+    },
+    lg: {
+      container: 'w-40 h-40',
+      radius: 45,
+      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.lg || 10
+    },
+    xl: {
+      container: 'w-48 h-48',
+      radius: 50,
+      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.xl || 12
     }
-  }, [value, mounted, reset, start]);
+  };
 
-  // Calculate size based on the prop
-  const sizeClass = {
-    sm: "w-16 h-16",
-    md: "w-24 h-24",
-    lg: "w-32 h-32"
-  }[size];
+  // Responsive configuration
+  const responsiveConfig = {
+    container: 'w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40',
+    radius: {
+      base: 32,
+      sm: 36,
+      md: 40,
+      lg: 45
+    },
+    stroke: {
+      base: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.sm || 6,
+      sm: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.md || 8,
+      md: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.lg || 10,
+      lg: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.xl || 12
+    }
+  };
 
+  const currentConfig = responsive ? responsiveConfig : sizeConfig[size];
+  const radius = responsive ? responsiveConfig.radius.md : sizeConfig[size].radius;
+  const stroke = responsive ? responsiveConfig.stroke.md : sizeConfig[size].stroke;
+
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference * (1 - progress / 100);
+  
+  console.log("Circle display values:", {
+    progress,
+    circumference, 
+    strokeDashoffset,
+    radius,
+    stroke
+  });
+
+  // This ensures the component is visible
   return (
-    <div className={`relative ${sizeClass} ${className || ''}`}>
-      {/* Hidden span for the countUp ref */}
-      <span ref={countUpRef} className="sr-only"></span>
+    <div className={`relative ${responsive ? responsiveConfig.container : sizeConfig[size].container} ${className}`}
+         style={{minHeight: "80px", minWidth: "80px"}}>
+      <span ref={countUpRef} className="sr-only">
+        Progress: {progress}%
+      </span>
       
       <svg className="w-full h-full" viewBox="0 0 100 100">
-        {/* Background circle */}
+        {/* Background track circle */}
         <circle
-          className="text-gray-200 dark:text-gray-700 stroke-current"
-          strokeWidth="8"
+          className={`${trackColor} stroke-current`}
+          strokeWidth={stroke}
           cx="50"
           cy="50"
-          r="40"
+          r={radius}
           fill="transparent"
         />
-        {/* Progress circle */}
+        
+        {/* Progress circle - explicitly set attributes to ensure visibility */}
         <circle
-          className="text-primary stroke-current"
-          strokeWidth="8"
+          className={`${progressColor} stroke-current`}
+          strokeWidth={stroke}
           strokeLinecap="round"
           cx="50"
           cy="50"
-          r="40"
+          r={radius}
           fill="transparent"
-          strokeDasharray={`${2 * Math.PI * 40}`}
-          strokeDashoffset={`${2 * Math.PI * 40 * (1 - progress / 100)}`}
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
           transform="rotate(-90 50 50)"
+          style={{transition: "stroke-dashoffset 0.5s ease"}}
         />
       </svg>
       
       {showLabel && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-lg font-medium">{Math.round(progress)}%</span>
+          <span className={`${textSize} font-medium`}>
+            {`${Math.round(progress)}%`}
+          </span>
         </div>
       )}
     </div>
