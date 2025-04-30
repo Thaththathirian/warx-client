@@ -58,6 +58,11 @@ export const PLATFORMS = {
   }
 };
 
+// Default icon for social media platforms not in our map
+export const DefaultSocialMediaIcon = () => (
+  <MessageCircle className="transition-transform duration-300 group-hover:scale-125" />
+);
+
 // Type definitions for platforms to assist with future additions
 export interface PlatformType {
   name: string;
@@ -82,3 +87,26 @@ export const DEFAULT_PLATFORMS = [
   { name: "Cyber Rockers", color_code: PLATFORMS["Cyber Rockers"].color, link_count: 0 },
   { name: "Others", color_code: PLATFORMS.Others.color, link_count: 0 },
 ];
+
+// Helper function to get icon for a platform
+export const getPlatformIcon = (platformName: string) => {
+  // Check if we have this platform in our map
+  const normalizedName = platformName.trim();
+  
+  // Try exact match
+  if (PLATFORMS[normalizedName]) {
+    return PLATFORMS[normalizedName].icon;
+  }
+  
+  // Try case-insensitive match
+  const platformKey = Object.keys(PLATFORMS).find(
+    key => key.toLowerCase() === normalizedName.toLowerCase()
+  );
+  
+  if (platformKey) {
+    return PLATFORMS[platformKey].icon;
+  }
+  
+  // Default icon for social media
+  return <DefaultSocialMediaIcon />;
+};

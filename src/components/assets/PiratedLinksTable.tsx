@@ -3,9 +3,8 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAssetStore } from '@/store/assetStore';
-import { File, FileText, Link } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import PaginatedTable from './PaginatedTable';
+import { FileText, Link } from 'lucide-react';
+import { getPlatformIcon } from '../common/PlatformIcons';
 
 const PiratedLinksTable = () => {
   const { assetDetail } = useAssetStore();
@@ -14,71 +13,62 @@ const PiratedLinksTable = () => {
     return null;
   }
 
-  const hasDetections = assetDetail.count.detected && assetDetail.count.detected.length > 0;
-  const hasEnforcements = assetDetail.count.enforced && assetDetail.count.enforced.length > 0;
-  const hasRemovals = assetDetail.count.removed && assetDetail.count.removed.length > 0;
-
-  // Combine all platform data into a single array for the table
-  const allPlatforms = [
-    ...assetDetail.count.detected.map(item => ({ ...item, status: 'detected' })),
-    ...assetDetail.count.enforced.map(item => ({ ...item, status: 'enforced' })),
-    ...assetDetail.count.removed.map(item => ({ ...item, status: 'removed' }))
-  ];
-
-  const renderTable = (items) => (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Platform</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="text-right">Link Count</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.length > 0 ? (
-          items.map((item, index) => (
-            <TableRow key={`${item.status}-${index}`}>
-              <TableCell className="font-medium">
-                <div className="flex items-center">
-                  {item.icon ? (
-                    <img src={item.icon} alt={item.name} className="h-4 w-4 mr-2" />
-                  ) : (
-                    <FileText className="h-4 w-4 mr-2" style={{ color: item.color_code }} />
-                  )}
-                  {item.name}
-                </div>
-              </TableCell>
-              <TableCell>
-                {item.status === 'detected' && (
-                  <Badge variant="outline" className="bg-blue-500/10 text-blue-500 hover:bg-blue-500/20">
-                    Detected
-                  </Badge>
-                )}
-                {item.status === 'enforced' && (
-                  <Badge variant="outline" className="bg-green-500/10 text-green-500 hover:bg-green-500/20">
-                    Enforced
-                  </Badge>
-                )}
-                {item.status === 'removed' && (
-                  <Badge variant="outline" className="bg-red-500/10 text-red-500 hover:bg-red-500/20">
-                    Removed
-                  </Badge>
-                )}
-              </TableCell>
-              <TableCell className="text-right">{item.link_count.toLocaleString()}</TableCell>
-            </TableRow>
-          ))
-        ) : (
-          <TableRow>
-            <TableCell colSpan={3} className="text-center py-4">
-              <p className="text-muted-foreground">No pirated links data available</p>
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
-  );
-
+  // Group data by platform for consolidated view
+  const platformMap = new Map();
+  
+  // Process detected links
+  assetDetail.count.detected.forEach(item => {
+    if (!platformMap.has(item.name)) {
+      platformMap.set(item.name, {
+        name: item.name,
+        color_code: item.color_code,
+        icon: item.icon,
+        detected: item.link_count,
+        enforced: 0,
+        removed: 0
+      });
+    } else {
+      const platform = platformMap.get(item.name);
+      platform.detected = item.link_count;
+    }
+  });
+  
+  // Process enforced links
+  assetDetail.count.enforced.forEach(item => {
+    if (!platformMap.has(item.name)) {
+      platformMap.set(item.name, {
+        name: item.name,
+        color_code: item.color_code,
+        icon: item.icon,
+        detected: 0,
+        enforced: item.link_count,
+        removed: 0
+      });
+    } else {
+      const platform = platformMap.get(item.name);
+      platform.enforced = item.link_count;
+    }
+  });
+  
+  // Process removed links
+  assetDetail.count.removed.forEach(item => {
+    if (!platformMap.has(item.name)) {
+      platformMap.set(item.name, {
+        name: item.name,
+        color_code: item.color_code,
+        icon: item.icon,
+        detected: 0,
+        enforced: 0,
+        removed: item.link_count
+      });
+    } else {
+      const platform = platformMap.get(item.name);
+      platform.removed = item.link_count;
+    }
+  });
+  
+  const consolidatedPlatforms = Array.from(platformMap.values());
+  
   return (
     <Card>
       <CardHeader>
@@ -88,16 +78,44 @@ const PiratedLinksTable = () => {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {!hasDetections && !hasEnforcements && !hasRemovals ? (
+        {consolidatedPlatforms.length === 0 ? (
           <div className="flex justify-center items-center p-6">
             <p className="text-muted-foreground">No pirated links data available</p>
           </div>
         ) : (
-          <PaginatedTable 
-            data={allPlatforms}
-            itemsPerPage={5}
-            renderTable={renderTable}
-          />
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Platform</TableHead>
+                <TableHead className="text-right">Detected/Enforced/Removed</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {consolidatedPlatforms.map((platform, index) => (
+                <TableRow key={`${platform.name}-${index}`}>
+                  <TableCell className="font-medium">
+                    <div className="flex items-center">
+                      {platform.icon ? (
+                        <img src={platform.icon} alt={platform.name} className="h-4 w-4 mr-2" />
+                      ) : (
+                        <div className="h-4 w-4 mr-2" style={{ color: platform.color_code }}>
+                          {getPlatformIcon(platform.name)}
+                        </div>
+                      )}
+                      {platform.name}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span className="text-blue-500">{platform.detected}</span>
+                    <span className="mx-1">/</span>
+                    <span className="text-green-500">{platform.enforced}</span>
+                    <span className="mx-1">/</span>
+                    <span className="text-red-500">{platform.removed}</span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </CardContent>
     </Card>

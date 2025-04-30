@@ -1,16 +1,19 @@
+
 import React from "react";
 import { TabsContent } from "@/components/ui/tabs";
-import AssetPreview from "./AssetPreview";
+import { useAssetStore } from "@/store/assetStore";
 import PlatformDistributionBoxes from "./PlatformDistributionBoxes";
 import TorrentActivityChart from "./TorrentActivityChart";
-import { useAssetStore } from "@/store/assetStore";
-import DetectionActivityGoogleChart from "./DetectionActivityBarChart"; // Updated import
+import DetectionActivityGoogleChart from "./DetectionActivityBarChart"; 
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
 import AssetGeoPeerChart from "./AssetMap";
-import NoImageFallback from "../common/NoImageFallback";
 import PiratedLinksPieCharts from "./PiratedLinksPieCharts";
 import PiratedLinksBarChart from "./PiratedLinksBarChart";
 import DetectionTimelineChart from "./DetectionTimelineChart";
+import PiratedLinksTable from "./PiratedLinksTable";
+import PiratedLinksComparisonChart from "./PiratedLinksComparisonChart";
+import GeoLinksMap from "./GeoLinksMap";
+import RemovalRateChart from "./RemovalRateChart";
 
 interface OverviewTabContentProps {
   detectionData: any[];
@@ -50,28 +53,29 @@ const OverviewTabContent = ({
         <PlatformDistributionBoxes />
       </div>
 
-      <TabsContent value="links" className="space-y-6 mt-6">
-        <PiratedLinksPieCharts />
-
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-          <PiratedLinksBarChart />
-          <DetectionTimelineChart
-            detectionData={detectionData}
-            timeframe={timeframe}
-            colors={colors}
-          />
-          {/* </div> */}
-        </div>
-      </TabsContent>
-
-      {/* Top Pirated Platforms Chart */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-3">
-          <TopPiratedPlatformsDonutChart />
-        </div>
+      {/* Moved Charts from Links Tab */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <PiratedLinksBarChart />
+        <DetectionTimelineChart
+          detectionData={detectionData}
+          timeframe={timeframe}
+          colors={colors}
+        />
       </div>
 
-      {/* Detection Activity Chart - Now below Top Pirated Platforms */}
+      {/* Top Pirated Platforms Chart */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <TopPiratedPlatformsDonutChart />
+        <PiratedLinksPieCharts />
+      </div>
+
+      {/* More charts from Links tab */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <PiratedLinksComparisonChart />
+        <RemovalRateChart />
+      </div>
+
+      {/* Detection Activity Chart */}
       <div className="w-full">
         <DetectionActivityGoogleChart
           timeframe={timeframe}
@@ -79,6 +83,11 @@ const OverviewTabContent = ({
           detectionData={detectionData || []}
           colors={colors}
         />
+      </div>
+
+      {/* Pirated Links Table */}
+      <div className="w-full">
+        <PiratedLinksTable />
       </div>
 
       {/* Peer Distribution Map */}

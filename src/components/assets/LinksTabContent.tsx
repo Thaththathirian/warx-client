@@ -1,6 +1,5 @@
 
 import { TabsContent } from "@/components/ui/tabs";
-import PiratedLinksTable from './PiratedLinksTable';
 import DetectionTimelineChart from './DetectionTimelineChart';
 import PiratedLinksBarChart from './PiratedLinksBarChart';
 import PiratedLinksComparisonChart from './PiratedLinksComparisonChart';
@@ -9,6 +8,7 @@ import RemovalRateChart from './RemovalRateChart';
 import GeoLinksMap from './GeoLinksMap';
 import { AssetDetail as AssetDetailType } from '@/store/assetStore';
 import TopPiratedPlatformsDonutChart from './TopPiratedPlatformsDonutChart';
+import PiratedLinksTable from './PiratedLinksTable';
 
 interface LinksTabContentProps {
   assetDetail: AssetDetailType;
@@ -34,6 +34,10 @@ const LinksTabContent = ({
 }: LinksTabContentProps) => {
   return (
     <TabsContent value="links" className="space-y-6">
+      <div className="text-xl font-semibold mb-4">
+        Pirated Links Analysis
+      </div>
+      
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <TopPiratedPlatformsDonutChart />
         <PiratedLinksPieCharts />
