@@ -105,6 +105,14 @@ const calculateProgress = () => {
     return <AssetDetailSkeleton onBack={onBack} />;
   }
 
+  const getGradientClass = (type: 'detected' | 'enforced' | 'removed') => {
+    // These classes should be defined in your tailwind.config.js or CSS
+    if (type === 'detected') return 'bg-gradient-to-r from-blue-400 to-blue-600';
+    if (type === 'enforced') return 'bg-gradient-to-r from-green-400 to-green-600';
+    if (type === 'removed') return 'bg-gradient-to-r from-orange-400 to-orange-600';
+    return '';
+  };
+
   return (
     <div className="space-y-6">
       <AssetHeader 
@@ -118,20 +126,23 @@ const calculateProgress = () => {
         <StatCard
           title="Total Detections"
           value={assetDetail?.count.totals.detected?.toString() || '0'}
-          icon={<Activity className="h-4 w-4" />}
+          icon={<Activity className="h-4 w-4 text-white" />}
           delay={0}
+          className={`${getGradientClass('detected')} text-white`}
         />
         <StatCard
           title="Enforcements"
           value={assetDetail?.count.totals.enforced?.toString() || '0'}
-          icon={<Shield className="h-4 w-4" />}
+          icon={<Shield className="h-4 w-4 text-white" />}
           delay={1}
+          className={`${getGradientClass('enforced')} text-white`}
         />
         <StatCard
           title="Removals"
           value={assetDetail?.count.totals.removed?.toString() || '0'}
-          icon={<Check className="h-4 w-4" />}
+          icon={<Check className="h-4 w-4 text-white" />}
           delay={2}
+          className={`${getGradientClass('removed')} text-white`}
         />
       </div>
       
