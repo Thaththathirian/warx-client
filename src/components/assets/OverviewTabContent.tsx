@@ -4,7 +4,6 @@ import { TabsContent } from "@/components/ui/tabs";
 import { useAssetStore } from "@/store/assetStore";
 import PlatformDistributionBoxes from "./PlatformDistributionBoxes";
 import TorrentActivityChart from "./TorrentActivityChart";
-import DetectionActivityGoogleChart from "./DetectionActivityBarChart"; 
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
 import AssetGeoPeerChart from "./AssetMap";
 import PiratedLinksPieCharts from "./PiratedLinksPieCharts";
@@ -13,6 +12,8 @@ import DetectionTimelineChart from "./DetectionTimelineChart";
 import PiratedLinksTable from "./PiratedLinksTable";
 import PiratedLinksComparisonChart from "./PiratedLinksComparisonChart";
 import GeoLinksMap from "./GeoLinksMap";
+// Comment out this import as requested
+// import DetectionActivityGoogleChart from "./DetectionActivityBarChart";
 
 interface OverviewTabContentProps {
   detectionData: any[];
@@ -81,8 +82,6 @@ const OverviewTabContent = ({
         </div>
       </div>
 
-     
-
       {/* More charts from Links tab - with flex for equal heights and center content */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="flex flex-col h-full">
@@ -98,6 +97,7 @@ const OverviewTabContent = ({
               <DetectionTimelineChart
                 detectionData={detectionData}
                 timeframe={timeframe}
+                setTimeframe={setTimeframe}
                 colors={colors}
               />
             </div>
@@ -105,15 +105,15 @@ const OverviewTabContent = ({
         </div>
       </div>
 
-      {/* Detection Activity Chart */}
-      <div className="w-full">
+      {/* Comment out Detection Activity Chart as per request */}
+      {/* <div className="w-full">
         <DetectionActivityGoogleChart
           timeframe={timeframe}
           setTimeframe={setTimeframe}
           detectionData={detectionData || []}
           colors={colors}
         />
-      </div>
+      </div> */}
 
       {/* Pirated Links Table */}
       <div className="w-full">

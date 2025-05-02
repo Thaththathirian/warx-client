@@ -1,5 +1,5 @@
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useAssetStore, Asset } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatCard from '@/components/dashboard/StatCard';
@@ -10,6 +10,7 @@ import OverviewTabContent from './OverviewTabContent';
 import TorrentsTabContent from './TorrentsTabContent';
 import LinksTabContent from './LinksTabContent';
 import AssetDetailSkeleton from './AssetDetailSkeleton';
+// import DetectionActivityGoogleChart from './DetectionActivityBarChart'; // Commented out as requested
 
 interface AssetDetailProps {
   asset: Asset;
@@ -23,9 +24,16 @@ const COLORS = {
 };  
 
 export function AssetDetail({ asset, onBack }: AssetDetailProps) {
-  const { assetDetail, isLoadingDetail } = useAssetStore();   
+  const { assetDetail, isLoadingDetail, getAssetDetail } = useAssetStore();   
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [activeTab, setActiveTab] = useState<'overview' | 'torrents' | 'links'>('overview');
+
+  // Force load asset detail when component mounts
+  useEffect(() => {
+    if (asset && asset.id && (!assetDetail || assetDetail.asset?.id !== asset.id)) {
+      getAssetDetail(asset.id);
+    }
+  }, [asset, assetDetail, getAssetDetail]);
 
   const getActivityData = useCallback(() => {
     if (!assetDetail) return [];

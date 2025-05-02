@@ -13,6 +13,7 @@ import DashboardDetectionActivityChart from '@/components/dashboard/DashboardDet
 import StatCard from '@/components/dashboard/StatCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
+import ReactApexChart from "react-apexcharts";
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -28,6 +29,93 @@ const Dashboard = () => {
     detected: "#9b87f5",
     enforced: "#34A853",
     removed: "#FF6B6B"
+  };
+
+  // Loading indicator component using ApexChart
+  const LoadingIndicator = () => {
+    const options = {
+      chart: {
+        height: 220,
+        type: 'radialBar',
+        toolbar: {
+          show: false
+        }
+      },
+      plotOptions: {
+        radialBar: {
+          startAngle: -135,
+          endAngle: 225,
+          hollow: {
+            margin: 0,
+            size: '70%',
+            background: '#fff',
+            position: 'front',
+            dropShadow: {
+              enabled: true,
+              top: 3,
+              left: 0,
+              blur: 4,
+              opacity: 0.5
+            }
+          },
+          track: {
+            background: '#fff',
+            strokeWidth: '67%',
+            margin: 0,
+            dropShadow: {
+              enabled: true,
+              top: -3,
+              left: 0,
+              blur: 4,
+              opacity: 0.7
+            }
+          },
+          dataLabels: {
+            show: true,
+            name: {
+              offsetY: -10,
+              show: true,
+              color: '#888',
+              fontSize: '17px'
+            },
+            value: {
+              formatter: function(val) {
+                return parseInt(val) + '%';
+              },
+              color: '#111',
+              fontSize: '36px',
+              show: true,
+            }
+          }
+        }
+      },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shade: 'dark',
+          type: 'horizontal',
+          shadeIntensity: 0.5,
+          gradientToColors: ['#ABE5A1'],
+          inverseColors: true,
+          opacityFrom: 1,
+          opacityTo: 1,
+          stops: [0, 100]
+        }
+      },
+      stroke: {
+        lineCap: 'round'
+      },
+      labels: ['Loading'],
+    };
+
+    return (
+      <ReactApexChart 
+        options={options} 
+        series={[75]} 
+        type="radialBar" 
+        height={220} 
+      />
+    );
   };
 
   useEffect(() => {
@@ -152,6 +240,17 @@ const Dashboard = () => {
     return '';
   };
 
+  // Calculate rates using actual data
+  const enforcementRate = summaryStats.detected > 0 
+    ? Math.round((summaryStats.enforced / summaryStats.detected) * 100) 
+    : 0;
+  
+  const removalRate = summaryStats.enforced > 0 
+    ? Math.round((summaryStats.removed / summaryStats.enforced) * 100) 
+    : 0;
+
+  const totalActions = summaryStats.detected + summaryStats.enforced + summaryStats.removed;
+
   return (
     <DashboardLayout>
       <div className="container mx-auto p-4">
@@ -178,7 +277,9 @@ const Dashboard = () => {
               {isLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {[1, 2, 3].map(i => (
-                    <Skeleton key={i} className="h-24 w-full" />
+                    <div key={i} className="p-4 rounded-lg border flex flex-col items-center justify-center">
+                      <LoadingIndicator />
+                    </div>
                   ))}
                 </div>
               ) : (
@@ -215,20 +316,22 @@ const Dashboard = () => {
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map(i => (
-                <Skeleton key={i} className="h-24 w-full" />
+                <div key={i} className="p-4 rounded-lg border flex items-center justify-center">
+                  <LoadingIndicator />
+                </div>
               ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <StatCard 
                 title="Enforcement Rate" 
-                value={`${summaryStats.detected > 0 ? Math.round((summaryStats.enforced / summaryStats.detected) * 100) : 0}%`}
+                value={`${enforcementRate}%`}
                 description="of detected content enforced"
                 delay={0}
               />
               <StatCard 
                 title="Removal Rate" 
-                value={`${summaryStats.enforced > 0 ? Math.round((summaryStats.removed / summaryStats.enforced) * 100) : 0}%`}
+                value={`${removalRate}%`}
                 description="of enforced content removed"
                 delay={1}
               />
@@ -240,7 +343,7 @@ const Dashboard = () => {
               />
               <StatCard 
                 title="Total Actions" 
-                value={`${summaryStats.detected + summaryStats.enforced + summaryStats.removed}`}
+                value={`${totalActions}`}
                 description="across all assets"
                 delay={3}
               />

@@ -9,6 +9,7 @@ import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import { toast } from "sonner";
 import { ErrorBoundary } from 'react-error-boundary';
 import { Skeleton } from "@/components/ui/skeleton";
+import ReactApexChart from "react-apexcharts";
 
 const ErrorFallback = ({ error, resetErrorBoundary }) => {
   const navigate = useNavigate();
@@ -30,6 +31,97 @@ const ErrorFallback = ({ error, resetErrorBoundary }) => {
         >
           Try again
         </button>
+      </div>
+    </div>
+  );
+};
+
+// Loading indicator component using ApexChart
+const LoadingIndicator = () => {
+  const options = {
+    chart: {
+      height: 280,
+      type: 'radialBar',
+      toolbar: {
+        show: false
+      }
+    },
+    plotOptions: {
+      radialBar: {
+        startAngle: -135,
+        endAngle: 225,
+        hollow: {
+          margin: 0,
+          size: '70%',
+          background: '#fff',
+          position: 'front',
+          dropShadow: {
+            enabled: true,
+            top: 3,
+            left: 0,
+            blur: 4,
+            opacity: 0.5
+          }
+        },
+        track: {
+          background: '#fff',
+          strokeWidth: '67%',
+          margin: 0,
+          dropShadow: {
+            enabled: true,
+            top: -3,
+            left: 0,
+            blur: 4,
+            opacity: 0.7
+          }
+        },
+        dataLabels: {
+          show: true,
+          name: {
+            offsetY: -10,
+            show: true,
+            color: '#888',
+            fontSize: '17px'
+          },
+          value: {
+            formatter: function(val) {
+              return parseInt(val) + '%';
+            },
+            color: '#111',
+            fontSize: '36px',
+            show: true,
+          }
+        }
+      }
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'dark',
+        type: 'horizontal',
+        shadeIntensity: 0.5,
+        gradientToColors: ['#ABE5A1'],
+        inverseColors: true,
+        opacityFrom: 1,
+        opacityTo: 1,
+        stops: [0, 100]
+      }
+    },
+    stroke: {
+      lineCap: 'round'
+    },
+    labels: ['Loading'],
+  };
+
+  return (
+    <div className="flex justify-center items-center py-12">
+      <div className="w-64">
+        <ReactApexChart 
+          options={options} 
+          series={[75]} 
+          type="radialBar" 
+          height={280} 
+        />
       </div>
     </div>
   );
@@ -65,7 +157,14 @@ const AssetDetailPage = () => {
       // If we have the asset, select it
       if (asset) {
         selectAsset(asset);
+        // Remove delay to make it load immediately
+        try {
+          await getAssetDetail(asset.id);
+        } catch (error) {
+          console.error("Error loading asset details:", error);
+        }
         setAssetLoaded(true);
+        setIsLoading(false);
       } else {
         // If we couldn't find the asset in the loaded assets, try to get its details directly
         const assetId = parseInt(id);
@@ -88,9 +187,14 @@ const AssetDetailPage = () => {
           // Select this minimal asset first to prevent null reference errors
           selectAsset(minimalAsset);
           
-          // Then fetch the full details
-          await getAssetDetail(assetId);
+          // Then fetch the full details without waiting
+          try {
+            await getAssetDetail(assetId);
+          } catch (error) {
+            console.error("Error loading asset details:", error);
+          }
           setAssetLoaded(true);
+          setIsLoading(false);
         } else {
           toast.error("Invalid asset ID");
           navigate('/assets');
@@ -100,7 +204,6 @@ const AssetDetailPage = () => {
       console.error("Error fetching asset:", error);
       toast.error("Failed to load asset details");
       navigate('/assets');
-    } finally {
       setIsLoading(false);
     }
   }, [id, assets, navigate, getAssets, selectAsset, getAssetDetail]);
@@ -139,11 +242,8 @@ const AssetDetailPage = () => {
                 <Skeleton className="h-10 w-40" />
                 <Skeleton className="h-8 w-20" />
               </div>
-              <Skeleton className="h-64 w-full" />
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
+              <div className="flex justify-center items-center py-6">
+                <LoadingIndicator />
               </div>
             </div>
           ) : selectedAsset ? (
