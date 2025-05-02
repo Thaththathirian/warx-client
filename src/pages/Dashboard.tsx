@@ -14,7 +14,7 @@ import StatCard from '@/components/dashboard/StatCard';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
-  const { assets, getAssets, assetDetail, getAssetDetail } = useAssetStore();
+  const { assets, getAssets, assetDetail } = useAssetStore();
   const navigate = useNavigate();
   const [content, setContent] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("weekly");
@@ -41,8 +41,8 @@ const Dashboard = () => {
 
     const loadData = async () => {
       setIsLoading(true);
-      await getAssets();
-      // Load details for all assets to get accurate statistics
+      // Get assets with a larger limit to ensure we have data for analysis
+      await getAssets(1, 50);
       setContent(`Welcome, ${user.name}! No more Guessing...`);
       setIsLoading(false);
     };
@@ -54,106 +54,89 @@ const Dashboard = () => {
   useEffect(() => {
     if (!assets || assets.length === 0) return;
 
-    // Function to load details for all assets and calculate summary
-    const loadAssetDetails = async () => {
-      let tempDetected = 0;
-      let tempEnforced = 0;
-      let tempRemoved = 0;
+    // Prepare timeline data containers
+    const dailyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
+    const weeklyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
+    const monthlyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
+    
+    // For summary totals
+    let totalDetected = 0;
+    let totalEnforced = 0;
+    let totalRemoved = 0;
+
+    // Process each asset that has details loaded
+    assets.forEach(asset => {
+      if (!asset._detail) return;
       
-      // Prepare detection timeline data
-      const dailyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
-      const weeklyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
-      const monthlyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
-
-      // Process each asset
-      for (const asset of assets) {
-        // Get asset detail if not already loaded
-        await getAssetDetail(asset.id);
+      const detail = asset._detail;
+      
+      if (detail?.count?.totals) {
+        // Add to summary statistics
+        totalDetected += detail.count.totals.detected || 0;
+        totalEnforced += detail.count.totals.enforced || 0;
+        totalRemoved += detail.count.totals.removed || 0;
         
-        // Use the loaded asset detail
-        const detail = assetDetail;
+        // Process timeline data for charts
+        if (detail.statistics) {
+          // Process daily stats
+          detail.statistics.daily_stats?.forEach(stat => {
+            if (!dailyData[stat.day]) {
+              dailyData[stat.day] = { detected: 0, enforced: 0, removed: 0 };
+            }
+            dailyData[stat.day].detected += stat.count.detected || 0;
+            dailyData[stat.day].enforced += stat.count.enforced || 0;
+            dailyData[stat.day].removed += stat.count.removed || 0;
+          });
 
-        if (detail?.count?.totals) {
-          // Add to summary statistics
-          tempDetected += detail.count.totals.detected || 0;
-          tempEnforced += detail.count.totals.enforced || 0;
-          tempRemoved += detail.count.totals.removed || 0;
-          
-          // Process timeline data for charts
-          if (detail.statistics) {
-            // Process daily stats
-            detail.statistics.daily_stats?.forEach(stat => {
-              if (!dailyData[stat.day]) {
-                dailyData[stat.day] = { detected: 0, enforced: 0, removed: 0 };
-              }
-              dailyData[stat.day].detected += stat.count.detected || 0;
-              dailyData[stat.day].enforced += stat.count.enforced || 0;
-              dailyData[stat.day].removed += stat.count.removed || 0;
-            });
+          // Process weekly stats
+          detail.statistics.weekly_stats?.forEach(stat => {
+            if (!weeklyData[stat.week]) {
+              weeklyData[stat.week] = { detected: 0, enforced: 0, removed: 0 };
+            }
+            weeklyData[stat.week].detected += stat.count.detected || 0;
+            weeklyData[stat.week].enforced += stat.count.enforced || 0;
+            weeklyData[stat.week].removed += stat.count.removed || 0;
+          });
 
-            // Process weekly stats
-            detail.statistics.weekly_stats?.forEach(stat => {
-              if (!weeklyData[stat.week]) {
-                weeklyData[stat.week] = { detected: 0, enforced: 0, removed: 0 };
-              }
-              weeklyData[stat.week].detected += stat.count.detected || 0;
-              weeklyData[stat.week].enforced += stat.count.enforced || 0;
-              weeklyData[stat.week].removed += stat.count.removed || 0;
-            });
-
-            // Process monthly stats
-            detail.statistics.monthly_stats?.forEach(stat => {
-              if (!monthlyData[stat.month]) {
-                monthlyData[stat.month] = { detected: 0, enforced: 0, removed: 0 };
-              }
-              monthlyData[stat.month].detected += stat.count.detected || 0;
-              monthlyData[stat.month].enforced += stat.count.enforced || 0;
-              monthlyData[stat.month].removed += stat.count.removed || 0;
-            });
-          }
+          // Process monthly stats
+          detail.statistics.monthly_stats?.forEach(stat => {
+            if (!monthlyData[stat.month]) {
+              monthlyData[stat.month] = { detected: 0, enforced: 0, removed: 0 };
+            }
+            monthlyData[stat.month].detected += stat.count.detected || 0;
+            monthlyData[stat.month].enforced += stat.count.enforced || 0;
+            monthlyData[stat.month].removed += stat.count.removed || 0;
+          });
         }
       }
+    });
 
-      // Set summary stats
-      setSummaryStats({
-        detected: tempDetected,
-        enforced: tempEnforced,
-        removed: tempRemoved
-      });
+    // Set summary stats
+    setSummaryStats({
+      detected: totalDetected,
+      enforced: totalEnforced,
+      removed: totalRemoved
+    });
 
-      // Convert timeline data for charting
-      const formatChartData = (sourceData: Record<string, any>, timeKey: string) => {
-        return Object.entries(sourceData).map(([key, data]) => ({
-          name: key,
-          detected: data.detected,
-          enforced: data.enforced,
-          removed: data.removed
-        })).sort((a, b) => a.name.localeCompare(b.name));
-      };
-
-      // Update detection data based on selected timeframe
-      if (timeframe === 'daily') {
-        setDetectionData(formatChartData(dailyData, 'day'));
-      } else if (timeframe === 'weekly') {
-        setDetectionData(formatChartData(weeklyData, 'week'));
-      } else {
-        setDetectionData(formatChartData(monthlyData, 'month'));
-      }
+    // Convert timeline data for charting
+    const formatChartData = (sourceData: Record<string, any>) => {
+      return Object.entries(sourceData).map(([key, data]) => ({
+        name: key,
+        detected: data.detected,
+        enforced: data.enforced,
+        removed: data.removed
+      })).sort((a, b) => a.name.localeCompare(b.name));
     };
 
-    loadAssetDetails();
-  }, [assets, assetDetail, getAssetDetail, timeframe]);
-
-  // Update detection data whenever timeframe changes
-  useEffect(() => {
-    if (assets && assets.length > 0) {
-      // Re-process data when timeframe changes
-      const loadData = async () => {
-        await getAssetDetail(assets[0].id);
-      };
-      loadData();
+    // Update detection data based on selected timeframe
+    if (timeframe === 'daily') {
+      setDetectionData(formatChartData(dailyData));
+    } else if (timeframe === 'weekly') {
+      setDetectionData(formatChartData(weeklyData));
+    } else {
+      setDetectionData(formatChartData(monthlyData));
     }
-  }, [timeframe, assets, getAssetDetail]);
+  }, [assets, timeframe]);
 
   if (!user) {
     return null;
@@ -246,18 +229,16 @@ const Dashboard = () => {
           </div>
 
           {/* Detection Activity Chart */}
-          {detectionData.length > 0 && (
-            <Card>
-              <CardContent className="pt-4">
-                <DashboardDetectionActivityChart 
-                  timeframe={timeframe}
-                  setTimeframe={setTimeframe}
-                  detectionData={detectionData}
-                  colors={colors}
-                />
-              </CardContent>
-            </Card>
-          )}
+          <Card>
+            <CardContent className="pt-4">
+              <DashboardDetectionActivityChart 
+                timeframe={timeframe}
+                setTimeframe={setTimeframe}
+                detectionData={detectionData}
+                colors={colors}
+              />
+            </CardContent>
+          </Card>
           
           {/* Overview Charts (Pie, Bar charts) */}
           <DashboardOverviewCharts />

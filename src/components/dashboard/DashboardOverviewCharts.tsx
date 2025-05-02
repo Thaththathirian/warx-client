@@ -9,14 +9,21 @@ import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 
 // Component that renders pie and bar charts for platform distribution
 const DashboardOverviewCharts = () => {
-  const { assets, getAssetDetail, assetDetail } = useAssetStore();
+  const { assets } = useAssetStore();
   const [platformStats, setPlatformStats] = useState<any[]>([]);
   const [platformDetectionStats, setPlatformDetectionStats] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!assets || assets.length === 0) return;
+    if (!assets || assets.length === 0) {
+      setIsLoading(false);
+      return;
+    }
 
-    const loadPlatformData = async () => {
+    // Process assets data in a batch rather than sequentially
+    const loadPlatformData = () => {
+      setIsLoading(true);
+      
       // To store platform counts
       const platformCounts: Record<string, { count: number; color: string }> = {};
       const platformDetectionCounts: Record<string, { 
@@ -26,13 +33,14 @@ const DashboardOverviewCharts = () => {
         color: string;
       }> = {};
 
-      // Process each asset
-      for (const asset of assets) {
-        // Get asset detail
-        await getAssetDetail(asset.id);
+      // Process each asset's detection data (without loading details for each one)
+      assets.forEach(asset => {
+        // Use the already loaded asset details from the store
+        const assetDetail = asset._detail;
+        if (!assetDetail) return;
         
-        // Use the loaded asset detail to calculate platform stats
-        if (assetDetail?.count?.detected) {
+        // Process detected platforms
+        if (assetDetail.count?.detected) {
           assetDetail.count.detected.forEach(platform => {
             const platformName = platform.name;
             
@@ -60,7 +68,7 @@ const DashboardOverviewCharts = () => {
         }
 
         // Add enforcement data
-        if (assetDetail?.count?.enforced) {
+        if (assetDetail.count?.enforced) {
           assetDetail.count.enforced.forEach(platform => {
             const platformName = platform.name;
             if (!platformDetectionCounts[platformName]) {
@@ -77,7 +85,7 @@ const DashboardOverviewCharts = () => {
         }
 
         // Add removal data
-        if (assetDetail?.count?.removed) {
+        if (assetDetail.count?.removed) {
           assetDetail.count.removed.forEach(platform => {
             const platformName = platform.name;
             if (!platformDetectionCounts[platformName]) {
@@ -92,7 +100,7 @@ const DashboardOverviewCharts = () => {
             platformDetectionCounts[platformName].removed += platform.link_count;
           });
         }
-      }
+      });
 
       // Format data for pie chart
       const formattedPlatformStats = Object.entries(platformCounts)
@@ -102,7 +110,8 @@ const DashboardOverviewCharts = () => {
           color: data.color,
           icon: getPlatformIcon(name)
         }))
-        .sort((a, b) => b.value - a.value);
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 7); // Limit to top 7 platforms for better performance
 
       setPlatformStats(formattedPlatformStats);
 
@@ -119,10 +128,12 @@ const DashboardOverviewCharts = () => {
         .slice(0, 5); // Top 5 platforms
 
       setPlatformDetectionStats(formattedDetectionStats);
+      setIsLoading(false);
     };
 
-    loadPlatformData();
-  }, [assets, getAssetDetail, assetDetail]);
+    // Use setTimeout to defer chart processing after the main UI renders
+    setTimeout(loadPlatformData, 100);
+  }, [assets]);
 
   // Custom tooltip for PieChart
   const CustomPieTooltip = ({ active, payload }: any) => {
@@ -138,6 +149,25 @@ const DashboardOverviewCharts = () => {
     return null;
   };
 
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {[1, 2].map(i => (
+          <Card key={i} className="h-full flex flex-col">
+            <CardHeader className="pb-2">
+              <div className="h-6 w-48 bg-gray-200 rounded animate-pulse"></div>
+            </CardHeader>
+            <CardContent className="flex-1 flex items-center justify-center">
+              <div className="h-[300px] w-full flex items-center justify-center">
+                <div className="h-48 w-48 rounded-full border-4 border-gray-200 border-t-gray-400 animate-spin"></div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Platform Distribution Pie Chart */}
@@ -147,12 +177,12 @@ const DashboardOverviewCharts = () => {
         </CardHeader>
         <CardContent className="flex-1 flex items-center justify-center">
           <div className="h-[300px] w-full">
-            {platformStats.length > 0 && (
+            {platformStats.length > 0 ? (
               <ChartContainer 
                 config={{
                   // Define colors for pie chart slices based on platformStats
                   ...Object.fromEntries(
-                    platformStats.map((platform, index) => [
+                    platformStats.map((platform) => [
                       platform.name, 
                       { color: platform.color }
                     ])
@@ -170,7 +200,7 @@ const DashboardOverviewCharts = () => {
                       fill="#8884d8"
                       paddingAngle={2}
                       dataKey="value"
-                      label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                       labelLine={false}
                     >
                       {platformStats.map((entry, index) => (
@@ -182,10 +212,16 @@ const DashboardOverviewCharts = () => {
                       formatter={(value, entry, index) => {
                         return <span className="text-xs">{value}</span>;
                       }}
+                      layout="horizontal"
+                      verticalAlign="bottom"
                     />
                   </PieChart>
                 </ResponsiveContainer>
               </ChartContainer>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-gray-400">
+                No platform data available
+              </div>
             )}
           </div>
         </CardContent>
@@ -198,7 +234,7 @@ const DashboardOverviewCharts = () => {
         </CardHeader>
         <CardContent className="flex-1 flex items-center justify-center">
           <div className="h-[300px] w-full">
-            {platformDetectionStats.length > 0 && (
+            {platformDetectionStats.length > 0 ? (
               <ChartContainer 
                 config={{
                   detected: { color: "#9b87f5" },
@@ -245,6 +281,10 @@ const DashboardOverviewCharts = () => {
                   </BarChart>
                 </ResponsiveContainer>
               </ChartContainer>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-gray-400">
+                No platform data available
+              </div>
             )}
           </div>
         </CardContent>

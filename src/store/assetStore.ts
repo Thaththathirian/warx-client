@@ -16,6 +16,7 @@ export interface Asset {
   project_id: number;
   created_at: string;
   updated_at: string;
+  _detail?: AssetDetail; // Add this to cache asset details for improved performance
 }
 
 interface AssetResponse {
@@ -215,6 +216,19 @@ export const useAssetStore = create<AssetState>()(
     getAssetDetail: async (id: number) => {
       set({ isLoadingDetail: true, error: null });
       try {
+        // Check if we already have this asset detail cached
+        const existingAssets = get().assets;
+        const existingAsset = existingAssets.find(a => a.id === id && a._detail);
+        
+        if (existingAsset && existingAsset._detail) {
+          // Use cached data
+          set({
+            assetDetail: existingAsset._detail,
+            isLoadingDetail: false
+          });
+          return;
+        }
+        
         const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
           withCredentials: true
         });
@@ -227,8 +241,14 @@ export const useAssetStore = create<AssetState>()(
             console.log("No torrent data available for this asset");
           }
           
+          // Cache the detail in the asset object for future use
+          const updatedAssets = existingAssets.map(asset => 
+            asset.id === id ? { ...asset, _detail: detailData } : asset
+          );
+          
           set({
             assetDetail: detailData,
+            assets: updatedAssets,
             isLoadingDetail: false
           });
         } else {
