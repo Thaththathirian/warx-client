@@ -1,60 +1,60 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useAssetStore } from "@/store/assetStore";
-import { PLATFORMS, PlatformType, DEFAULT_PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
+import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 
 const PlatformDistributionSummary = () => {
-  const { assets } = useAssetStore();
+  const { assets, assetDetail, getAssetDetail } = useAssetStore();
+  const [platformSummary, setPlatformSummary] = useState<Array<{ name: string; color_code: string; link_count: number }>>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
-  // Calculate overall counts from all assets
-  const calculateOverallCounts = () => {
-    // Initialize platform counts with zeros
-    const platformCounts: Record<string, { count: number, color_code: string }> = {};
-    
-    // Loop through all assets and aggregate platform counts
-    if (assets && assets.length > 0) {
-      // In a real application, we would load each asset's details and sum up platform counts
-      // For now, we'll create a placeholder until we have that functionality
-      assets.forEach(asset => {
-        // Assume we have access to asset details through assetDetail in a real scenario
-        const assetDetail = { 
-          count: { 
-            detected: DEFAULT_PLATFORMS.map(p => ({
-              name: p.name,
-              color_code: p.color_code,
-              link_count: Math.floor(Math.random() * 10) + 1 // Placeholder
-            }))
-          } 
-        };
+  useEffect(() => {
+    // Calculate overall counts from all assets
+    const loadPlatformData = async () => {
+      if (!assets || assets.length === 0) return;
+      
+      setIsLoading(true);
+      const platformCounts: Record<string, { count: number, color_code: string }> = {};
+      
+      // Loop through all assets and aggregate platform counts
+      for (const asset of assets) {
+        await getAssetDetail(asset.id);
         
         if (assetDetail?.count?.detected) {
           assetDetail.count.detected.forEach(platform => {
             if (!platformCounts[platform.name]) {
               platformCounts[platform.name] = { 
                 count: 0, 
-                color_code: platform.color_code 
+                color_code: platform.color_code || PLATFORMS[platform.name]?.color || '#999999'
               };
             }
             platformCounts[platform.name].count += platform.link_count;
           });
         }
-      });
-    }
+      }
+      
+      // Convert to array format expected by the component
+      const summary = Object.entries(platformCounts).map(([name, data]) => ({
+        name,
+        color_code: data.color_code,
+        link_count: data.count
+      })).sort((a, b) => b.link_count - a.link_count);
+      
+      setPlatformSummary(summary);
+      setIsLoading(false);
+    };
     
-    // Convert to array format expected by the component
-    return Object.entries(platformCounts).map(([name, data]) => ({
-      name,
-      color_code: data.color_code,
-      link_count: data.count
-    }));
-  };
-
-  const platformSummary = calculateOverallCounts();
+    loadPlatformData();
+  }, [assets, assetDetail, getAssetDetail]);
   
   // Determine responsive grid columns based on platform count
   const gridCols = platformSummary.length <= 4 ? 
     "grid-cols-1 sm:grid-cols-2 md:grid-cols-4" : 
     "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+
+  if (isLoading) {
+    return <div className="animate-pulse flex space-x-4">Loading platform data...</div>;
+  }
 
   return (
     <div>
