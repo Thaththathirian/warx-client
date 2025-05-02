@@ -7,7 +7,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recha
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
+import { PieChartIcon, BarChart3 } from "lucide-react";
 
 // Custom color palette for consistency with TopPiratedPlatformsDonutChart
 const PLATFORM_COLORS = {
@@ -69,6 +69,49 @@ const DashboardOverviewCharts = () => {
   const [platformDetectionStats, setPlatformDetectionStats] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Define all hooks before any conditional logic
+  // Custom tooltip for PieChart - moved up before any conditional returns
+  const CustomPieTooltip = useMemo(() => {
+    return ({ active, payload }: any) => {
+      if (active && payload && payload.length) {
+        const data = payload[0].payload;
+        return (
+          <div className="bg-white p-2 border rounded shadow-sm text-sm">
+            <div className="font-medium">{data.name}</div>
+            <div>Count: {data.value}</div>
+          </div>
+        );
+      }
+      return null;
+    };
+  }, []);
+
+  // Memoize chart config objects for each chart - moved up to maintain hook order
+  const pieChartConfig = useMemo(() => {
+    return {
+      ...(platformStats.reduce((acc, platform) => {
+        if (platform && platform.name) {
+          acc[platform.name] = { color: platform.color };
+        }
+        return acc;
+      }, {} as Record<string, { color: string }>)),
+    };
+  }, [platformStats]);
+
+  const barChartConfig = useMemo(() => {
+    return {
+      detected: { color: "#9b87f5" },
+      enforced: { color: "#34A853" },
+      removed: { color: "#FF6B6B" },
+      ...(platformDetectionStats.reduce((acc, platform) => {
+        if (platform && platform.name) {
+          acc[platform.name] = { color: platform.color };
+        }
+        return acc;
+      }, {} as Record<string, { color: string }>)),
+    };
+  }, [platformDetectionStats]);
 
   // Memoized function to process platform data
   const processPlatformData = useMemo(() => () => {
@@ -210,22 +253,6 @@ const DashboardOverviewCharts = () => {
     processPlatformData();
   }, [assets, processPlatformData]);
 
-  // Custom tooltip for PieChart
-  const CustomPieTooltip = useMemo(() => {
-    return ({ active, payload }: any) => {
-      if (active && payload && payload.length) {
-        const data = payload[0].payload;
-        return (
-          <div className="bg-white p-2 border rounded shadow-sm text-sm">
-            <div className="font-medium">{data.name}</div>
-            <div>Count: {data.value}</div>
-          </div>
-        );
-      }
-      return null;
-    };
-  }, []);
-
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -254,28 +281,6 @@ const DashboardOverviewCharts = () => {
       </div>
     );
   }
-
-  // Memoize chart config objects for each chart
-  const pieChartConfig = useMemo(() => {
-    return {
-      ...(platformStats.reduce((acc, platform) => {
-        acc[platform.name] = { color: platform.color };
-        return acc;
-      }, {} as Record<string, { color: string }>)),
-    };
-  }, [platformStats]);
-
-  const barChartConfig = useMemo(() => {
-    return {
-      detected: { color: "#9b87f5" },
-      enforced: { color: "#34A853" },
-      removed: { color: "#FF6B6B" },
-      ...(platformDetectionStats.reduce((acc, platform) => {
-        acc[platform.name] = { color: platform.color };
-        return acc;
-      }, {} as Record<string, { color: string }>)),
-    };
-  }, [platformDetectionStats]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
