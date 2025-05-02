@@ -34,6 +34,9 @@ const LinksTabContent = ({
       }))
     : [];
 
+  // Prepare platform data for the chart
+  const platformData = assetDetail.links?.platform_stats || [];
+
   return (
     <TabsContent value="links" className="space-y-6 mt-6">
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
@@ -48,7 +51,7 @@ const LinksTabContent = ({
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
         <TopPiratedPlatformsDonutChart />
-        <PlatformDistributionChart />
+        <PlatformDistributionChart platformData={platformData} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">

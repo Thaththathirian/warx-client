@@ -13,8 +13,6 @@ import DashboardDetectionActivityChart from '@/components/dashboard/DashboardDet
 import StatCard from '@/components/dashboard/StatCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import ReactApexChart from "react-apexcharts";
-import { ApexOptions } from 'apexcharts';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -30,96 +28,6 @@ const Dashboard = () => {
     detected: "#9b87f5",
     enforced: "#34A853",
     removed: "#FF6B6B"
-  };
-
-  // Loading indicator component using ApexChart
-  const LoadingIndicator = () => {
-    const options: ApexOptions = {
-      chart: {
-        height: 350,
-        type: 'radialBar' as 'radialBar',
-        toolbar: {
-          show: true
-        }
-      },
-      plotOptions: {
-        radialBar: {
-          startAngle: -135,
-          endAngle: 225,
-          hollow: {
-            margin: 0,
-            size: '70%',
-            background: '#fff',
-            image: undefined,
-            imageOffsetX: 0,
-            imageOffsetY: 0,
-            position: 'front',
-            dropShadow: {
-              enabled: true,
-              top: 3,
-              left: 0,
-              blur: 4,
-              opacity: 0.5
-            }
-          },
-          track: {
-            background: '#fff',
-            strokeWidth: '67%',
-            margin: 0, // margin is in pixels
-            dropShadow: {
-              enabled: true,
-              top: -3,
-              left: 0,
-              blur: 4,
-              opacity: 0.7
-            }
-          },
-          dataLabels: {
-            show: true,
-            name: {
-              offsetY: -10,
-              show: true,
-              color: '#888',
-              fontSize: '17px'
-            },
-            value: {
-              formatter: function(val: any) {
-                return parseInt(val.toString());
-              },
-              color: '#111',
-              fontSize: '36px',
-              show: true,
-            }
-          }
-        }
-      },
-      fill: {
-        type: 'gradient',
-        gradient: {
-          shade: 'dark',
-          type: 'horizontal',
-          shadeIntensity: 0.5,
-          gradientToColors: ['#ABE5A1'],
-          inverseColors: true,
-          opacityFrom: 1,
-          opacityTo: 1,
-          stops: [0, 100]
-        }
-      },
-      stroke: {
-        lineCap: 'round'
-      },
-      labels: ['Loading'],
-    };
-
-    return (
-      <ReactApexChart 
-        options={options} 
-        series={[75]} 
-        type="radialBar" 
-        height={220} 
-      />
-    );
   };
 
   useEffect(() => {
@@ -281,8 +189,9 @@ const Dashboard = () => {
               {isLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {[1, 2, 3].map(i => (
-                    <div key={i} className="p-4 rounded-lg border flex flex-col items-center justify-center">
-                      <LoadingIndicator />
+                    <div key={i} className="p-4 rounded-lg border">
+                      <Skeleton className="h-6 w-24 mb-2" />
+                      <Skeleton className="h-8 w-12" />
                     </div>
                   ))}
                 </div>
@@ -320,9 +229,7 @@ const Dashboard = () => {
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="p-4 rounded-lg border flex items-center justify-center">
-                  <LoadingIndicator />
-                </div>
+                <Skeleton key={i} className="h-32 w-full rounded-lg" />
               ))}
             </div>
           ) : (

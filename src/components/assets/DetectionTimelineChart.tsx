@@ -15,8 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { useResizeObserver } from "@/hooks/useResizeObserver";
-import ReactApexChart from "react-apexcharts";
-import { ApexOptions } from "apexcharts";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface DetectionTimelineChartProps {
   detectionData: any[];
@@ -66,100 +65,6 @@ const DetectionTimelineChart = ({
     return value;
   };
 
-  // Loading indicator using ApexChart
-  const LoadingChart = () => {
-    const options: ApexOptions = {
-      chart: {
-        height: 350,
-        type: 'radialBar' as 'radialBar',
-        toolbar: {
-          show: true
-        }
-      },
-      plotOptions: {
-        radialBar: {
-          startAngle: -135,
-          endAngle: 225,
-          hollow: {
-            margin: 0,
-            size: '70%',
-            background: '#fff',
-            image: undefined,
-            imageOffsetX: 0,
-            imageOffsetY: 0,
-            position: 'front',
-            dropShadow: {
-              enabled: true,
-              top: 3,
-              left: 0,
-              blur: 4,
-              opacity: 0.5
-            }
-          },
-          track: {
-            background: '#fff',
-            strokeWidth: '67%',
-            margin: 0, // margin is in pixels
-            dropShadow: {
-              enabled: true,
-              top: -3,
-              left: 0,
-              blur: 4,
-              opacity: 0.7
-            }
-          },
-          dataLabels: {
-            show: true,
-            name: {
-              offsetY: -10,
-              show: true,
-              color: '#888',
-              fontSize: '17px'
-            },
-            value: {
-              formatter: function(val: any) {
-                return parseInt(val.toString());
-              },
-              color: '#111',
-              fontSize: '36px',
-              show: true,
-            }
-          }
-        }
-      },
-      fill: {
-        type: 'gradient',
-        gradient: {
-          shade: 'dark',
-          type: 'horizontal',
-          shadeIntensity: 0.5,
-          gradientToColors: ['#ABE5A1'],
-          inverseColors: true,
-          opacityFrom: 1,
-          opacityTo: 1,
-          stops: [0, 100]
-        }
-      },
-      stroke: {
-        lineCap: 'round'
-      },
-      labels: ['Percent'],
-    };
-
-    return (
-      <div className="w-full h-full flex items-center justify-center">
-        <div className="w-64">
-          <ReactApexChart 
-            options={options} 
-            series={[75]} 
-            type="radialBar" 
-            height={350} 
-          />
-        </div>
-      </div>
-    );
-  };
-
   return (
     <Card className="h-full flex flex-col" ref={containerRef}>
       <CardHeader className="pb-2">
@@ -188,7 +93,9 @@ const DetectionTimelineChart = ({
       <CardContent className="pt-0 flex-grow flex flex-col overflow-hidden">
         <div className="w-full aspect-[16/9]">
           {isLoading ? (
-            <LoadingChart />
+            <div className="w-full h-full flex items-center justify-center">
+              <Skeleton className="w-full h-full rounded" />
+            </div>
           ) : detectionData.length > 0 ? (
             <ChartContainer
               config={{

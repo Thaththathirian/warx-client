@@ -9,8 +9,7 @@ import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import { toast } from "sonner";
 import { ErrorBoundary } from 'react-error-boundary';
 import { Skeleton } from "@/components/ui/skeleton";
-import ReactApexChart from "react-apexcharts";
-import { ApexOptions } from 'apexcharts';
+import AssetDetailSkeleton from "@/components/assets/AssetDetailSkeleton";
 
 const ErrorFallback = ({ error, resetErrorBoundary }) => {
   const navigate = useNavigate();
@@ -32,100 +31,6 @@ const ErrorFallback = ({ error, resetErrorBoundary }) => {
         >
           Try again
         </button>
-      </div>
-    </div>
-  );
-};
-
-// Loading indicator component using ApexChart
-const LoadingIndicator = () => {
-  const options: ApexOptions = {
-    chart: {
-      height: 350,
-      type: 'radialBar' as 'radialBar',
-      toolbar: {
-        show: true
-      }
-    },
-    plotOptions: {
-      radialBar: {
-        startAngle: -135,
-        endAngle: 225,
-        hollow: {
-          margin: 0,
-          size: '70%',
-          background: '#fff',
-          image: undefined,
-          imageOffsetX: 0,
-          imageOffsetY: 0,
-          position: 'front',
-          dropShadow: {
-            enabled: true,
-            top: 3,
-            left: 0,
-            blur: 4,
-            opacity: 0.5
-          }
-        },
-        track: {
-          background: '#fff',
-          strokeWidth: '67%',
-          margin: 0, // margin is in pixels
-          dropShadow: {
-            enabled: true,
-            top: -3,
-            left: 0,
-            blur: 4,
-            opacity: 0.7
-          }
-        },
-        dataLabels: {
-          show: true,
-          name: {
-            offsetY: -10,
-            show: true,
-            color: '#888',
-            fontSize: '17px'
-          },
-          value: {
-            formatter: function(val: any) {
-              return parseInt(val.toString());
-            },
-            color: '#111',
-            fontSize: '36px',
-            show: true,
-          }
-        }
-      }
-    },
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shade: 'dark',
-        type: 'horizontal',
-        shadeIntensity: 0.5,
-        gradientToColors: ['#ABE5A1'],
-        inverseColors: true,
-        opacityFrom: 1,
-        opacityTo: 1,
-        stops: [0, 100]
-      }
-    },
-    stroke: {
-      lineCap: 'round'
-    },
-    labels: ['Loading'],
-  };
-
-  return (
-    <div className="flex justify-center items-center py-12">
-      <div className="w-64">
-        <ReactApexChart 
-          options={options} 
-          series={[75]} 
-          type="radialBar" 
-          height={280} 
-        />
       </div>
     </div>
   );
@@ -230,15 +135,7 @@ const AssetDetailPage = () => {
       <div className="container mx-auto p-4 max-w-screen-2xl">
         <ErrorBoundary FallbackComponent={ErrorFallback} onReset={handleReset}>
           {isLoading ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Skeleton className="h-10 w-40" />
-                <Skeleton className="h-8 w-20" />
-              </div>
-              <div className="flex justify-center items-center py-6">
-                <LoadingIndicator />
-              </div>
-            </div>
+            <AssetDetailSkeleton onBack={handleBack} />
           ) : selectedAsset ? (
             <AssetDetailComponent 
               asset={selectedAsset} 
