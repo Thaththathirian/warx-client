@@ -160,12 +160,12 @@ const calculateProgress = () => {
           >
             Torrent Data
           </TabsTrigger>
-          <TabsTrigger 
+          {/* <TabsTrigger 
             value="links"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
           >
             Pirated Links
-          </TabsTrigger>
+          </TabsTrigger> */}
         </TabsList>
         <OverviewTabContent 
           detectionData={getActivityData()} 

@@ -13,7 +13,7 @@ import DetectionTimelineChart from "./DetectionTimelineChart";
 import PiratedLinksTable from "./PiratedLinksTable";
 import PiratedLinksComparisonChart from "./PiratedLinksComparisonChart";
 import GeoLinksMap from "./GeoLinksMap";
-import RemovalRateChart from "./RemovalRateChart";
+// import RemovalRateChart from "./RemovalRateChart";
 
 interface OverviewTabContentProps {
   detectionData: any[];
@@ -56,23 +56,26 @@ const OverviewTabContent = ({
       {/* Moved Charts from Links Tab */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <PiratedLinksBarChart />
-        <DetectionTimelineChart
-          detectionData={detectionData}
-          timeframe={timeframe}
-          colors={colors}
-        />
+        <TopPiratedPlatformsDonutChart />
+
+        
       </div>
 
       {/* Top Pirated Platforms Chart */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <TopPiratedPlatformsDonutChart />
+      <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
         <PiratedLinksPieCharts />
       </div>
 
       {/* More charts from Links tab */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <PiratedLinksComparisonChart />
-        <RemovalRateChart />
+        <DetectionTimelineChart
+          detectionData={detectionData}
+          timeframe={timeframe}
+          colors={colors}
+        />
+
+        {/* <RemovalRateChart /> */}
       </div>
 
       {/* Detection Activity Chart */}
@@ -91,7 +94,7 @@ const OverviewTabContent = ({
       </div>
 
       {/* Peer Distribution Map */}
-      <div className="w-full">
+      {/* <div className="w-full">
         {hasTorrentData ? (
           <div className="h-[300px]">
             <AssetGeoPeerChart />
@@ -103,10 +106,10 @@ const OverviewTabContent = ({
             </p>
           </div>
         )}
-      </div>
+      </div> */}
 
       {/* Torrent Activity */}
-      <div className="w-full">
+      {/* <div className="w-full">
         {hasTorrentData ? (
           <TorrentActivityChart
             torrentActivityData={torrentActivityData}
@@ -119,7 +122,7 @@ const OverviewTabContent = ({
             </p>
           </div>
         )}
-      </div>
+      </div> */}
     </TabsContent>
   );
 };

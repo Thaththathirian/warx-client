@@ -105,7 +105,7 @@ const PiratedLinksTable = () => {
                       {platform.name}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right font-bold">
                     <span className="text-blue-500">{platform.detected}</span>
                     <span className="mx-1">/</span>
                     <span className="text-green-500">{platform.enforced}</span>
