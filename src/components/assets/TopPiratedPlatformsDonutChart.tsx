@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import ReactApexChart from "react-apexcharts";
@@ -154,7 +153,6 @@ const TopPiratedPlatformsDonutChart = () => {
       redrawOnParentResize: true,
       animations: {
         enabled: true,
-        easing: 'easeinout',
         speed: 800,
       },
       events: {

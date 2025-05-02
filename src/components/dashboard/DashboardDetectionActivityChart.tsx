@@ -73,7 +73,6 @@ const DashboardDetectionActivityChart = ({
       },
       animations: {
         enabled: true,
-        easing: 'easeinout',
         speed: 800,
       },
       fontFamily: 'inherit',
