@@ -148,7 +148,17 @@ const DashboardOverviewCharts = () => {
         <CardContent className="flex-1 flex items-center justify-center">
           <div className="h-[300px] w-full">
             {platformStats.length > 0 && (
-              <ChartContainer>
+              <ChartContainer 
+                config={{
+                  // Define colors for pie chart slices based on platformStats
+                  ...Object.fromEntries(
+                    platformStats.map((platform, index) => [
+                      platform.name, 
+                      { color: platform.color }
+                    ])
+                  )
+                }}
+              >
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -189,7 +199,20 @@ const DashboardOverviewCharts = () => {
         <CardContent className="flex-1 flex items-center justify-center">
           <div className="h-[300px] w-full">
             {platformDetectionStats.length > 0 && (
-              <ChartContainer>
+              <ChartContainer 
+                config={{
+                  detected: { color: "#9b87f5" },
+                  enforced: { color: "#34A853" },
+                  removed: { color: "#FF6B6B" },
+                  // Add platform-specific colors
+                  ...Object.fromEntries(
+                    platformDetectionStats.map((platform) => [
+                      platform.name, 
+                      { color: platform.color }
+                    ])
+                  )
+                }}
+              >
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={platformDetectionStats}
