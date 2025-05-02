@@ -6,6 +6,7 @@ import { useAssetStore } from '@/store/assetStore';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import PlatformDistributionSummary from '@/components/dashboard/PlatformDistributionSummary';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { TrendingUp } from 'lucide-react';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -47,7 +48,8 @@ const Dashboard = () => {
     } else {
       // Get assets on dashboard load to ensure we have data
       getAssets();
-      setContent(`Welcome, ${user.name}! You are on page: ${page || 'main'}`);
+      setContent(`Welcome, ${user.name}! No more Guessing...`);
+      // setContent(`Welcome, ${user.name}! You are on page: ${page || 'main'}`);
     }
   }, [user, navigate, page, getAssets]);
 
@@ -72,7 +74,7 @@ const Dashboard = () => {
           {content && (
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-xl">Welcome</CardTitle>
+                <CardTitle className="text-xl">Greetings!!!</CardTitle>
               </CardHeader>
               <CardContent>
                 <p>{content}</p>
@@ -80,15 +82,7 @@ const Dashboard = () => {
             </Card>
           )}
           
-          {/* Platform Distribution Summary */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-xl">Platform Analytics</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <PlatformDistributionSummary />
-            </CardContent>
-          </Card>
+
           
           {/* Summary statistics - show aggregated data from all assets */}
           <Card>
@@ -112,6 +106,16 @@ const Dashboard = () => {
                   <p className="text-2xl font-bold">{summaryStats.removed}</p>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+                    {/* Platform Distribution Summary */}
+                    <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl">Platform Analytics</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PlatformDistributionSummary />
             </CardContent>
           </Card>
         </div>

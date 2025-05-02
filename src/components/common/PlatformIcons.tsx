@@ -53,9 +53,10 @@ export const PLATFORMS = {
     icon: <MessageCircle className="transition-transform duration-300 group-hover:scale-125" />
   },
   Others: {
-    color: "#FFA500", // Orange for Others
-    icon: <div className="text-2xl font-bold transition-transform duration-300 group-hover:scale-125">X</div>
-  }
+    color: "#FF6B6B", // Salmon color for Cyber Rockers
+    icon: <MessageCircle className="transition-transform duration-300 group-hover:scale-125" />
+  },
+
 };
 
 // Default icon for social media platforms not in our map

@@ -155,6 +155,7 @@ const TopPiratedPlatformsDonutChart = () => {
         },
         customScale: 1,
         expandOnClick: false, // Remove outer layer on hover
+        offsetY: 20, // Add vertical offset to the pie chart
       },
     },
     dataLabels: {
@@ -169,9 +170,8 @@ const TopPiratedPlatformsDonutChart = () => {
         return `${val} - ${opts.w.globals.series[opts.seriesIndex]}`;
       },
       horizontalAlign: "center",
-      offsetY: 0,
+      offsetY: 20, // Add more space between chart and legend
       markers: {
-        // Fix: Use only the valid properties for markers
         size: 8,
         offsetX: -4,
         offsetY: 0,
@@ -189,11 +189,16 @@ const TopPiratedPlatformsDonutChart = () => {
         breakpoint: 768,
         options: {
           chart: {
-            height: chartHeight, // Use the dynamic height instead of fixed value
+            height: chartHeight,
+          },
+          plotOptions: {
+            pie: {
+              offsetY: 10,
+            }
           },
           legend: {
             position: "bottom",
-            offsetY: 0,
+            offsetY: 10,
             fontSize: "11px",
             itemMargin: {
               horizontal: 5,
@@ -206,10 +211,16 @@ const TopPiratedPlatformsDonutChart = () => {
         breakpoint: 480,
         options: {
           chart: {
-            height: chartHeight, // Use the dynamic height instead of fixed value
+            height: chartHeight,
+          },
+          plotOptions: {
+            pie: {
+              offsetY: 5,
+            }
           },
           legend: {
             position: "bottom",
+            offsetY: 5,
             fontSize: "10px",
             itemMargin: {
               horizontal: 4,
@@ -250,13 +261,14 @@ const TopPiratedPlatformsDonutChart = () => {
       <CardHeader className="flex items-center mb-2 pb-2">
         <CardTitle>Top Pirated Platforms</CardTitle>
       </CardHeader>
-      <CardContent className="flex justify-center items-center">
-        <div className="w-full max-w-md mx-auto">
+      <CardContent className="flex flex-col justify-between h-[calc(100%-60px)]">
+        <div className="w-full flex-grow flex items-center justify-center">
           <ReactApexChart
             options={chartOptions}
             series={series}
             type="donut"
             height={chartHeight}
+            className="w-full"
           />
         </div>
       </CardContent>
@@ -269,7 +281,7 @@ const TopPiratedPlatformsDonutChart = () => {
         }
         .apexcharts-legend-series.highlight {
           opacity: 1;
-          font-weight: 700; /* Thicker font on hover */
+          font-weight: 700;
         }
         .apexcharts-legend-series:not(.highlight) {
           opacity: 0.7;

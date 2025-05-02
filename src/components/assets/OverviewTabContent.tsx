@@ -52,26 +52,8 @@ const OverviewTabContent = ({
         <PlatformDistributionBoxes />
       </div>
 
-      {/* Moved Charts from Links Tab - with flex for equal heights and center content */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="flex flex-col h-full">
-          <div className="flex-1 flex items-center justify-center w-full h-full">
-            <div className="w-full">
-              <PiratedLinksBarChart />
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-col h-full">
-          <div className="flex-1 flex items-center justify-center w-full h-full">
-            <div className="w-full">
-              <TopPiratedPlatformsDonutChart />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Top Pirated Platforms Chart */}
-      <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
+       {/* Top Pirated Platforms Chart */}
+       <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
         <div className="flex flex-col h-full">
           <div className="flex-1 flex items-center justify-center w-full">
             <div className="w-full">
@@ -81,8 +63,28 @@ const OverviewTabContent = ({
         </div>
       </div>
 
+      {/* Moved Charts from Links Tab - with flex for equal heights and center content */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="flex flex-col h-full">
+          <div className="flex-1 flex items-center justify-center w-full h-full">
+            <div className="w-full">
+              <PiratedLinksBarChart />
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col h-full">
+          <div className="flex-1 flex justify-center w-full h-full">
+            <div className="w-full">
+              <TopPiratedPlatformsDonutChart />
+            </div>
+          </div>
+        </div>
+      </div>
+
+     
+
       {/* More charts from Links tab - with flex for equal heights and center content */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="flex flex-col h-full">
           <div className="flex-1 flex items-center justify-center w-full h-full">
             <div className="w-full">
