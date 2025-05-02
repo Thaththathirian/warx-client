@@ -157,12 +157,12 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               >
                 Torrent Data
               </TabsTrigger>
-              <TabsTrigger 
+              {/* <TabsTrigger 
                 value="links" 
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
               >
                 Links
-              </TabsTrigger>
+              </TabsTrigger> */}
             </TabsList>
             
             <OverviewTabContent 
