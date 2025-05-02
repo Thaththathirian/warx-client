@@ -9,6 +9,7 @@ import GeoLinksMap from './GeoLinksMap';
 import { AssetDetail as AssetDetailType } from '@/store/assetStore';
 import TopPiratedPlatformsDonutChart from './TopPiratedPlatformsDonutChart';
 import PiratedLinksTable from './PiratedLinksTable';
+import { useState } from 'react';
 
 interface LinksTabContentProps {
   assetDetail: AssetDetailType;
@@ -32,6 +33,8 @@ const LinksTabContent = ({
   timeframe, 
   colors 
 }: LinksTabContentProps) => {
+  const [localTimeframe, setLocalTimeframe] = useState<'daily' | 'weekly' | 'monthly'>(timeframe);
+
   return (
     <TabsContent value="links" className="space-y-6">
       <div className="text-xl font-semibold mb-4">
@@ -47,7 +50,8 @@ const LinksTabContent = ({
         <PiratedLinksBarChart />
         <DetectionTimelineChart 
           detectionData={detectionData} 
-          timeframe={timeframe} 
+          timeframe={localTimeframe} 
+          setTimeframe={setLocalTimeframe}
           colors={colors} 
         />
       </div>

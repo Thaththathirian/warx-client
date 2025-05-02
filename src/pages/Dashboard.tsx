@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
@@ -14,6 +13,7 @@ import StatCard from '@/components/dashboard/StatCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from 'apexcharts';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -33,7 +33,7 @@ const Dashboard = () => {
 
   // Loading indicator component using ApexChart
   const LoadingIndicator = () => {
-    const options = {
+    const options: ApexOptions = {
       chart: {
         height: 220,
         type: 'radialBar',
@@ -80,7 +80,7 @@ const Dashboard = () => {
             },
             value: {
               formatter: function(val) {
-                return parseInt(val) + '%';
+                return parseInt(val.toString()) + '%';
               },
               color: '#111',
               fontSize: '36px',

@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { useResizeObserver } from "@/hooks/useResizeObserver";
 import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
 
 interface DetectionTimelineChartProps {
   detectionData: any[];
@@ -67,7 +68,7 @@ const DetectionTimelineChart = ({
 
   // Loading indicator using ApexChart
   const LoadingChart = () => {
-    const options = {
+    const options: ApexOptions = {
       chart: {
         height: 250,
         type: 'radialBar',

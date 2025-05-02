@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
@@ -10,6 +9,7 @@ import { toast } from "sonner";
 import { ErrorBoundary } from 'react-error-boundary';
 import { Skeleton } from "@/components/ui/skeleton";
 import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from 'apexcharts';
 
 const ErrorFallback = ({ error, resetErrorBoundary }) => {
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ const ErrorFallback = ({ error, resetErrorBoundary }) => {
 
 // Loading indicator component using ApexChart
 const LoadingIndicator = () => {
-  const options = {
+  const options: ApexOptions = {
     chart: {
       height: 280,
       type: 'radialBar',
@@ -85,7 +85,7 @@ const LoadingIndicator = () => {
           },
           value: {
             formatter: function(val) {
-              return parseInt(val) + '%';
+              return parseInt(val.toString()) + '%';
             },
             color: '#111',
             fontSize: '36px',
