@@ -71,7 +71,7 @@ const DetectionTimelineChart = ({
     const options: ApexOptions = {
       chart: {
         height: 250,
-        type: 'radialBar',
+        type: 'radialBar' as 'radialBar',
         toolbar: {
           show: false
         }
@@ -114,8 +114,8 @@ const DetectionTimelineChart = ({
               fontSize: '17px'
             },
             value: {
-              formatter: function(val) {
-                return parseInt(val) + '%';
+              formatter: function(val: any) {
+                return parseInt(val.toString()) + '%';
               },
               color: '#111',
               fontSize: '36px',
