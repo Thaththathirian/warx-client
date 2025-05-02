@@ -1,3 +1,4 @@
+
 import React from "react";
 import { useAssetStore } from "@/store/assetStore";
 import { PLATFORMS, PlatformType, DEFAULT_PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
@@ -40,7 +41,7 @@ const PlatformDistributionBoxes = () => {
               style={gradientStyle}
             >
               <div className="absolute right-3 top-3 text-white/70 transition-transform duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-125">
-                {renderPlatformIcon(platform)}
+                {getPlatformIcon(platform.name)}
               </div>
               
               <div className="text-white font-bold text-2xl mb-1">
@@ -56,17 +57,6 @@ const PlatformDistributionBoxes = () => {
       </div>
     </div>
   );
-};
-
-// Helper function to render the platform icon
-const renderPlatformIcon = (platform) => {
-  // If we have a direct icon from the backend, return it (but this is rarely provided)
-  if (platform.icon) {
-    return platform.icon;
-  }
-  
-  // Otherwise use our mapping function to get the appropriate icon
-  return getPlatformIcon(platform.name);
 };
 
 // Helper function to adjust color brightness

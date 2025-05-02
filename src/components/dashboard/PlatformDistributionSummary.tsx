@@ -1,7 +1,7 @@
 
 import React from "react";
 import { useAssetStore } from "@/store/assetStore";
-import { PLATFORMS, PlatformType, DEFAULT_PLATFORMS } from "../common/PlatformIcons";
+import { PLATFORMS, PlatformType, DEFAULT_PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 
 const PlatformDistributionSummary = () => {
   const { assets } = useAssetStore();
@@ -74,7 +74,7 @@ const PlatformDistributionSummary = () => {
               style={gradientStyle}
             >
               <div className="absolute right-3 top-3 text-white/70 transition-opacity transition-transform duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-125">
-                {PLATFORMS[platform.name]?.icon}
+                {getPlatformIcon(platform.name)}
               </div>
               
               <div className="text-white font-bold text-2xl mb-1">

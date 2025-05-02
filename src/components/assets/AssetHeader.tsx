@@ -86,11 +86,23 @@ export function AssetHeader({
                 <p className="mt-2">{assetDetail.asset.description}</p>
 
                 {/* Flex container for dates + progress */}
-                <div className="mt-4 flex items-center justify-between flex-wrap gap-4">
-                  <div className="space-y-2 text-sm">
+                <div className="mt-4 space-y-2">
+                  <div className="flex items-center gap-2">
                     <div className="text-muted-foreground">
                       Project ID: {assetDetail.asset.project_id}
                     </div>
+                    
+                    {/* Progress circle moved next to project ID */}
+                    <div className="flex items-center ml-4">
+                      <CircularProgressCountUp
+                        value={progressValue}
+                        size="sm"
+                        className="max-w-[50px]"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="text-sm">
                     <div>
                       <span className="text-muted-foreground">
                         Start Date:{" "}
@@ -109,15 +121,6 @@ export function AssetHeader({
                         ).toLocaleDateString()}
                       </span>
                     </div>
-                  </div>
-
-                  {/* Progress circle aligned to the right */}
-                  <div className="flex items-center justify-center">
-                    <CircularProgressCountUp
-                      value={progressValue}
-                      size="lg"
-                      className="max-w-[80px] md:max-w-[100px]"
-                    />
                   </div>
                 </div>
               </div>

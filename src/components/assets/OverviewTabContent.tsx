@@ -53,29 +53,45 @@ const OverviewTabContent = ({
         <PlatformDistributionBoxes />
       </div>
 
-      {/* Moved Charts from Links Tab */}
+      {/* Moved Charts from Links Tab - with flex to center content vertically */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <PiratedLinksBarChart />
-        <TopPiratedPlatformsDonutChart />
-
-        
+        <div className="flex items-center justify-center h-full">
+          <div className="w-full">
+            <PiratedLinksBarChart />
+          </div>
+        </div>
+        <div className="flex items-center justify-center h-full">
+          <div className="w-full">
+            <TopPiratedPlatformsDonutChart />
+          </div>
+        </div>
       </div>
 
       {/* Top Pirated Platforms Chart */}
       <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
-        <PiratedLinksPieCharts />
+        <div className="flex items-center justify-center h-full">
+          <div className="w-full">
+            <PiratedLinksPieCharts />
+          </div>
+        </div>
       </div>
 
-      {/* More charts from Links tab */}
+      {/* More charts from Links tab - with flex to center content vertically */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <PiratedLinksComparisonChart />
-        <DetectionTimelineChart
-          detectionData={detectionData}
-          timeframe={timeframe}
-          colors={colors}
-        />
-
-        {/* <RemovalRateChart /> */}
+        <div className="flex items-center justify-center h-full">
+          <div className="w-full">
+            <PiratedLinksComparisonChart />
+          </div>
+        </div>
+        <div className="flex items-center justify-center h-full">
+          <div className="w-full">
+            <DetectionTimelineChart
+              detectionData={detectionData}
+              timeframe={timeframe}
+              colors={colors}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Detection Activity Chart */}
@@ -92,37 +108,6 @@ const OverviewTabContent = ({
       <div className="w-full">
         <PiratedLinksTable />
       </div>
-
-      {/* Peer Distribution Map */}
-      {/* <div className="w-full">
-        {hasTorrentData ? (
-          <div className="h-[300px]">
-            <AssetGeoPeerChart />
-          </div>
-        ) : (
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-[200px] flex items-center justify-center">
-            <p className="text-muted-foreground">
-              No geographic data available
-            </p>
-          </div>
-        )}
-      </div> */}
-
-      {/* Torrent Activity */}
-      {/* <div className="w-full">
-        {hasTorrentData ? (
-          <TorrentActivityChart
-            torrentActivityData={torrentActivityData}
-            stats={assetDetail.torrent.stats}
-          />
-        ) : (
-          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center h-[200px] flex items-center justify-center">
-            <p className="text-muted-foreground">
-              No torrent activity available
-            </p>
-          </div>
-        )}
-      </div> */}
     </TabsContent>
   );
 };
