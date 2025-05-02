@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,37 @@ export function AssetHeader({
       }
     }
   }, [assetDetail, calculateProgress]);
+
+  // Add a check to see if assetDetail and assetDetail.asset exist
+  if (!assetDetail || !assetDetail.asset) {
+    // Return a loading state or simplified header
+    return (
+      <>
+        <div className="flex items-center justify-between mb-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onBack}
+            className="flex items-center"
+          >
+            <ArrowLeft className="mr-1 h-4 w-4" />
+            Back to all assets
+          </Button>
+          <Badge variant="outline">
+            {asset?.status || "loading"}
+          </Badge>
+        </div>
+
+        <Card className="mb-6">
+          <CardContent className="p-4 flex items-center justify-center">
+            <div className="py-6 text-center text-muted-foreground">
+              Loading asset details...
+            </div>
+          </CardContent>
+        </Card>
+      </>
+    );
+  }
 
   return (
     <>

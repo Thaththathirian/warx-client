@@ -122,60 +122,68 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
         onBack={onBack}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard
-          title="Total Detections"
-          value={assetDetail?.count.totals.detected?.toString() || '0'}
-          icon={<Activity className="h-4 w-4 text-white" />}
-          delay={0}
-          className={`${getGradientClass('detected')} text-white`}
-        />
-        <StatCard
-          title="Enforcements"
-          value={assetDetail?.count.totals.enforced?.toString() || '0'}
-          icon={<Shield className="h-4 w-4 text-white" />}
-          delay={1}
-          className={`${getGradientClass('enforced')} text-white`}
-        />
-        <StatCard
-          title="Removals"
-          value={assetDetail?.count.totals.removed?.toString() || '0'}
-          icon={<Check className="h-4 w-4 text-white" />}
-          delay={2}
-          className={`${getGradientClass('removed')} text-white`}
-        />
-      </div>
-      
-      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'overview' | 'torrents' | 'links')}>
-        <TabsList className="bg-gray-100 dark:bg-gray-800 p-1 mb-2">
-          <TabsTrigger 
-            value="overview"
-            className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
-          >
-            Overview
-          </TabsTrigger>
-          <TabsTrigger 
-            value="torrents" 
-            className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
-          >
-            Torrent Data
-          </TabsTrigger>
-        </TabsList>
-        
-        <OverviewTabContent 
-          detectionData={getActivityData()} 
-          timeframe={timeframe} 
-          setTimeframe={setTimeframe} 
-          colors={COLORS}
-        />
-        <TorrentsTabContent />
-        <LinksTabContent 
-          assetDetail={assetDetail} 
-          detectionData={getActivityData()} 
-          timeframe={timeframe} 
-          colors={COLORS}
-        />
-      </Tabs>
+      {!assetDetail ? (
+        <div className="text-center py-8">
+          <p className="text-muted-foreground">Loading asset details...</p>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <StatCard
+              title="Total Detections"
+              value={assetDetail?.count.totals.detected?.toString() || '0'}
+              icon={<Activity className="h-4 w-4 text-white" />}
+              delay={0}
+              className={`${getGradientClass('detected')} text-white`}
+            />
+            <StatCard
+              title="Enforcements"
+              value={assetDetail?.count.totals.enforced?.toString() || '0'}
+              icon={<Shield className="h-4 w-4 text-white" />}
+              delay={1}
+              className={`${getGradientClass('enforced')} text-white`}
+            />
+            <StatCard
+              title="Removals"
+              value={assetDetail?.count.totals.removed?.toString() || '0'}
+              icon={<Check className="h-4 w-4 text-white" />}
+              delay={2}
+              className={`${getGradientClass('removed')} text-white`}
+            />
+          </div>
+          
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'overview' | 'torrents' | 'links')}>
+            <TabsList className="bg-gray-100 dark:bg-gray-800 p-1 mb-2">
+              <TabsTrigger 
+                value="overview"
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
+              >
+                Overview
+              </TabsTrigger>
+              <TabsTrigger 
+                value="torrents" 
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
+              >
+                Torrent Data
+              </TabsTrigger>
+            </TabsList>
+            
+            <OverviewTabContent 
+              detectionData={getActivityData()} 
+              timeframe={timeframe} 
+              setTimeframe={setTimeframe} 
+              colors={COLORS}
+            />
+            <TorrentsTabContent />
+            <LinksTabContent 
+              assetDetail={assetDetail} 
+              detectionData={getActivityData()} 
+              timeframe={timeframe} 
+              colors={COLORS}
+            />
+          </Tabs>
+        </>
+      )}
     </div>
   );
 }

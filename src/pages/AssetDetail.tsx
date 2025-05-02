@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import { toast } from "sonner";
 import { ErrorBoundary } from 'react-error-boundary';
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ErrorFallback = ({ error, resetErrorBoundary }) => {
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ const AssetDetailPage = () => {
   const { getAssets, assets, selectedAsset, selectAsset, getAssetDetail } = useAssetStore();
   const { isAuthenticated } = useProtectedRoute();
   const [isLoading, setIsLoading] = useState(true);
+  const [assetLoaded, setAssetLoaded] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -62,20 +64,41 @@ const AssetDetailPage = () => {
           await getAssets();
         }
         
-        // If we have an ID but no selected asset, find and select it
-        if (!selectedAsset || selectedAsset.id.toString() !== id) {
-          const asset = assets.find(a => a.id.toString() === id);
-          if (asset) {
-            selectAsset(asset);
+        // Find the asset in our current assets list
+        const asset = assets.find(a => a.id.toString() === id);
+
+        // If we have the asset, select it
+        if (asset) {
+          selectAsset(asset);
+          setAssetLoaded(true);
+        } else {
+          // If we couldn't find the asset in the loaded assets, try to get its details directly
+          const assetId = parseInt(id);
+          if (!isNaN(assetId)) {
+            // First create a minimal asset object to prevent null reference errors
+            const minimalAsset = {
+              id: assetId,
+              name: "Loading...",
+              description: "",
+              image: "",
+              torrent_id: null,
+              start_date: "",
+              end_date: "",
+              status: "loading",
+              project_id: 0,
+              created_at: "",
+              updated_at: ""
+            };
+            
+            // Select this minimal asset first to prevent null reference errors
+            selectAsset(minimalAsset);
+            
+            // Then fetch the full details
+            await getAssetDetail(assetId);
+            setAssetLoaded(true);
           } else {
-            // If we couldn't find the asset in the loaded assets, try to get its details directly
-            const assetId = parseInt(id);
-            if (!isNaN(assetId)) {
-              await getAssetDetail(assetId);
-            } else {
-              toast.error("Invalid asset ID");
-              navigate('/assets');
-            }
+            toast.error("Invalid asset ID");
+            navigate('/assets');
           }
         }
       } catch (error) {
@@ -88,7 +111,7 @@ const AssetDetailPage = () => {
     };
     
     fetchAsset();
-  }, [id, isAuthenticated, assets, selectedAsset, navigate, getAssets, selectAsset, getAssetDetail]);
+  }, [id, isAuthenticated, assets, navigate, getAssets, selectAsset, getAssetDetail]);
 
   const handleBack = () => {
     navigate('/assets');
@@ -111,8 +134,17 @@ const AssetDetailPage = () => {
       <div className="container mx-auto p-4 max-w-screen-2xl">
         <ErrorBoundary FallbackComponent={ErrorFallback} onReset={handleReset}>
           {isLoading ? (
-            <div className="text-center py-12">
-              <p>Loading asset details...</p>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-10 w-40" />
+                <Skeleton className="h-8 w-20" />
+              </div>
+              <Skeleton className="h-64 w-full" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+              </div>
             </div>
           ) : selectedAsset ? (
             <AssetDetailComponent 
