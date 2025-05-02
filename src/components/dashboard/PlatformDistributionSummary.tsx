@@ -15,7 +15,7 @@ const PlatformDistributionSummary = () => {
       return;
     }
     
-    // Calculate platform summary without loading each asset's details separately
+    // Calculate platform summary with optimized performance
     const calculatePlatformSummary = () => {
       setIsLoading(true);
       
@@ -30,63 +30,40 @@ const PlatformDistributionSummary = () => {
       
       const platformCounts: Record<string, { count: number, color_code: string }> = {};
       
-      // Process chunk by chunk to prevent UI freezing
-      const CHUNK_SIZE = 5;
-      const processChunk = (startIdx: number) => {
-        const endIdx = Math.min(startIdx + CHUNK_SIZE, assetsWithDetails.length);
-        const chunk = assetsWithDetails.slice(startIdx, endIdx);
+      // Process all assets at once instead of chunking to reduce rendering cycles
+      assetsWithDetails.forEach(asset => {
+        const assetDetail = asset._detail;
+        if (!assetDetail?.count?.detected) return;
         
-        chunk.forEach(asset => {
-          const assetDetail = asset._detail;
-          if (!assetDetail?.count?.detected) return;
-          
-          // Only process top detected platforms for performance
-          const topPlatforms = assetDetail.count.detected.slice(0, 8);
-          topPlatforms.forEach(platform => {
-            if (!platformCounts[platform.name]) {
-              platformCounts[platform.name] = { 
-                count: 0, 
-                color_code: platform.color_code || PLATFORMS[platform.name]?.color || '#999999'
-              };
-            }
-            platformCounts[platform.name].count += platform.link_count;
-          });
+        // Only process top detected platforms for performance
+        const topPlatforms = assetDetail.count.detected.slice(0, 8);
+        topPlatforms.forEach(platform => {
+          if (!platformCounts[platform.name]) {
+            platformCounts[platform.name] = { 
+              count: 0, 
+              color_code: platform.color_code || PLATFORMS[platform.name]?.color || '#999999'
+            };
+          }
+          platformCounts[platform.name].count += platform.link_count;
         });
-        
-        if (endIdx < assetsWithDetails.length) {
-          // Process next chunk
-          setTimeout(() => processChunk(endIdx), 0);
-        } else {
-          // All chunks processed, update state
-          finalizeSummary();
-        }
-      };
+      });
       
-      const finalizeSummary = () => {
-        // Convert to array format and sort by count
-        const summary = Object.entries(platformCounts)
-          .map(([name, data]) => ({
-            name,
-            color_code: data.color_code,
-            link_count: data.count
-          }))
-          .sort((a, b) => b.link_count - a.link_count)
-          .slice(0, 8); // Limit to top 8 platforms
-        
-        setPlatformSummary(summary);
-        setIsLoading(false);
-      };
+      // Convert to array format and sort by count
+      const summary = Object.entries(platformCounts)
+        .map(([name, data]) => ({
+          name,
+          color_code: data.color_code,
+          link_count: data.count
+        }))
+        .sort((a, b) => b.link_count - a.link_count)
+        .slice(0, 8); // Limit to top 8 platforms
       
-      // Start processing chunks
-      if (assetsWithDetails.length > 0) {
-        processChunk(0);
-      } else {
-        setIsLoading(false);
-      }
+      setPlatformSummary(summary);
+      setIsLoading(false);
     };
     
-    // Use setTimeout to defer processing after the main UI renders
-    setTimeout(calculatePlatformSummary, 100);
+    // Use requestAnimationFrame to defer processing after the main UI renders
+    requestAnimationFrame(() => calculatePlatformSummary());
   }, [assets]);
   
   // Determine responsive grid columns based on platform count

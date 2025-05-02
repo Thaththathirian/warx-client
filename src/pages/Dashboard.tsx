@@ -12,14 +12,16 @@ import DashboardOverviewCharts from '@/components/dashboard/DashboardOverviewCha
 import DashboardDetectionActivityChart from '@/components/dashboard/DashboardDetectionActivityChart';
 import StatCard from '@/components/dashboard/StatCard';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
-  const { assets, getAssets, assetDetail } = useAssetStore();
+  const { assets, getAssets, getAssetDetail } = useAssetStore();
   const navigate = useNavigate();
   const [content, setContent] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("weekly");
   const [isLoading, setIsLoading] = useState(true);
+  const [detailsLoaded, setDetailsLoaded] = useState(false);
 
   // Used for detection activity chart
   const colors = {
@@ -42,6 +44,7 @@ const Dashboard = () => {
         setContent(`Welcome, ${user.name}! No more Guessing...`);
       } catch (error) {
         console.error("Error loading dashboard data:", error);
+        toast.error("Failed to load dashboard data");
       } finally {
         setIsLoading(false);
       }
@@ -49,6 +52,26 @@ const Dashboard = () => {
     
     loadData();
   }, [user, navigate, getAssets]);
+
+  // Load asset details in parallel for all assets
+  useEffect(() => {
+    const loadAllAssetDetails = async () => {
+      if (!assets || assets.length === 0 || detailsLoaded) return;
+      
+      try {
+        // Create an array of promises to load all asset details in parallel
+        const detailPromises = assets.map(asset => getAssetDetail(asset.id));
+        
+        // Wait for all details to be loaded
+        await Promise.all(detailPromises);
+        setDetailsLoaded(true);
+      } catch (error) {
+        console.error("Error loading asset details:", error);
+      }
+    };
+    
+    loadAllAssetDetails();
+  }, [assets, getAssetDetail, detailsLoaded]);
 
   // Calculate summary stats using memoization to prevent recalculations
   const { summaryStats, detectionData } = useMemo(() => {
@@ -70,10 +93,10 @@ const Dashboard = () => {
     // Timeline data containers - limit data points to reduce processing
     const weeklyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
     
-    // Process each asset that has details loaded - processed in chunks
+    // Process each asset that has details loaded
     const assetsWithDetails = assets.filter(asset => asset._detail);
     
-    // Process the data in smaller chunks
+    // Process the data
     assetsWithDetails.forEach(asset => {
       if (!asset._detail) return;
       
@@ -87,7 +110,7 @@ const Dashboard = () => {
         
         // Process weekly stats - only this since it's the default view
         if (detail.statistics?.weekly_stats) {
-          // Only process a limited number of weeks to improve performance
+          // Process a limited number of weeks to improve performance
           const limitedWeeks = detail.statistics.weekly_stats.slice(0, 8);
           limitedWeeks.forEach(stat => {
             if (!weeklyData[stat.week]) {
@@ -238,23 +261,19 @@ const Dashboard = () => {
             </Card>
           )}
           
-          {/* Overview Charts (lazy load) */}
+          {/* Overview Charts (don't use lazy loading - render immediately) */}
           {!isLoading && (
-            <React.Suspense fallback={<Skeleton className="h-64 w-full" />}>
-              <DashboardOverviewCharts />
-            </React.Suspense>
+            <DashboardOverviewCharts />
           )}
 
-          {/* Platform Distribution Summary (lazy load) */}
+          {/* Platform Distribution Summary */}
           {!isLoading && (
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-xl">Platform Analytics</CardTitle>
               </CardHeader>
               <CardContent>
-                <React.Suspense fallback={<Skeleton className="h-32 w-full" />}>
-                  <PlatformDistributionSummary />
-                </React.Suspense>
+                <PlatformDistributionSummary />
               </CardContent>
             </Card>
           )}
