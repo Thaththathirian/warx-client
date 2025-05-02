@@ -14,7 +14,6 @@ const PlatformDistributionBoxes = () => {
         name: item.name,
         color_code: item.color_code || PLATFORMS[item.name]?.color || "#8b5cf6",
         link_count: item.link_count,
-        icon: item.icon, // Keep the original icon reference for rendering later
       }))
     : DEFAULT_PLATFORMS;
 

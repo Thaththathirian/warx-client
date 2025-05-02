@@ -13,7 +13,6 @@ import DetectionTimelineChart from "./DetectionTimelineChart";
 import PiratedLinksTable from "./PiratedLinksTable";
 import PiratedLinksComparisonChart from "./PiratedLinksComparisonChart";
 import GeoLinksMap from "./GeoLinksMap";
-// import RemovalRateChart from "./RemovalRateChart";
 
 interface OverviewTabContentProps {
   detectionData: any[];
@@ -53,43 +52,53 @@ const OverviewTabContent = ({
         <PlatformDistributionBoxes />
       </div>
 
-      {/* Moved Charts from Links Tab - with flex to center content vertically */}
+      {/* Moved Charts from Links Tab - with flex for equal heights and center content */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="flex items-center justify-center h-full">
-          <div className="w-full">
-            <PiratedLinksBarChart />
+        <div className="flex flex-col h-full">
+          <div className="flex-1 flex items-center justify-center w-full h-full">
+            <div className="w-full">
+              <PiratedLinksBarChart />
+            </div>
           </div>
         </div>
-        <div className="flex items-center justify-center h-full">
-          <div className="w-full">
-            <TopPiratedPlatformsDonutChart />
+        <div className="flex flex-col h-full">
+          <div className="flex-1 flex items-center justify-center w-full h-full">
+            <div className="w-full">
+              <TopPiratedPlatformsDonutChart />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Top Pirated Platforms Chart */}
       <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
-        <div className="flex items-center justify-center h-full">
-          <div className="w-full">
-            <PiratedLinksPieCharts />
+        <div className="flex flex-col h-full">
+          <div className="flex-1 flex items-center justify-center w-full">
+            <div className="w-full">
+              <PiratedLinksPieCharts />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* More charts from Links tab - with flex to center content vertically */}
+      {/* More charts from Links tab - with flex for equal heights and center content */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="flex items-center justify-center h-full">
-          <div className="w-full">
-            <PiratedLinksComparisonChart />
+        <div className="flex flex-col h-full">
+          <div className="flex-1 flex items-center justify-center w-full h-full">
+            <div className="w-full">
+              <PiratedLinksComparisonChart />
+            </div>
           </div>
         </div>
-        <div className="flex items-center justify-center h-full">
-          <div className="w-full">
-            <DetectionTimelineChart
-              detectionData={detectionData}
-              timeframe={timeframe}
-              colors={colors}
-            />
+        <div className="flex flex-col h-full">
+          <div className="flex-1 flex items-center justify-center w-full h-full">
+            <div className="w-full">
+              <DetectionTimelineChart
+                detectionData={detectionData}
+                timeframe={timeframe}
+                colors={colors}
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -73,7 +73,7 @@ const PlatformDistributionSummary = () => {
               className="group relative rounded-md px-4 py-3 flex flex-col items-center transition-all duration-300 hover:shadow-md hover:brightness-110"
               style={gradientStyle}
             >
-              <div className="absolute right-3 top-3 text-white/70 transition-opacity transition-transform duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-125">
+              <div className="absolute right-3 top-3 text-white/70 transition-transform duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-125">
                 {getPlatformIcon(platform.name)}
               </div>
               

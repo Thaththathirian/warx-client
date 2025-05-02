@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft } from "lucide-react";
 import CircularProgressCountUp from "@/components/common/CircularProgressCountUp";
 import AssetPreview from "./AssetPreview";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface AssetHeaderProps {
   asset: Asset;
@@ -23,6 +24,7 @@ export function AssetHeader({
 }: AssetHeaderProps) {
   // Use local state to track the progress value
   const [progressValue, setProgressValue] = useState(0);
+  const isMobile = useIsMobile();
   
   // Calculate progress when component mounts or when assetDetail changes
   useEffect(() => {
@@ -85,42 +87,43 @@ export function AssetHeader({
                 </h2>
                 <p className="mt-2">{assetDetail.asset.description}</p>
 
-                {/* Flex container for dates + progress */}
-                <div className="mt-4 space-y-2">
-                  <div className="flex items-center gap-2">
+                {/* Responsive container for project info and progress indicator */}
+                <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                  {/* Project details column */}
+                  <div className="space-y-2 mb-3 sm:mb-0">
                     <div className="text-muted-foreground">
                       Project ID: {assetDetail.asset.project_id}
                     </div>
                     
-                    {/* Progress circle moved next to project ID */}
-                    <div className="flex items-center ml-4">
-                      <CircularProgressCountUp
-                        value={progressValue}
-                        size="sm"
-                        className="max-w-[50px]"
-                      />
+                    <div className="text-sm">
+                      <div>
+                        <span className="text-muted-foreground">
+                          Start Date:{" "}
+                        </span>
+                        <span>
+                          {new Date(
+                            assetDetail.asset.start_date
+                          ).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">End Date: </span>
+                        <span>
+                          {new Date(
+                            assetDetail.asset.end_date
+                          ).toLocaleDateString()}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   
-                  <div className="text-sm">
-                    <div>
-                      <span className="text-muted-foreground">
-                        Start Date:{" "}
-                      </span>
-                      <span>
-                        {new Date(
-                          assetDetail.asset.start_date
-                        ).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">End Date: </span>
-                      <span>
-                        {new Date(
-                          assetDetail.asset.end_date
-                        ).toLocaleDateString()}
-                      </span>
-                    </div>
+                  {/* Progress circle in its own column */}
+                  <div className="flex justify-start sm:justify-end">
+                    <CircularProgressCountUp
+                      value={progressValue}
+                      size={isMobile ? "sm" : "md"}
+                      className={`${isMobile ? "max-w-[60px]" : "max-w-[80px]"} transition-all duration-300`}
+                    />
                   </div>
                 </div>
               </div>
