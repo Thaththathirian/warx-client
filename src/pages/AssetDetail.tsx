@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
@@ -40,10 +41,10 @@ const ErrorFallback = ({ error, resetErrorBoundary }) => {
 const LoadingIndicator = () => {
   const options: ApexOptions = {
     chart: {
-      height: 280,
-      type: 'radialBar',
+      height: 350,
+      type: 'radialBar' as 'radialBar',
       toolbar: {
-        show: false
+        show: true
       }
     },
     plotOptions: {
@@ -54,6 +55,9 @@ const LoadingIndicator = () => {
           margin: 0,
           size: '70%',
           background: '#fff',
+          image: undefined,
+          imageOffsetX: 0,
+          imageOffsetY: 0,
           position: 'front',
           dropShadow: {
             enabled: true,
@@ -66,7 +70,7 @@ const LoadingIndicator = () => {
         track: {
           background: '#fff',
           strokeWidth: '67%',
-          margin: 0,
+          margin: 0, // margin is in pixels
           dropShadow: {
             enabled: true,
             top: -3,
@@ -84,8 +88,8 @@ const LoadingIndicator = () => {
             fontSize: '17px'
           },
           value: {
-            formatter: function(val) {
-              return parseInt(val.toString()) + '%';
+            formatter: function(val: any) {
+              return parseInt(val.toString());
             },
             color: '#111',
             fontSize: '36px',
@@ -134,7 +138,6 @@ const AssetDetailPage = () => {
   const { getAssets, assets, selectedAsset, selectAsset, getAssetDetail } = useAssetStore();
   const { isAuthenticated } = useProtectedRoute();
   const [isLoading, setIsLoading] = useState(true);
-  const [assetLoaded, setAssetLoaded] = useState(false);
 
   // Memoize the fetchAsset function to prevent unnecessary recreations
   const fetchAsset = useCallback(async () => {
@@ -157,13 +160,8 @@ const AssetDetailPage = () => {
       // If we have the asset, select it
       if (asset) {
         selectAsset(asset);
-        // Remove delay to make it load immediately
-        try {
-          await getAssetDetail(asset.id);
-        } catch (error) {
-          console.error("Error loading asset details:", error);
-        }
-        setAssetLoaded(true);
+        // Load details immediately
+        await getAssetDetail(asset.id);
         setIsLoading(false);
       } else {
         // If we couldn't find the asset in the loaded assets, try to get its details directly
@@ -188,12 +186,7 @@ const AssetDetailPage = () => {
           selectAsset(minimalAsset);
           
           // Then fetch the full details without waiting
-          try {
-            await getAssetDetail(assetId);
-          } catch (error) {
-            console.error("Error loading asset details:", error);
-          }
-          setAssetLoaded(true);
+          await getAssetDetail(assetId);
           setIsLoading(false);
         } else {
           toast.error("Invalid asset ID");

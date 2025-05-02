@@ -1,69 +1,70 @@
 
+import React, { useState } from 'react';
 import { TabsContent } from "@/components/ui/tabs";
-import DetectionTimelineChart from './DetectionTimelineChart';
+import { Card, CardContent } from "@/components/ui/card";
+import PiratedLinksTable from './PiratedLinksTable';
+import PiratedLinksPieCharts from './PiratedLinksPieCharts';
 import PiratedLinksBarChart from './PiratedLinksBarChart';
 import PiratedLinksComparisonChart from './PiratedLinksComparisonChart';
-import PiratedLinksPieCharts from './PiratedLinksPieCharts';
-import RemovalRateChart from './RemovalRateChart';
 import GeoLinksMap from './GeoLinksMap';
-import { AssetDetail as AssetDetailType } from '@/store/assetStore';
+import PlatformDistributionChart from './PlatformDistributionChart';
 import TopPiratedPlatformsDonutChart from './TopPiratedPlatformsDonutChart';
-import PiratedLinksTable from './PiratedLinksTable';
-import { useState } from 'react';
-
-interface LinksTabContentProps {
-  assetDetail: AssetDetailType;
-  detectionData: Array<{
-    name: string;
-    detected: number;
-    enforced: number;
-    removed: number;
-  }>;
-  timeframe: 'daily' | 'weekly' | 'monthly';
-  colors: {
-    detected: string;
-    enforced: string;
-    removed: string;
-  };
-}
+import DetectionTimelineChart from './DetectionTimelineChart';
+import CountryDistributionChart from './CountryDistributionChart';
+// import DetectionActivityGoogleChart from './DetectionActivityBarChart'; // Commented out as requested
 
 const LinksTabContent = ({ 
-  assetDetail, 
-  detectionData, 
-  timeframe, 
+  assetDetail,
+  detectionData,
+  timeframe,
   colors 
-}: LinksTabContentProps) => {
-  const [localTimeframe, setLocalTimeframe] = useState<'daily' | 'weekly' | 'monthly'>(timeframe);
+}) => {
+  const [localTimeframe, setLocalTimeframe] = useState(timeframe);
+  
+  if (!assetDetail) return null;
+
+  // Prepare country data for the chart
+  const countryData = assetDetail.links?.country_stats
+    ? assetDetail.links.country_stats.slice(0, 10).map(item => ({
+        name: item.country_name,
+        total: item.count,
+        seeders: Math.floor(item.count * 0.6), // Example calculation
+        leechers: Math.floor(item.count * 0.4), // Example calculation
+        country_code: item.country_code,
+      }))
+    : [];
 
   return (
-    <TabsContent value="links" className="space-y-6">
-      <div className="text-xl font-semibold mb-4">
-        Pirated Links Analysis
-      </div>
-      
+    <TabsContent value="links" className="space-y-6 mt-6">
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <TopPiratedPlatformsDonutChart />
-        <PiratedLinksPieCharts />
-      </div>
-      
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <PiratedLinksBarChart />
-        <DetectionTimelineChart 
-          detectionData={detectionData} 
-          timeframe={localTimeframe} 
+        <DetectionTimelineChart
+          detectionData={detectionData}
+          timeframe={localTimeframe}
           setTimeframe={setLocalTimeframe}
-          colors={colors} 
+          colors={colors}
         />
-      </div>
-      
-      <GeoLinksMap />
-      
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <PiratedLinksComparisonChart />
-        <RemovalRateChart />
       </div>
-      
-      <PiratedLinksTable />
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
+        <TopPiratedPlatformsDonutChart />
+        <PlatformDistributionChart />
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
+        <div className="h-[350px]">
+          <CountryDistributionChart countryData={countryData} />
+        </div>
+        <div className="h-[350px]">
+          <GeoLinksMap />
+        </div>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <PiratedLinksTable />
+        </CardContent>
+      </Card>
     </TabsContent>
   );
 };

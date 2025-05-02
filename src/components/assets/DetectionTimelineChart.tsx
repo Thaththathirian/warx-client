@@ -70,10 +70,10 @@ const DetectionTimelineChart = ({
   const LoadingChart = () => {
     const options: ApexOptions = {
       chart: {
-        height: 250,
+        height: 350,
         type: 'radialBar' as 'radialBar',
         toolbar: {
-          show: false
+          show: true
         }
       },
       plotOptions: {
@@ -84,6 +84,9 @@ const DetectionTimelineChart = ({
             margin: 0,
             size: '70%',
             background: '#fff',
+            image: undefined,
+            imageOffsetX: 0,
+            imageOffsetY: 0,
             position: 'front',
             dropShadow: {
               enabled: true,
@@ -96,7 +99,7 @@ const DetectionTimelineChart = ({
           track: {
             background: '#fff',
             strokeWidth: '67%',
-            margin: 0,
+            margin: 0, // margin is in pixels
             dropShadow: {
               enabled: true,
               top: -3,
@@ -115,7 +118,7 @@ const DetectionTimelineChart = ({
             },
             value: {
               formatter: function(val: any) {
-                return parseInt(val.toString()) + '%';
+                return parseInt(val.toString());
               },
               color: '#111',
               fontSize: '36px',
@@ -140,7 +143,7 @@ const DetectionTimelineChart = ({
       stroke: {
         lineCap: 'round'
       },
-      labels: ['Loading'],
+      labels: ['Percent'],
     };
 
     return (
@@ -150,7 +153,7 @@ const DetectionTimelineChart = ({
             options={options} 
             series={[75]} 
             type="radialBar" 
-            height={250} 
+            height={350} 
           />
         </div>
       </div>
@@ -166,7 +169,7 @@ const DetectionTimelineChart = ({
             <CardTitle>Detection Timeline</CardTitle>
           </div>
           
-          {/* Added timeframe selector */}
+          {/* Timeframe selector */}
           <ToggleGroup
             type="single"
             value={timeframe}
@@ -182,7 +185,7 @@ const DetectionTimelineChart = ({
         </div>
       </CardHeader>
       
-      <CardContent className="pt-0 flex-grow flex flex-col">
+      <CardContent className="pt-0 flex-grow flex flex-col overflow-hidden">
         <div className="w-full aspect-[16/9]">
           {isLoading ? (
             <LoadingChart />

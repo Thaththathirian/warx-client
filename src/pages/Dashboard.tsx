@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
@@ -35,10 +36,10 @@ const Dashboard = () => {
   const LoadingIndicator = () => {
     const options: ApexOptions = {
       chart: {
-        height: 220,
-        type: 'radialBar',
+        height: 350,
+        type: 'radialBar' as 'radialBar',
         toolbar: {
-          show: false
+          show: true
         }
       },
       plotOptions: {
@@ -49,6 +50,9 @@ const Dashboard = () => {
             margin: 0,
             size: '70%',
             background: '#fff',
+            image: undefined,
+            imageOffsetX: 0,
+            imageOffsetY: 0,
             position: 'front',
             dropShadow: {
               enabled: true,
@@ -61,7 +65,7 @@ const Dashboard = () => {
           track: {
             background: '#fff',
             strokeWidth: '67%',
-            margin: 0,
+            margin: 0, // margin is in pixels
             dropShadow: {
               enabled: true,
               top: -3,
@@ -79,8 +83,8 @@ const Dashboard = () => {
               fontSize: '17px'
             },
             value: {
-              formatter: function(val) {
-                return parseInt(val.toString()) + '%';
+              formatter: function(val: any) {
+                return parseInt(val.toString());
               },
               color: '#111',
               fontSize: '36px',
@@ -253,7 +257,7 @@ const Dashboard = () => {
 
   return (
     <DashboardLayout>
-      <div className="container mx-auto p-4">
+      <div className="container mx-auto p-4 overflow-x-hidden">
         <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
         
         <div className="grid grid-cols-1 gap-6">
@@ -322,7 +326,7 @@ const Dashboard = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard 
                 title="Enforcement Rate" 
                 value={`${enforcementRate}%`}
@@ -352,7 +356,7 @@ const Dashboard = () => {
 
           {/* Only render detection activity chart once data is loaded */}
           {!isLoading && detectionData.length > 0 && (
-            <Card>
+            <Card className="overflow-hidden">
               <CardContent className="pt-4">
                 <DashboardDetectionActivityChart 
                   timeframe={timeframe}
@@ -366,12 +370,14 @@ const Dashboard = () => {
           
           {/* Overview Charts (don't use lazy loading - render immediately) */}
           {!isLoading && (
-            <DashboardOverviewCharts />
+            <div className="overflow-hidden">
+              <DashboardOverviewCharts />
+            </div>
           )}
 
           {/* Platform Distribution Summary */}
           {!isLoading && (
-            <Card>
+            <Card className="overflow-hidden">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xl">Platform Analytics</CardTitle>
               </CardHeader>

@@ -8,6 +8,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PieChartIcon, BarChart3 } from "lucide-react";
+import { useResizeObserver } from "@/hooks/useResizeObserver";
 
 // Custom color palette for consistency with TopPiratedPlatformsDonutChart
 const PLATFORM_COLORS = {
@@ -69,6 +70,8 @@ const DashboardOverviewCharts = () => {
   const [platformDetectionStats, setPlatformDetectionStats] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pieContainerRef, pieDimensions] = useResizeObserver();
+  const [barContainerRef, barDimensions] = useResizeObserver();
 
   // Define all custom hooks and useMemo calls first, in a consistent order
   // Custom tooltip for PieChart
@@ -254,6 +257,20 @@ const DashboardOverviewCharts = () => {
     processPlatformData();
   }, [assets, processPlatformData]);
 
+  // Responsive label formatter based on container size
+  const getResponsiveLabelFormatter = (dimensions: any) => {
+    if (!dimensions) return (value: string) => value;
+    
+    const isSmallContainer = dimensions.width < 500;
+    
+    return (value: string) => {
+      if (isSmallContainer) {
+        return value.length > 6 ? `${value.substring(0, 6)}...` : value;
+      }
+      return value.length > 10 ? `${value.substring(0, 10)}...` : value;
+    };
+  };
+
   // Rendering logic - return early but after all hooks are defined
   if (isLoading) {
     return (
@@ -284,34 +301,40 @@ const DashboardOverviewCharts = () => {
     );
   }
 
+  // Get responsive formatters based on container sizes
+  const pieLabelFormatter = getResponsiveLabelFormatter(pieDimensions);
+  const barLabelFormatter = getResponsiveLabelFormatter(barDimensions);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Platform Distribution Pie Chart */}
-      <Card className="h-full flex flex-col">
+      <Card className="h-full flex flex-col overflow-hidden" ref={pieContainerRef}>
         <CardHeader className="pb-2">
           <div className="flex items-center">
             <PieChartIcon className="mr-2 h-5 w-5 text-indigo-500" />
             <CardTitle className="text-lg">Platform Distribution</CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="flex-1 flex items-center justify-center">
+        <CardContent className="flex-1 flex items-center justify-center overflow-hidden">
           <div className="h-[300px] w-full">
             {platformStats.length > 0 ? (
               <ChartContainer 
                 config={pieChartConfig}
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
+                  <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                     <Pie
                       data={platformStats}
                       cx="50%"
                       cy="50%"
                       innerRadius={60}
-                      outerRadius={100}
+                      outerRadius={90}
                       fill="#8884d8"
                       paddingAngle={2}
                       dataKey="value"
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                      label={({ name, percent }) => 
+                        `${pieLabelFormatter(name)} ${(percent * 100).toFixed(0)}%`
+                      }
                       labelLine={false}
                     >
                       {platformStats.map((entry, index) => (
@@ -321,10 +344,12 @@ const DashboardOverviewCharts = () => {
                     <Tooltip content={<CustomPieTooltip />} />
                     <Legend 
                       formatter={(value, entry, index) => {
-                        return <span className="text-xs">{value}</span>;
+                        return <span className="text-xs">{pieLabelFormatter(value)}</span>;
                       }}
                       layout="horizontal"
                       verticalAlign="bottom"
+                      align="center"
+                      wrapperStyle={{ fontSize: pieDimensions && pieDimensions.width < 300 ? '9px' : '11px' }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -339,14 +364,14 @@ const DashboardOverviewCharts = () => {
       </Card>
 
       {/* Platform Detection Stats Bar Chart */}
-      <Card className="h-full flex flex-col">
+      <Card className="h-full flex flex-col overflow-hidden" ref={barContainerRef}>
         <CardHeader className="pb-2">
           <div className="flex items-center">
             <BarChart3 className="mr-2 h-5 w-5 text-indigo-500" />
             <CardTitle className="text-lg">Top Platforms Analysis</CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="flex-1 flex items-center justify-center">
+        <CardContent className="flex-1 flex items-center justify-center overflow-hidden">
           <div className="h-[300px] w-full">
             {platformDetectionStats.length > 0 ? (
               <ChartContainer 
@@ -355,31 +380,43 @@ const DashboardOverviewCharts = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={platformDetectionStats}
-                    margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                    margin={{ top: 20, right: 10, left: 10, bottom: 5 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis 
                       dataKey="name" 
-                      tick={{ fontSize: 12 }}
-                      tickFormatter={(value) => value.length > 8 ? `${value.substring(0, 8)}...` : value}
+                      tick={{ fontSize: barDimensions && barDimensions.width < 300 ? 9 : 12 }}
+                      tickFormatter={barLabelFormatter}
+                      interval={0}
                     />
-                    <YAxis />
+                    <YAxis 
+                      tick={{ fontSize: barDimensions && barDimensions.width < 300 ? 9 : 12 }}
+                      width={barDimensions && barDimensions.width < 300 ? 25 : 35}
+                    />
                     <Tooltip />
-                    <Legend />
+                    <Legend 
+                      wrapperStyle={{ 
+                        fontSize: barDimensions && barDimensions.width < 300 ? '9px' : '11px',
+                        paddingTop: 10
+                      }}
+                    />
                     <Bar 
                       dataKey="detected" 
                       name="Detected" 
                       fill="#9b87f5" 
+                      barSize={barDimensions && barDimensions.width < 300 ? 15 : 20}
                     />
                     <Bar 
                       dataKey="enforced" 
                       name="Enforced" 
                       fill="#34A853" 
+                      barSize={barDimensions && barDimensions.width < 300 ? 15 : 20}
                     />
                     <Bar 
                       dataKey="removed" 
                       name="Removed" 
                       fill="#FF6B6B" 
+                      barSize={barDimensions && barDimensions.width < 300 ? 15 : 20}
                     />
                   </BarChart>
                 </ResponsiveContainer>
