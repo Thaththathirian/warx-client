@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAssetStore } from "@/store/assetStore";
 import { ChartContainer } from "@/components/ui/chart";
@@ -9,6 +9,59 @@ import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
 
+// Custom color palette for consistency with TopPiratedPlatformsDonutChart
+const PLATFORM_COLORS = {
+  youtube: "#FF0000",
+  twitter: "#1DA1F2",
+  facebook: "#1877F2",
+  instagram: "#E4405F",
+  tiktok: "#010101",
+  telegram: "#26A5E4",
+  threads: "#000000",
+  reddit: "#FF4500",
+  pinterest: "#E60023",
+  linkedin: "#0A66C2",
+  whatsapp: "#25D366",
+  discord: "#5865F2",
+  twitch: "#9146FF",
+  spotify: "#1DB954",
+  vimeo: "#1AB7EA",
+  dailymotion: "#0066DC",
+  soundcloud: "#FF3300",
+  tumblr: "#36465D",
+};
+
+const COLORS = [
+  "#9b87f5", // Primary Purple (matches the dashboard color)
+  "#7E69AB", // Secondary Purple
+  "#6E59A5", // Tertiary Purple
+  "#0ea5e9", // Blue
+  "#10b981", // Green
+  "#f43f5e", // Red
+  "#f97316", // Orange
+  "#eab308"  // Yellow
+];
+
+// Get platform color helper function
+const getPlatformColor = (platformName: string): string => {
+  const lowerName = platformName.toLowerCase();
+
+  // Check exact matches
+  if (PLATFORM_COLORS[lowerName]) {
+    return PLATFORM_COLORS[lowerName];
+  }
+
+  // Check partial matches
+  for (const [key, color] of Object.entries(PLATFORM_COLORS)) {
+    if (lowerName.includes(key)) {
+      return color;
+    }
+  }
+
+  // Fallback to index-based color
+  return COLORS[Math.floor(Math.random() * COLORS.length)];
+};
+
 // Component that renders pie and bar charts for platform distribution
 const DashboardOverviewCharts = () => {
   const { assets } = useAssetStore();
@@ -17,160 +70,161 @@ const DashboardOverviewCharts = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Memoized function to process platform data
+  const processPlatformData = useMemo(() => () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      // To store platform counts
+      const platformCounts: Record<string, { count: number; color: string }> = {};
+      const platformDetectionCounts: Record<string, { 
+        detected: number;
+        enforced: number; 
+        removed: number;
+        color: string;
+      }> = {};
+
+      // Only process assets that have details loaded
+      const assetsWithDetails = assets.filter(asset => asset._detail);
+      
+      if (assetsWithDetails.length === 0) {
+        setIsLoading(false);
+        return;
+      }
+      
+      // Process all asset data at once
+      assetsWithDetails.forEach(asset => {
+        const assetDetail = asset._detail;
+        if (!assetDetail) return;
+        
+        // Process detected platforms
+        if (assetDetail.count?.detected) {
+          // Limit to top platforms to improve performance
+          const topPlatforms = assetDetail.count.detected.slice(0, 10);
+          topPlatforms.forEach(platform => {
+            const platformName = platform.name;
+            
+            // Update platform counts
+            if (!platformCounts[platformName]) {
+              // Get platform color
+              const platformColor = getPlatformColor(platformName);
+              platformCounts[platformName] = { count: 0, color: platformColor };
+            }
+            platformCounts[platformName].count += platform.link_count;
+
+            // Update platform detection stats
+            if (!platformDetectionCounts[platformName]) {
+              const platformColor = getPlatformColor(platformName);
+              platformDetectionCounts[platformName] = { 
+                detected: 0, 
+                enforced: 0, 
+                removed: 0,
+                color: platformColor 
+              };
+            }
+            // Add detection count
+            platformDetectionCounts[platformName].detected += platform.link_count;
+          });
+        }
+
+        // Add enforcement data
+        if (assetDetail.count?.enforced) {
+          // Limit to top platforms
+          const topPlatforms = assetDetail.count.enforced.slice(0, 10);
+          topPlatforms.forEach(platform => {
+            const platformName = platform.name;
+            if (!platformDetectionCounts[platformName]) {
+              const platformColor = getPlatformColor(platformName);
+              platformDetectionCounts[platformName] = { 
+                detected: 0, 
+                enforced: 0, 
+                removed: 0, 
+                color: platformColor 
+              };
+            }
+            platformDetectionCounts[platformName].enforced += platform.link_count;
+          });
+        }
+
+        // Add removal data
+        if (assetDetail.count?.removed) {
+          // Limit to top platforms
+          const topPlatforms = assetDetail.count.removed.slice(0, 10);
+          topPlatforms.forEach(platform => {
+            const platformName = platform.name;
+            if (!platformDetectionCounts[platformName]) {
+              const platformColor = getPlatformColor(platformName);
+              platformDetectionCounts[platformName] = { 
+                detected: 0, 
+                enforced: 0, 
+                removed: 0, 
+                color: platformColor 
+              };
+            }
+            platformDetectionCounts[platformName].removed += platform.link_count;
+          });
+        }
+      });
+
+      // Format data for pie chart
+      const formattedPlatformStats = Object.entries(platformCounts)
+        .map(([name, data]) => ({
+          name,
+          value: data.count,
+          color: data.color,
+          icon: getPlatformIcon(name)
+        }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 5); // Limit to top 5 platforms for better performance
+
+      setPlatformStats(formattedPlatformStats);
+
+      // Format data for bar chart
+      const formattedDetectionStats = Object.entries(platformDetectionCounts)
+        .map(([name, data]) => ({
+          name,
+          detected: data.detected,
+          enforced: data.enforced,
+          removed: data.removed,
+          color: data.color
+        }))
+        .sort((a, b) => b.detected - a.detected)
+        .slice(0, 4); // Top 4 platforms
+
+      setPlatformDetectionStats(formattedDetectionStats);
+      setIsLoading(false);
+    } catch (e) {
+      console.error("Error processing platform data:", e);
+      setError("Failed to load chart data");
+      setIsLoading(false);
+    }
+  }, [assets]);
+
   useEffect(() => {
     if (!assets || assets.length === 0) {
       setIsLoading(false);
       return;
     }
 
-    // Process assets data immediately without deferring
-    const loadPlatformData = () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        
-        // To store platform counts
-        const platformCounts: Record<string, { count: number; color: string }> = {};
-        const platformDetectionCounts: Record<string, { 
-          detected: number;
-          enforced: number; 
-          removed: number;
-          color: string;
-        }> = {};
-
-        // Only process assets that have details loaded
-        const assetsWithDetails = assets.filter(asset => asset._detail);
-        
-        if (assetsWithDetails.length === 0) {
-          setIsLoading(false);
-          return;
-        }
-        
-        // Process all asset data at once
-        assetsWithDetails.forEach(asset => {
-          const assetDetail = asset._detail;
-          if (!assetDetail) return;
-          
-          // Process detected platforms
-          if (assetDetail.count?.detected) {
-            // Limit to top platforms to improve performance
-            const topPlatforms = assetDetail.count.detected.slice(0, 10);
-            topPlatforms.forEach(platform => {
-              const platformName = platform.name;
-              
-              // Update platform counts
-              if (!platformCounts[platformName]) {
-                // Get platform color from PLATFORMS object or use a default
-                const platformColor = PLATFORMS[platformName]?.color || "#999999";
-                platformCounts[platformName] = { count: 0, color: platformColor };
-              }
-              platformCounts[platformName].count += platform.link_count;
-
-              // Update platform detection stats
-              if (!platformDetectionCounts[platformName]) {
-                const platformColor = PLATFORMS[platformName]?.color || "#999999";
-                platformDetectionCounts[platformName] = { 
-                  detected: 0, 
-                  enforced: 0, 
-                  removed: 0,
-                  color: platformColor 
-                };
-              }
-              // Add detection count
-              platformDetectionCounts[platformName].detected += platform.link_count;
-            });
-          }
-
-          // Add enforcement data
-          if (assetDetail.count?.enforced) {
-            // Limit to top platforms
-            const topPlatforms = assetDetail.count.enforced.slice(0, 10);
-            topPlatforms.forEach(platform => {
-              const platformName = platform.name;
-              if (!platformDetectionCounts[platformName]) {
-                const platformColor = PLATFORMS[platformName]?.color || "#999999";
-                platformDetectionCounts[platformName] = { 
-                  detected: 0, 
-                  enforced: 0, 
-                  removed: 0, 
-                  color: platformColor 
-                };
-              }
-              platformDetectionCounts[platformName].enforced += platform.link_count;
-            });
-          }
-
-          // Add removal data
-          if (assetDetail.count?.removed) {
-            // Limit to top platforms
-            const topPlatforms = assetDetail.count.removed.slice(0, 10);
-            topPlatforms.forEach(platform => {
-              const platformName = platform.name;
-              if (!platformDetectionCounts[platformName]) {
-                const platformColor = PLATFORMS[platformName]?.color || "#999999";
-                platformDetectionCounts[platformName] = { 
-                  detected: 0, 
-                  enforced: 0, 
-                  removed: 0, 
-                  color: platformColor 
-                };
-              }
-              platformDetectionCounts[platformName].removed += platform.link_count;
-            });
-          }
-        });
-
-        // Format data for pie chart
-        const formattedPlatformStats = Object.entries(platformCounts)
-          .map(([name, data]) => ({
-            name,
-            value: data.count,
-            color: data.color,
-            icon: getPlatformIcon(name)
-          }))
-          .sort((a, b) => b.value - a.value)
-          .slice(0, 5); // Limit to top 5 platforms for better performance
-
-        setPlatformStats(formattedPlatformStats);
-
-        // Format data for bar chart
-        const formattedDetectionStats = Object.entries(platformDetectionCounts)
-          .map(([name, data]) => ({
-            name,
-            detected: data.detected,
-            enforced: data.enforced,
-            removed: data.removed,
-            color: data.color
-          }))
-          .sort((a, b) => b.detected - a.detected)
-          .slice(0, 4); // Top 4 platforms
-
-        setPlatformDetectionStats(formattedDetectionStats);
-        setIsLoading(false);
-      } catch (e) {
-        console.error("Error processing platform data:", e);
-        setError("Failed to load chart data");
-        setIsLoading(false);
-      }
-    };
-
-    // Execute immediately instead of using setTimeout
-    loadPlatformData();
-  }, [assets]);
+    processPlatformData();
+  }, [assets, processPlatformData]);
 
   // Custom tooltip for PieChart
-  const CustomPieTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      return (
-        <div className="bg-white p-2 border rounded shadow-sm text-sm">
-          <div className="font-medium">{data.name}</div>
-          <div>Count: {data.value}</div>
-        </div>
-      );
-    }
-    return null;
-  };
+  const CustomPieTooltip = useMemo(() => {
+    return ({ active, payload }: any) => {
+      if (active && payload && payload.length) {
+        const data = payload[0].payload;
+        return (
+          <div className="bg-white p-2 border rounded shadow-sm text-sm">
+            <div className="font-medium">{data.name}</div>
+            <div>Count: {data.value}</div>
+          </div>
+        );
+      }
+      return null;
+    };
+  }, []);
 
   if (isLoading) {
     return (
@@ -201,23 +255,27 @@ const DashboardOverviewCharts = () => {
     );
   }
 
-  // Create chart config objects for each chart
-  const pieChartConfig = {
-    ...(platformStats.reduce((acc, platform) => {
-      acc[platform.name] = { color: platform.color };
-      return acc;
-    }, {} as Record<string, { color: string }>)),
-  };
+  // Memoize chart config objects for each chart
+  const pieChartConfig = useMemo(() => {
+    return {
+      ...(platformStats.reduce((acc, platform) => {
+        acc[platform.name] = { color: platform.color };
+        return acc;
+      }, {} as Record<string, { color: string }>)),
+    };
+  }, [platformStats]);
 
-  const barChartConfig = {
-    detected: { color: "#9b87f5" },
-    enforced: { color: "#34A853" },
-    removed: { color: "#FF6B6B" },
-    ...(platformDetectionStats.reduce((acc, platform) => {
-      acc[platform.name] = { color: platform.color };
-      return acc;
-    }, {} as Record<string, { color: string }>)),
-  };
+  const barChartConfig = useMemo(() => {
+    return {
+      detected: { color: "#9b87f5" },
+      enforced: { color: "#34A853" },
+      removed: { color: "#FF6B6B" },
+      ...(platformDetectionStats.reduce((acc, platform) => {
+        acc[platform.name] = { color: platform.color };
+        return acc;
+      }, {} as Record<string, { color: string }>)),
+    };
+  }, [platformDetectionStats]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

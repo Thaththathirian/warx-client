@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import ReactApexChart from "react-apexcharts";
@@ -5,8 +6,16 @@ import { ApexOptions } from "apexcharts";
 import { useResizeObserver } from "@/hooks/useResizeObserver";
 import { useAssetStore } from "@/store/assetStore"; // for production
 
+// Define consistent platform colors
 const COLORS = [
-  "#8b5cf6", "#0ea5e9", "#f43f5e", "#f97316", "#10b981", "#eab308"
+  "#9b87f5", // Primary Purple (matches the dashboard color)
+  "#7E69AB", // Secondary Purple
+  "#6E59A5", // Tertiary Purple
+  "#0ea5e9", // Blue
+  "#10b981", // Green
+  "#f43f5e", // Red
+  "#f97316", // Orange
+  "#eab308"  // Yellow
 ];
 
 const PLATFORM_COLORS: Record<string, string> = {
@@ -30,6 +39,7 @@ const PLATFORM_COLORS: Record<string, string> = {
   tumblr: "#36465D",
 };
 
+// Using memoization for color generation
 const getPlatformColor = (platformName: string, index: number): string => {
   const lowerName = platformName.toLowerCase();
 
@@ -52,7 +62,7 @@ const getPlatformColor = (platformName: string, index: number): string => {
   }
 
   // Fallback to predefined colors
-  return COLORS[Math.floor(Math.random() * COLORS.length)];
+  return COLORS[index % COLORS.length];
 };
 
 const generateShade = (hexColor: string, shadeLevel: number): string => {
@@ -80,21 +90,37 @@ const TopPiratedPlatformsDonutChart = () => {
   const { assetDetail } = useAssetStore();
   const [containerRef, dimensions] = useResizeObserver();
 
+  // Early return for missing data
   if (!assetDetail) return null;
 
-  const topPlatforms = assetDetail.count.detected
-    .filter(({ link_count }) => link_count > 0)
-    .sort((a, b) => b.link_count - a.link_count)
-    .slice(0, 5);
+  // Memo the processing of platform data
+  const topPlatforms = React.useMemo(() => {
+    if (!assetDetail?.count?.detected) return [];
+    
+    return assetDetail.count.detected
+      .filter(({ link_count }) => link_count > 0)
+      .sort((a, b) => b.link_count - a.link_count)
+      .slice(0, 5);
+  }, [assetDetail]);
 
-  const platformOccurrences: Record<string, number> = {};
-  const platformColors = topPlatforms.map((platform) => {
-    const baseName = platform.name.toLowerCase();
-    platformOccurrences[baseName] = (platformOccurrences[baseName] || 0) + 1;
-    return getPlatformColor(platform.name, platformOccurrences[baseName] - 1);
-  });
+  // Calculate platform colors with memoization
+  const { series, labels, platformColors } = React.useMemo(() => {
+    const platformOccurrences: Record<string, number> = {};
+    
+    // Calculate series and labels for ApexCharts
+    const series = topPlatforms.map((platform) => platform.link_count);
+    const labels = topPlatforms.map((platform) => platform.name);
+    
+    const platformColors = topPlatforms.map((platform, index) => {
+      const baseName = platform.name.toLowerCase();
+      platformOccurrences[baseName] = (platformOccurrences[baseName] || 0) + 1;
+      return getPlatformColor(platform.name, platformOccurrences[baseName] - 1);
+    });
+    
+    return { series, labels, platformColors };
+  }, [topPlatforms]);
 
-  // Calculate chart height based on container width - similar to DetectionActivityGoogleChart
+  // Calculate chart height based on container width
   const chartHeight = dimensions?.width 
     ? dimensions.width < 480 ? 260 : dimensions.width < 768 ? 280 : 320
     : 320; // Default height
@@ -117,10 +143,6 @@ const TopPiratedPlatformsDonutChart = () => {
     );
   }
 
-  // Calculate series and labels for ApexCharts
-  const series = topPlatforms.map((platform) => platform.link_count);
-  const labels = topPlatforms.map((platform) => platform.name);
-
   // Define the chart options with correct TypeScript types
   const chartOptions: ApexOptions = {
     chart: {
@@ -130,6 +152,11 @@ const TopPiratedPlatformsDonutChart = () => {
       height: chartHeight,
       redrawOnWindowResize: true,
       redrawOnParentResize: true,
+      animations: {
+        enabled: true,
+        easing: 'easeinout',
+        speed: 800,
+      },
       events: {
         dataPointMouseEnter: function (event, chartContext, { dataPointIndex }) {
           const legends = document.querySelectorAll(".apexcharts-legend-series");

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { AssetDetail as AssetDetailComponent } from '@/components/assets/AssetDetail';
@@ -44,80 +44,80 @@ const AssetDetailPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [assetLoaded, setAssetLoaded] = useState(false);
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      return;
-    }
-    
-    // If no ID provided, redirect to assets
+  // Memoize the fetchAsset function to prevent unnecessary recreations
+  const fetchAsset = useCallback(async () => {
     if (!id) {
       navigate('/assets');
       return;
     }
     
-    const fetchAsset = async () => {
-      try {
-        setIsLoading(true);
-        
-        // If no assets loaded, get them first
-        if (assets.length === 0) {
-          await getAssets();
-        }
-        
-        // Find the asset in our current assets list
-        const asset = assets.find(a => a.id.toString() === id);
+    try {
+      setIsLoading(true);
+      
+      // If no assets loaded, get them first
+      if (assets.length === 0) {
+        await getAssets();
+      }
+      
+      // Find the asset in our current assets list
+      const asset = assets.find(a => a.id.toString() === id);
 
-        // If we have the asset, select it
-        if (asset) {
-          selectAsset(asset);
+      // If we have the asset, select it
+      if (asset) {
+        selectAsset(asset);
+        setAssetLoaded(true);
+      } else {
+        // If we couldn't find the asset in the loaded assets, try to get its details directly
+        const assetId = parseInt(id);
+        if (!isNaN(assetId)) {
+          // First create a minimal asset object to prevent null reference errors
+          const minimalAsset = {
+            id: assetId,
+            name: "Loading...",
+            description: "",
+            image: "",
+            torrent_id: null,
+            start_date: "",
+            end_date: "",
+            status: "loading",
+            project_id: 0,
+            created_at: "",
+            updated_at: ""
+          };
+          
+          // Select this minimal asset first to prevent null reference errors
+          selectAsset(minimalAsset);
+          
+          // Then fetch the full details
+          await getAssetDetail(assetId);
           setAssetLoaded(true);
         } else {
-          // If we couldn't find the asset in the loaded assets, try to get its details directly
-          const assetId = parseInt(id);
-          if (!isNaN(assetId)) {
-            // First create a minimal asset object to prevent null reference errors
-            const minimalAsset = {
-              id: assetId,
-              name: "Loading...",
-              description: "",
-              image: "",
-              torrent_id: null,
-              start_date: "",
-              end_date: "",
-              status: "loading",
-              project_id: 0,
-              created_at: "",
-              updated_at: ""
-            };
-            
-            // Select this minimal asset first to prevent null reference errors
-            selectAsset(minimalAsset);
-            
-            // Then fetch the full details
-            await getAssetDetail(assetId);
-            setAssetLoaded(true);
-          } else {
-            toast.error("Invalid asset ID");
-            navigate('/assets');
-          }
+          toast.error("Invalid asset ID");
+          navigate('/assets');
         }
-      } catch (error) {
-        console.error("Error fetching asset:", error);
-        toast.error("Failed to load asset details");
-        navigate('/assets');
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } catch (error) {
+      console.error("Error fetching asset:", error);
+      toast.error("Failed to load asset details");
+      navigate('/assets');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [id, assets, navigate, getAssets, selectAsset, getAssetDetail]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
     
     fetchAsset();
-  }, [id, isAuthenticated, assets, navigate, getAssets, selectAsset, getAssetDetail]);
+  }, [isAuthenticated, fetchAsset]);
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     navigate('/assets');
-  };
+  }, [navigate]);
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     // Reset the error state and try loading again
     if (id) {
       const assetId = parseInt(id);
@@ -125,7 +125,7 @@ const AssetDetailPage = () => {
         getAssetDetail(assetId);
       }
     }
-  };
+  }, [id, getAssetDetail]);
 
   if (!isAuthenticated) return null;
 

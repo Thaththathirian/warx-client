@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useAssetStore, Asset } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatCard from '@/components/dashboard/StatCard';
@@ -27,7 +27,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [activeTab, setActiveTab] = useState<'overview' | 'torrents' | 'links'>('overview');
 
-  const getActivityData = () => {
+  const getActivityData = useCallback(() => {
     if (!assetDetail) return [];
     
     switch (timeframe) {
@@ -55,11 +55,10 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
       default:
         return [];
     }
-  };
+  }, [assetDetail, timeframe]);
 
-  const calculateProgress = () => {
+  const calculateProgress = useCallback(() => {
     if (!assetDetail?.asset?.start_date || !assetDetail?.asset?.end_date) {
-      console.log("Missing date information");
       return 0;
     }
     
@@ -71,23 +70,12 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
       
       // Check for valid dates
       if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-        console.log("Invalid date format");
         return 0;
       }
       
       // Simple calculation based on dates
       const totalDays = (endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
       const daysPassed = (currentDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
-      
-      // Add a quick log to see what's happening
-      console.log("Progress calculation:", { 
-        startDate: startDate.toISOString(), 
-        endDate: endDate.toISOString(),
-        currentDate: currentDate.toISOString(),
-        totalDays, 
-        daysPassed, 
-        percent: Math.round((daysPassed / totalDays) * 100)
-      });
       
       // Handle edge cases
       if (totalDays <= 0) return 0;  // Prevent division by zero
@@ -99,7 +87,10 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
       console.error("Progress calculation error:", error);
       return 0;
     }
-  };
+  }, [assetDetail]);
+
+  // Use memoization for expensive computations
+  const activityData = useMemo(() => getActivityData(), [getActivityData]);
 
   if (isLoadingDetail) {
     return <AssetDetailSkeleton onBack={onBack} />;
@@ -166,10 +157,16 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               >
                 Torrent Data
               </TabsTrigger>
+              <TabsTrigger 
+                value="links" 
+                className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
+              >
+                Links
+              </TabsTrigger>
             </TabsList>
             
             <OverviewTabContent 
-              detectionData={getActivityData()} 
+              detectionData={activityData} 
               timeframe={timeframe} 
               setTimeframe={setTimeframe} 
               colors={COLORS}
@@ -177,7 +174,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
             <TorrentsTabContent />
             <LinksTabContent 
               assetDetail={assetDetail} 
-              detectionData={getActivityData()} 
+              detectionData={activityData} 
               timeframe={timeframe} 
               colors={COLORS}
             />

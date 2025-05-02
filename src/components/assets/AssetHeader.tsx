@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -32,16 +32,6 @@ export function AssetHeader({
       try {
         const calculatedProgress = calculateProgress();
 
-        console.log("Progress calculation in AssetHeader:", {
-          calculatedValue: calculatedProgress,
-          isNaN: isNaN(calculatedProgress),
-          assetData: {
-            startDate: assetDetail.asset.start_date,
-            endDate: assetDetail.asset.end_date,
-            current: new Date().toISOString(),
-          },
-        });
-
         // Ensure the result is a valid number
         if (isNaN(calculatedProgress)) {
           console.error("Invalid progress value (NaN)");
@@ -60,6 +50,34 @@ export function AssetHeader({
       }
     }
   }, [assetDetail, calculateProgress]);
+
+  // Memoize project details to prevent unnecessary re-renders
+  const projectDetails = useMemo(() => {
+    if (!assetDetail?.asset) return null;
+    
+    return (
+      <div className="space-y-2 mb-3 sm:mb-0">
+        <div className="text-muted-foreground">
+          Project ID: {assetDetail.asset.project_id}
+        </div>
+
+        <div className="text-sm">
+          <div>
+            <span className="text-muted-foreground">Start Date: </span>
+            <span>
+              {new Date(assetDetail.asset.start_date).toLocaleDateString()}
+            </span>
+          </div>
+          <div>
+            <span className="text-muted-foreground">End Date: </span>
+            <span>
+              {new Date(assetDetail.asset.end_date).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }, [assetDetail]);
 
   // Add a check to see if assetDetail and assetDetail.asset exist
   if (!assetDetail || !assetDetail.asset) {
@@ -123,34 +141,7 @@ export function AssetHeader({
                 {/* Responsive container for project info and progress indicator */}
                 <div className="mt-4 flex sm:flex-row sm:items-center justify-between">
                   {/* Project details column */}
-                  <div className="space-y-2 mb-3 sm:mb-0">
-                    <div className="text-muted-foreground">
-                      Project ID: {assetDetail.asset.project_id}
-                    </div>
-
-                    <div className="text-sm">
-                      <div>
-                        <span className="text-muted-foreground">
-                          Start Date:{" "}
-                        </span>
-                        <span>
-                          {new Date(
-                            assetDetail.asset.start_date
-                          ).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">
-                          End Date:{" "}
-                        </span>
-                        <span>
-                          {new Date(
-                            assetDetail.asset.end_date
-                          ).toLocaleDateString()}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  {projectDetails}
 
                   {/* Progress circle in its own column */}
                   <div className="flex justify-start sm:justify-end">

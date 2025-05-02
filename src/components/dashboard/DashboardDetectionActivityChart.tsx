@@ -1,18 +1,10 @@
 
-import React from "react";
-import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
-import {
-  BarChart,
-  Bar,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  Legend,
-} from "recharts";
-import { BarChart3 } from "lucide-react";
+import React, { useMemo } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { BarChart3 } from "lucide-react";
+import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface DashboardDetectionActivityChartProps {
   timeframe: "daily" | "weekly" | "monthly";
@@ -42,68 +34,157 @@ const DashboardDetectionActivityChart = ({
   detectionData,
   colors,
 }: DashboardDetectionActivityChartProps) => {
+  // Transform data for ApexCharts
+  const chartSeries = useMemo(() => [
+    {
+      name: "Detected",
+      data: detectionData.map(item => item.detected),
+    },
+    {
+      name: "Enforced",
+      data: detectionData.map(item => item.enforced),
+    },
+    {
+      name: "Removed",
+      data: detectionData.map(item => item.removed),
+    },
+  ], [detectionData]);
+
+  // Format dates for x-axis
+  const categories = useMemo(() => {
+    return detectionData.map(item => {
+      if (timeframe === "daily") {
+        return new Date(item.name).toISOString();
+      }
+      if (timeframe === "monthly") {
+        return `${item.name}-01T00:00:00.000Z`; // Convert YYYY-MM to ISO string
+      }
+      return item.name;
+    });
+  }, [detectionData, timeframe]);
+
+  // Chart options
+  const chartOptions: ApexOptions = useMemo(() => ({
+    chart: {
+      height: 350,
+      type: "area",
+      toolbar: {
+        show: false,
+      },
+      animations: {
+        enabled: true,
+        easing: 'easeinout',
+        speed: 800,
+      },
+      fontFamily: 'inherit',
+    },
+    colors: [colors.detected, colors.enforced, colors.removed],
+    dataLabels: {
+      enabled: false,
+    },
+    stroke: {
+      curve: "smooth",
+      width: 2,
+    },
+    fill: {
+      type: "gradient",
+      gradient: {
+        shadeIntensity: 1,
+        opacityFrom: 0.7,
+        opacityTo: 0.3,
+        stops: [0, 90, 100],
+      },
+    },
+    xaxis: {
+      type: "datetime",
+      categories: categories,
+      labels: {
+        formatter: function(value, timestamp) {
+          return new Date(timestamp).toLocaleDateString('en-US', {
+            month: 'short', 
+            day: 'numeric'
+          });
+        },
+      },
+      axisBorder: {
+        show: false,
+      },
+      axisTicks: {
+        show: false,
+      },
+    },
+    yaxis: {
+      labels: {
+        formatter: function(val) {
+          return val.toFixed(0);
+        },
+      },
+    },
+    tooltip: {
+      x: {
+        format: "dd MMM yyyy",
+      },
+      y: {
+        formatter: function(value) {
+          return value.toString();
+        }
+      },
+      theme: "light",
+    },
+    grid: {
+      borderColor: "#f1f1f1",
+      xaxis: {
+        lines: {
+          show: false,
+        },
+      },
+      yaxis: {
+        lines: {
+          show: true,
+        },
+      },
+    },
+    legend: {
+      position: "top",
+      horizontalAlign: "right",
+    },
+  }), [categories, colors]);
+
   return (
-    <div>
-      <div className="flex sm:flex-row flex-col gap-5 items-center justify-between pb-2">
-        <div className="flex items-center">
-          <BarChart3 className="mr-2 h-5 w-5 text-indigo-500" />
-          <h3 className="text-lg font-medium">Detection Activity</h3>
+    <Card>
+      <CardHeader className="pb-2">
+        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+          <div className="flex items-center">
+            <BarChart3 className="mr-2 h-5 w-5 text-indigo-500" />
+            <CardTitle className="text-lg font-medium">Detection Activity</CardTitle>
+          </div>
+          
+          {/* Timeframe selector */}
+          <ToggleGroup
+            type="single"
+            value={timeframe}
+            onValueChange={value =>
+              value && setTimeframe(value as "daily" | "weekly" | "monthly")
+            }
+            className="justify-end"
+          >
+            <ToggleGroupItem value="daily" size="sm" className="text-xs">Daily</ToggleGroupItem>
+            <ToggleGroupItem value="weekly" size="sm" className="text-xs">Weekly</ToggleGroupItem>
+            <ToggleGroupItem value="monthly" size="sm" className="text-xs">Monthly</ToggleGroupItem>
+          </ToggleGroup>
         </div>
-        {/* Timeframe selector */}
-        <ToggleGroup
-          type="single"
-          defaultValue={timeframe}
-          value={timeframe}
-          onValueChange={value =>
-            value && setTimeframe(value as "daily" | "weekly" | "monthly")
-          }
-          className="justify-end"
-        >
-          <ToggleGroupItem value="daily" size="sm" className="text-xs">Daily</ToggleGroupItem>
-          <ToggleGroupItem value="weekly" size="sm" className="text-xs">Weekly</ToggleGroupItem>
-          <ToggleGroupItem value="monthly" size="sm" className="text-xs">Monthly</ToggleGroupItem>
-        </ToggleGroup>
-      </div>
-      <div className="h-[330px] w-full overflow-hidden">
-        <ChartContainer
-          config={{
-            detected: { color: colors.detected },
-            enforced: { color: colors.enforced },
-            removed: { color: colors.removed },
-          }}
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={detectionData}
-              margin={{ top: 20, right: 40, left: 0, bottom: 30 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-              <XAxis
-                dataKey="name"
-                fontSize={11}
-                angle={-45}
-                textAnchor="end"
-                height={70}
-                tick={{ fill: "#888" }}
-                stroke="#e0e0e0"
-                label={{ value: detectionLabels[timeframe], position: "insideBottom", offset: -10 }}
-              />
-              <YAxis 
-                fontSize={12} 
-                tick={{ fill: "#888" }}
-                stroke="#e0e0e0"
-              />
-              <Tooltip content={<ChartTooltipContent />} 
-                  cursor={{ fill: "rgba(0, 0, 0, 0.05)" }} />
-              <Legend verticalAlign="top" height={40} />
-              <Bar dataKey="detected" name="Detected" stackId="a" fill={colors.detected} />
-              <Bar dataKey="enforced" name="Enforced" stackId="a" fill={colors.enforced} />
-              <Bar dataKey="removed" name="Removed" stackId="a" fill={colors.removed} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartContainer>
-      </div>
-    </div>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="h-[330px] w-full overflow-hidden">
+          <ReactApexChart 
+            options={chartOptions} 
+            series={chartSeries} 
+            type="area" 
+            height={330} 
+          />
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 
