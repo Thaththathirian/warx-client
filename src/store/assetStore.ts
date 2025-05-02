@@ -156,9 +156,11 @@ interface AssetState {
   totalAssets: number;
   currentPage: number;
   totalPages: number;
+  detailsLoaded: Record<number, boolean>; // Track which asset details are loaded
   getAssets: (page?: number, limit?: number) => Promise<void>;
   selectAsset: (asset: Asset | null) => void;
-  getAssetDetail: (id: number) => Promise<void>;
+  getAssetDetail: (id: number) => Promise<AssetDetail | null>;
+  processAssetsData: () => { platformStats: any[], detectionData: any[] };
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -174,6 +176,7 @@ export const useAssetStore = create<AssetState>()(
     totalAssets: 0,
     currentPage: 1,
     totalPages: 1,
+    detailsLoaded: {},
 
     getAssets: async (page = 1, limit = 10) => {
       set({ isLoading: true, error: null });
@@ -184,7 +187,7 @@ export const useAssetStore = create<AssetState>()(
         });
         
         if (response.status === 200) {
-          const data: AssetResponse = response.data;
+          const data = response.data;
           set({
             assets: data.assets,
             totalAssets: data.total,
@@ -214,20 +217,38 @@ export const useAssetStore = create<AssetState>()(
     },
 
     getAssetDetail: async (id: number) => {
+      // Check if we already have this asset detail cached
+      const existingAssets = get().assets;
+      const existingAsset = existingAssets.find(a => a.id === id && a._detail);
+      const detailsLoaded = get().detailsLoaded;
+      
+      if (existingAsset && existingAsset._detail) {
+        // Use cached data
+        set({
+          assetDetail: existingAsset._detail,
+          isLoadingDetail: false
+        });
+        return existingAsset._detail;
+      }
+
+      // If we're already loading this asset's details, don't fetch again
+      if (detailsLoaded[id]) {
+        const asset = existingAssets.find(a => a.id === id);
+        if (asset?._detail) {
+          return asset._detail;
+        }
+        return null;
+      }
+
       set({ isLoadingDetail: true, error: null });
       try {
-        // Check if we already have this asset detail cached
-        const existingAssets = get().assets;
-        const existingAsset = existingAssets.find(a => a.id === id && a._detail);
-        
-        if (existingAsset && existingAsset._detail) {
-          // Use cached data
-          set({
-            assetDetail: existingAsset._detail,
-            isLoadingDetail: false
-          });
-          return;
-        }
+        // Mark this asset as being loaded to prevent duplicate requests
+        set(state => ({
+          detailsLoaded: {
+            ...state.detailsLoaded,
+            [id]: true
+          }
+        }));
         
         const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
           withCredentials: true
@@ -251,8 +272,11 @@ export const useAssetStore = create<AssetState>()(
             assets: updatedAssets,
             isLoadingDetail: false
           });
+          
+          return detailData;
         } else {
           set({ isLoadingDetail: false, error: 'Failed to fetch asset details' });
+          return null;
         }
       } catch (error: any) {
         set({
@@ -260,7 +284,66 @@ export const useAssetStore = create<AssetState>()(
           error: error.response?.data?.message || 'Failed to fetch asset details'
         });
         toast.error(error.response?.data?.message || 'Failed to fetch asset details');
+        return null;
       }
+    },
+
+    // Process data for all assets (used by dashboard)
+    processAssetsData: () => {
+      const assets = get().assets;
+      
+      // Return empty data if assets aren't loaded yet
+      if (!assets || assets.length === 0) {
+        return {
+          platformStats: [],
+          detectionData: []
+        };
+      }
+
+      // For platform distribution statistics
+      const platformCounts: Record<string, { count: number; color: string }> = {};
+      
+      // Return early with empty state if no details are loaded
+      const assetsWithDetails = assets.filter(asset => asset._detail);
+      if (assetsWithDetails.length === 0) {
+        return {
+          platformStats: [],
+          detectionData: []
+        };
+      }
+
+      // Process the data for platform stats (limit processing to assets with loaded details)
+      assetsWithDetails.forEach(asset => {
+        const assetDetail = asset._detail;
+        if (!assetDetail) return;
+        
+        // Process detected platforms
+        if (assetDetail.count?.detected) {
+          assetDetail.count.detected.forEach(platform => {
+            const platformName = platform.name;
+            if (!platformCounts[platformName]) {
+              const platformColor = platform.color_code || "#999999";
+              platformCounts[platformName] = { count: 0, color: platformColor };
+            }
+            platformCounts[platformName].count += platform.link_count;
+          });
+        }
+      });
+      
+      // Format platform stats for pie chart
+      const platformStats = Object.entries(platformCounts)
+        .map(([name, data]) => ({
+          name,
+          value: data.count,
+          color: data.color
+        }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 5); // Limit to top 5 platforms for better performance
+      
+      return {
+        platformStats,
+        detectionData: [] // This would be populated with timeline data from assets
+      };
     }
   }))
 );

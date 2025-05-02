@@ -2,26 +2,47 @@
 import React, { useEffect, useState } from "react";
 import { useAssetStore } from "@/store/assetStore";
 import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const PlatformDistributionSummary = () => {
-  const { assets, assetDetail, getAssetDetail } = useAssetStore();
+  const { assets } = useAssetStore();
   const [platformSummary, setPlatformSummary] = useState<Array<{ name: string; color_code: string; link_count: number }>>([]);
   const [isLoading, setIsLoading] = useState(true);
   
   useEffect(() => {
-    // Calculate overall counts from all assets
-    const loadPlatformData = async () => {
-      if (!assets || assets.length === 0) return;
-      
+    if (!assets || assets.length === 0) {
+      setIsLoading(false);
+      return;
+    }
+    
+    // Calculate platform summary without loading each asset's details separately
+    const calculatePlatformSummary = () => {
       setIsLoading(true);
+      
+      // Use only assets that already have details loaded
+      const assetsWithDetails = assets.filter(asset => asset._detail);
+      
+      if (assetsWithDetails.length === 0) {
+        setPlatformSummary([]);
+        setIsLoading(false);
+        return;
+      }
+      
       const platformCounts: Record<string, { count: number, color_code: string }> = {};
       
-      // Loop through all assets and aggregate platform counts
-      for (const asset of assets) {
-        await getAssetDetail(asset.id);
+      // Process chunk by chunk to prevent UI freezing
+      const CHUNK_SIZE = 5;
+      const processChunk = (startIdx: number) => {
+        const endIdx = Math.min(startIdx + CHUNK_SIZE, assetsWithDetails.length);
+        const chunk = assetsWithDetails.slice(startIdx, endIdx);
         
-        if (assetDetail?.count?.detected) {
-          assetDetail.count.detected.forEach(platform => {
+        chunk.forEach(asset => {
+          const assetDetail = asset._detail;
+          if (!assetDetail?.count?.detected) return;
+          
+          // Only process top detected platforms for performance
+          const topPlatforms = assetDetail.count.detected.slice(0, 8);
+          topPlatforms.forEach(platform => {
             if (!platformCounts[platform.name]) {
               platformCounts[platform.name] = { 
                 count: 0, 
@@ -30,22 +51,43 @@ const PlatformDistributionSummary = () => {
             }
             platformCounts[platform.name].count += platform.link_count;
           });
+        });
+        
+        if (endIdx < assetsWithDetails.length) {
+          // Process next chunk
+          setTimeout(() => processChunk(endIdx), 0);
+        } else {
+          // All chunks processed, update state
+          finalizeSummary();
         }
+      };
+      
+      const finalizeSummary = () => {
+        // Convert to array format and sort by count
+        const summary = Object.entries(platformCounts)
+          .map(([name, data]) => ({
+            name,
+            color_code: data.color_code,
+            link_count: data.count
+          }))
+          .sort((a, b) => b.link_count - a.link_count)
+          .slice(0, 8); // Limit to top 8 platforms
+        
+        setPlatformSummary(summary);
+        setIsLoading(false);
+      };
+      
+      // Start processing chunks
+      if (assetsWithDetails.length > 0) {
+        processChunk(0);
+      } else {
+        setIsLoading(false);
       }
-      
-      // Convert to array format expected by the component
-      const summary = Object.entries(platformCounts).map(([name, data]) => ({
-        name,
-        color_code: data.color_code,
-        link_count: data.count
-      })).sort((a, b) => b.link_count - a.link_count);
-      
-      setPlatformSummary(summary);
-      setIsLoading(false);
     };
     
-    loadPlatformData();
-  }, [assets, assetDetail, getAssetDetail]);
+    // Use setTimeout to defer processing after the main UI renders
+    setTimeout(calculatePlatformSummary, 100);
+  }, [assets]);
   
   // Determine responsive grid columns based on platform count
   const gridCols = platformSummary.length <= 4 ? 
@@ -53,7 +95,20 @@ const PlatformDistributionSummary = () => {
     "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
 
   if (isLoading) {
-    return <div className="animate-pulse flex space-x-4">Loading platform data...</div>;
+    return (
+      <div>
+        <div className="font-semibold text-base mb-3">Social Media Platform Distribution</div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[1, 2, 3, 4].map(i => (
+            <Skeleton key={i} className="h-20 w-full" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (platformSummary.length === 0) {
+    return <div className="text-center py-4 text-gray-500">No platform data available</div>;
   }
 
   return (

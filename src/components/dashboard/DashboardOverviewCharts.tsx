@@ -6,6 +6,7 @@ import { ChartContainer } from "@/components/ui/chart";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Component that renders pie and bar charts for platform distribution
 const DashboardOverviewCharts = () => {
@@ -13,6 +14,7 @@ const DashboardOverviewCharts = () => {
   const [platformStats, setPlatformStats] = useState<any[]>([]);
   const [platformDetectionStats, setPlatformDetectionStats] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!assets || assets.length === 0) {
@@ -22,113 +24,151 @@ const DashboardOverviewCharts = () => {
 
     // Process assets data in a batch rather than sequentially
     const loadPlatformData = () => {
-      setIsLoading(true);
-      
-      // To store platform counts
-      const platformCounts: Record<string, { count: number; color: string }> = {};
-      const platformDetectionCounts: Record<string, { 
-        detected: number;
-        enforced: number; 
-        removed: number;
-        color: string;
-      }> = {};
-
-      // Process each asset's detection data (without loading details for each one)
-      assets.forEach(asset => {
-        // Use the already loaded asset details from the store
-        const assetDetail = asset._detail;
-        if (!assetDetail) return;
+      try {
+        setIsLoading(true);
+        setError(null);
         
-        // Process detected platforms
-        if (assetDetail.count?.detected) {
-          assetDetail.count.detected.forEach(platform => {
-            const platformName = platform.name;
+        // To store platform counts
+        const platformCounts: Record<string, { count: number; color: string }> = {};
+        const platformDetectionCounts: Record<string, { 
+          detected: number;
+          enforced: number; 
+          removed: number;
+          color: string;
+        }> = {};
+
+        // Only process assets that have details loaded
+        const assetsWithDetails = assets.filter(asset => asset._detail);
+        
+        // Process asset data in chunks to prevent browser freeze
+        const CHUNK_SIZE = 5;
+        const processChunk = (startIdx: number) => {
+          const endIdx = Math.min(startIdx + CHUNK_SIZE, assetsWithDetails.length);
+          const chunk = assetsWithDetails.slice(startIdx, endIdx);
+          
+          chunk.forEach(asset => {
+            const assetDetail = asset._detail;
+            if (!assetDetail) return;
             
-            // Update platform counts
-            if (!platformCounts[platformName]) {
-              // Get platform color from PLATFORMS object or use a default
-              const platformColor = PLATFORMS[platformName]?.color || "#999999";
-              platformCounts[platformName] = { count: 0, color: platformColor };
-            }
-            platformCounts[platformName].count += platform.link_count;
+            // Process detected platforms
+            if (assetDetail.count?.detected) {
+              // Limit to top platforms to improve performance
+              const topPlatforms = assetDetail.count.detected.slice(0, 10);
+              topPlatforms.forEach(platform => {
+                const platformName = platform.name;
+                
+                // Update platform counts
+                if (!platformCounts[platformName]) {
+                  // Get platform color from PLATFORMS object or use a default
+                  const platformColor = PLATFORMS[platformName]?.color || "#999999";
+                  platformCounts[platformName] = { count: 0, color: platformColor };
+                }
+                platformCounts[platformName].count += platform.link_count;
 
-            // Update platform detection stats
-            if (!platformDetectionCounts[platformName]) {
-              const platformColor = PLATFORMS[platformName]?.color || "#999999";
-              platformDetectionCounts[platformName] = { 
-                detected: 0, 
-                enforced: 0, 
-                removed: 0,
-                color: platformColor 
-              };
+                // Update platform detection stats
+                if (!platformDetectionCounts[platformName]) {
+                  const platformColor = PLATFORMS[platformName]?.color || "#999999";
+                  platformDetectionCounts[platformName] = { 
+                    detected: 0, 
+                    enforced: 0, 
+                    removed: 0,
+                    color: platformColor 
+                  };
+                }
+                // Add detection count
+                platformDetectionCounts[platformName].detected += platform.link_count;
+              });
             }
-            // Add detection count
-            platformDetectionCounts[platformName].detected += platform.link_count;
+
+            // Add enforcement data
+            if (assetDetail.count?.enforced) {
+              // Limit to top platforms
+              const topPlatforms = assetDetail.count.enforced.slice(0, 10);
+              topPlatforms.forEach(platform => {
+                const platformName = platform.name;
+                if (!platformDetectionCounts[platformName]) {
+                  const platformColor = PLATFORMS[platformName]?.color || "#999999";
+                  platformDetectionCounts[platformName] = { 
+                    detected: 0, 
+                    enforced: 0, 
+                    removed: 0, 
+                    color: platformColor 
+                  };
+                }
+                platformDetectionCounts[platformName].enforced += platform.link_count;
+              });
+            }
+
+            // Add removal data
+            if (assetDetail.count?.removed) {
+              // Limit to top platforms
+              const topPlatforms = assetDetail.count.removed.slice(0, 10);
+              topPlatforms.forEach(platform => {
+                const platformName = platform.name;
+                if (!platformDetectionCounts[platformName]) {
+                  const platformColor = PLATFORMS[platformName]?.color || "#999999";
+                  platformDetectionCounts[platformName] = { 
+                    detected: 0, 
+                    enforced: 0, 
+                    removed: 0, 
+                    color: platformColor 
+                  };
+                }
+                platformDetectionCounts[platformName].removed += platform.link_count;
+              });
+            }
           });
+
+          if (endIdx < assetsWithDetails.length) {
+            // Process next chunk
+            setTimeout(() => processChunk(endIdx), 0);
+          } else {
+            // All chunks processed, update state
+            finishProcessing();
+          }
+        };
+
+        const finishProcessing = () => {
+          // Format data for pie chart
+          const formattedPlatformStats = Object.entries(platformCounts)
+            .map(([name, data]) => ({
+              name,
+              value: data.count,
+              color: data.color,
+              icon: getPlatformIcon(name)
+            }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 5); // Limit to top 5 platforms for better performance
+
+          setPlatformStats(formattedPlatformStats);
+
+          // Format data for bar chart
+          const formattedDetectionStats = Object.entries(platformDetectionCounts)
+            .map(([name, data]) => ({
+              name,
+              detected: data.detected,
+              enforced: data.enforced,
+              removed: data.removed,
+              color: data.color
+            }))
+            .sort((a, b) => b.detected - a.detected)
+            .slice(0, 4); // Top 4 platforms
+
+          setPlatformDetectionStats(formattedDetectionStats);
+          setIsLoading(false);
+        };
+
+        // Start processing in chunks
+        if (assetsWithDetails.length > 0) {
+          processChunk(0);
+        } else {
+          setIsLoading(false);
         }
-
-        // Add enforcement data
-        if (assetDetail.count?.enforced) {
-          assetDetail.count.enforced.forEach(platform => {
-            const platformName = platform.name;
-            if (!platformDetectionCounts[platformName]) {
-              const platformColor = PLATFORMS[platformName]?.color || "#999999";
-              platformDetectionCounts[platformName] = { 
-                detected: 0, 
-                enforced: 0, 
-                removed: 0, 
-                color: platformColor 
-              };
-            }
-            platformDetectionCounts[platformName].enforced += platform.link_count;
-          });
-        }
-
-        // Add removal data
-        if (assetDetail.count?.removed) {
-          assetDetail.count.removed.forEach(platform => {
-            const platformName = platform.name;
-            if (!platformDetectionCounts[platformName]) {
-              const platformColor = PLATFORMS[platformName]?.color || "#999999";
-              platformDetectionCounts[platformName] = { 
-                detected: 0, 
-                enforced: 0, 
-                removed: 0, 
-                color: platformColor 
-              };
-            }
-            platformDetectionCounts[platformName].removed += platform.link_count;
-          });
-        }
-      });
-
-      // Format data for pie chart
-      const formattedPlatformStats = Object.entries(platformCounts)
-        .map(([name, data]) => ({
-          name,
-          value: data.count,
-          color: data.color,
-          icon: getPlatformIcon(name)
-        }))
-        .sort((a, b) => b.value - a.value)
-        .slice(0, 7); // Limit to top 7 platforms for better performance
-
-      setPlatformStats(formattedPlatformStats);
-
-      // Format data for bar chart
-      const formattedDetectionStats = Object.entries(platformDetectionCounts)
-        .map(([name, data]) => ({
-          name,
-          detected: data.detected,
-          enforced: data.enforced,
-          removed: data.removed,
-          color: data.color
-        }))
-        .sort((a, b) => b.detected - a.detected)
-        .slice(0, 5); // Top 5 platforms
-
-      setPlatformDetectionStats(formattedDetectionStats);
-      setIsLoading(false);
+      } catch (e) {
+        console.error("Error processing platform data:", e);
+        setError("Failed to load chart data");
+        setIsLoading(false);
+      }
     };
 
     // Use setTimeout to defer chart processing after the main UI renders
@@ -164,6 +204,16 @@ const DashboardOverviewCharts = () => {
             </CardContent>
           </Card>
         ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="h-full p-6 flex items-center justify-center">
+          <p className="text-red-500">{error}</p>
+        </Card>
       </div>
     );
   }

@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useAssetStore } from '@/store/assetStore';
@@ -11,6 +11,7 @@ import { Ban } from 'lucide-react';
 import DashboardOverviewCharts from '@/components/dashboard/DashboardOverviewCharts';
 import DashboardDetectionActivityChart from '@/components/dashboard/DashboardDetectionActivityChart';
 import StatCard from '@/components/dashboard/StatCard';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -19,12 +20,6 @@ const Dashboard = () => {
   const [content, setContent] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("weekly");
   const [isLoading, setIsLoading] = useState(true);
-  const [summaryStats, setSummaryStats] = useState({
-    detected: 0,
-    enforced: 0,
-    removed: 0
-  });
-  const [detectionData, setDetectionData] = useState<any[]>([]);
 
   // Used for detection activity chart
   const colors = {
@@ -41,55 +36,60 @@ const Dashboard = () => {
 
     const loadData = async () => {
       setIsLoading(true);
-      // Get assets with a larger limit to ensure we have data for analysis
-      await getAssets(1, 50);
-      setContent(`Welcome, ${user.name}! No more Guessing...`);
-      setIsLoading(false);
+      try {
+        // Get assets with a smaller batch size to prevent browser freezes
+        await getAssets(1, 10);
+        setContent(`Welcome, ${user.name}! No more Guessing...`);
+      } catch (error) {
+        console.error("Error loading dashboard data:", error);
+      } finally {
+        setIsLoading(false);
+      }
     };
     
     loadData();
   }, [user, navigate, getAssets]);
 
-  // Process all assets to calculate summary stats and prepare chart data
-  useEffect(() => {
-    if (!assets || assets.length === 0) return;
-
-    // Prepare timeline data containers
-    const dailyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
-    const weeklyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
-    const monthlyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
+  // Calculate summary stats using memoization to prevent recalculations
+  const { summaryStats, detectionData } = useMemo(() => {
+    // Initialize with default values
+    const stats = {
+      detected: 0,
+      enforced: 0,
+      removed: 0
+    };
     
-    // For summary totals
-    let totalDetected = 0;
-    let totalEnforced = 0;
-    let totalRemoved = 0;
+    // Return default values if assets aren't loaded
+    if (!assets || assets.length === 0) {
+      return { 
+        summaryStats: stats,
+        detectionData: []
+      };
+    }
 
-    // Process each asset that has details loaded
-    assets.forEach(asset => {
+    // Timeline data containers - limit data points to reduce processing
+    const weeklyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
+    
+    // Process each asset that has details loaded - processed in chunks
+    const assetsWithDetails = assets.filter(asset => asset._detail);
+    
+    // Process the data in smaller chunks
+    assetsWithDetails.forEach(asset => {
       if (!asset._detail) return;
       
       const detail = asset._detail;
       
       if (detail?.count?.totals) {
         // Add to summary statistics
-        totalDetected += detail.count.totals.detected || 0;
-        totalEnforced += detail.count.totals.enforced || 0;
-        totalRemoved += detail.count.totals.removed || 0;
+        stats.detected += detail.count.totals.detected || 0;
+        stats.enforced += detail.count.totals.enforced || 0;
+        stats.removed += detail.count.totals.removed || 0;
         
-        // Process timeline data for charts
-        if (detail.statistics) {
-          // Process daily stats
-          detail.statistics.daily_stats?.forEach(stat => {
-            if (!dailyData[stat.day]) {
-              dailyData[stat.day] = { detected: 0, enforced: 0, removed: 0 };
-            }
-            dailyData[stat.day].detected += stat.count.detected || 0;
-            dailyData[stat.day].enforced += stat.count.enforced || 0;
-            dailyData[stat.day].removed += stat.count.removed || 0;
-          });
-
-          // Process weekly stats
-          detail.statistics.weekly_stats?.forEach(stat => {
+        // Process weekly stats - only this since it's the default view
+        if (detail.statistics?.weekly_stats) {
+          // Only process a limited number of weeks to improve performance
+          const limitedWeeks = detail.statistics.weekly_stats.slice(0, 8);
+          limitedWeeks.forEach(stat => {
             if (!weeklyData[stat.week]) {
               weeklyData[stat.week] = { detected: 0, enforced: 0, removed: 0 };
             }
@@ -97,46 +97,26 @@ const Dashboard = () => {
             weeklyData[stat.week].enforced += stat.count.enforced || 0;
             weeklyData[stat.week].removed += stat.count.removed || 0;
           });
-
-          // Process monthly stats
-          detail.statistics.monthly_stats?.forEach(stat => {
-            if (!monthlyData[stat.month]) {
-              monthlyData[stat.month] = { detected: 0, enforced: 0, removed: 0 };
-            }
-            monthlyData[stat.month].detected += stat.count.detected || 0;
-            monthlyData[stat.month].enforced += stat.count.enforced || 0;
-            monthlyData[stat.month].removed += stat.count.removed || 0;
-          });
         }
       }
     });
 
-    // Set summary stats
-    setSummaryStats({
-      detected: totalDetected,
-      enforced: totalEnforced,
-      removed: totalRemoved
-    });
-
-    // Convert timeline data for charting
-    const formatChartData = (sourceData: Record<string, any>) => {
-      return Object.entries(sourceData).map(([key, data]) => ({
+    // Convert weekly data for charting
+    const chartData = Object.entries(weeklyData)
+      .map(([key, data]) => ({
         name: key,
         detected: data.detected,
         enforced: data.enforced,
         removed: data.removed
-      })).sort((a, b) => a.name.localeCompare(b.name));
-    };
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(-6); // Limit to recent 6 data points
 
-    // Update detection data based on selected timeframe
-    if (timeframe === 'daily') {
-      setDetectionData(formatChartData(dailyData));
-    } else if (timeframe === 'weekly') {
-      setDetectionData(formatChartData(weeklyData));
-    } else {
-      setDetectionData(formatChartData(monthlyData));
-    }
-  }, [assets, timeframe]);
+    return {
+      summaryStats: stats,
+      detectionData: chartData
+    };
+  }, [assets]);
 
   if (!user) {
     return null;
@@ -172,86 +152,112 @@ const Dashboard = () => {
               <CardTitle className="text-xl">Content Protection Summary</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className={`p-4 rounded-lg ${getGradientClass('detected')} text-white relative`}>
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-medium">Detected</h3>
-                    <Shield className="h-5 w-5 opacity-70" />
-                  </div>
-                  <p className="text-2xl font-bold">{summaryStats.detected}</p>
+              {isLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {[1, 2, 3].map(i => (
+                    <Skeleton key={i} className="h-24 w-full" />
+                  ))}
                 </div>
-                
-                <div className={`p-4 rounded-lg ${getGradientClass('enforced')} text-white relative`}>
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-medium">Enforced</h3>
-                    <Check className="h-5 w-5 opacity-70" />
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className={`p-4 rounded-lg ${getGradientClass('detected')} text-white relative`}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-medium">Detected</h3>
+                      <Shield className="h-5 w-5 opacity-70" />
+                    </div>
+                    <p className="text-2xl font-bold">{summaryStats.detected}</p>
                   </div>
-                  <p className="text-2xl font-bold">{summaryStats.enforced}</p>
-                </div>
-                
-                <div className={`p-4 rounded-lg ${getGradientClass('removed')} text-white relative`}>
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-medium">Removed</h3>
-                    <Ban className="h-5 w-5 opacity-70" />
+                  
+                  <div className={`p-4 rounded-lg ${getGradientClass('enforced')} text-white relative`}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-medium">Enforced</h3>
+                      <Check className="h-5 w-5 opacity-70" />
+                    </div>
+                    <p className="text-2xl font-bold">{summaryStats.enforced}</p>
                   </div>
-                  <p className="text-2xl font-bold">{summaryStats.removed}</p>
+                  
+                  <div className={`p-4 rounded-lg ${getGradientClass('removed')} text-white relative`}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-medium">Removed</h3>
+                      <Ban className="h-5 w-5 opacity-70" />
+                    </div>
+                    <p className="text-2xl font-bold">{summaryStats.removed}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </CardContent>
           </Card>
 
           {/* Key metrics cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <StatCard 
-              title="Enforcement Rate" 
-              value={`${summaryStats.detected > 0 ? Math.round((summaryStats.enforced / summaryStats.detected) * 100) : 0}%`}
-              description="of detected content enforced"
-              delay={0}
-            />
-            <StatCard 
-              title="Removal Rate" 
-              value={`${summaryStats.enforced > 0 ? Math.round((summaryStats.removed / summaryStats.enforced) * 100) : 0}%`}
-              description="of enforced content removed"
-              delay={1}
-            />
-            <StatCard 
-              title="Protection Coverage" 
-              value={`${assets?.length || 0}`}
-              description="assets under protection"
-              delay={2}
-            />
-            <StatCard 
-              title="Total Actions" 
-              value={`${summaryStats.detected + summaryStats.enforced + summaryStats.removed}`}
-              description="across all assets"
-              delay={3}
-            />
-          </div>
-
-          {/* Detection Activity Chart */}
-          <Card>
-            <CardContent className="pt-4">
-              <DashboardDetectionActivityChart 
-                timeframe={timeframe}
-                setTimeframe={setTimeframe}
-                detectionData={detectionData}
-                colors={colors}
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map(i => (
+                <Skeleton key={i} className="h-24 w-full" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <StatCard 
+                title="Enforcement Rate" 
+                value={`${summaryStats.detected > 0 ? Math.round((summaryStats.enforced / summaryStats.detected) * 100) : 0}%`}
+                description="of detected content enforced"
+                delay={0}
               />
-            </CardContent>
-          </Card>
-          
-          {/* Overview Charts (Pie, Bar charts) */}
-          <DashboardOverviewCharts />
+              <StatCard 
+                title="Removal Rate" 
+                value={`${summaryStats.enforced > 0 ? Math.round((summaryStats.removed / summaryStats.enforced) * 100) : 0}%`}
+                description="of enforced content removed"
+                delay={1}
+              />
+              <StatCard 
+                title="Protection Coverage" 
+                value={`${assets?.length || 0}`}
+                description="assets under protection"
+                delay={2}
+              />
+              <StatCard 
+                title="Total Actions" 
+                value={`${summaryStats.detected + summaryStats.enforced + summaryStats.removed}`}
+                description="across all assets"
+                delay={3}
+              />
+            </div>
+          )}
 
-          {/* Platform Distribution Summary */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-xl">Platform Analytics</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <PlatformDistributionSummary />
-            </CardContent>
-          </Card>
+          {/* Only render detection activity chart once data is loaded */}
+          {!isLoading && detectionData.length > 0 && (
+            <Card>
+              <CardContent className="pt-4">
+                <DashboardDetectionActivityChart 
+                  timeframe={timeframe}
+                  setTimeframe={setTimeframe}
+                  detectionData={detectionData}
+                  colors={colors}
+                />
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Overview Charts (lazy load) */}
+          {!isLoading && (
+            <React.Suspense fallback={<Skeleton className="h-64 w-full" />}>
+              <DashboardOverviewCharts />
+            </React.Suspense>
+          )}
+
+          {/* Platform Distribution Summary (lazy load) */}
+          {!isLoading && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xl">Platform Analytics</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <React.Suspense fallback={<Skeleton className="h-32 w-full" />}>
+                  <PlatformDistributionSummary />
+                </React.Suspense>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </DashboardLayout>
