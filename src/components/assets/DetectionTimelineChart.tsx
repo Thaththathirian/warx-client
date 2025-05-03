@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Globe } from "lucide-react";
@@ -33,6 +32,7 @@ const DetectionTimelineChart = ({
   const [containerRef, dimensions] = useResizeObserver();
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [processedData, setProcessedData] = useState<any[]>([]);
 
   useEffect(() => {
     if (dimensions) {
@@ -40,29 +40,74 @@ const DetectionTimelineChart = ({
     }
   }, [dimensions]);
 
+  // Process data when timeframe or detectionData changes
   useEffect(() => {
+    // Ensure data is valid and properly formatted
+    const processData = () => {
+      if (!detectionData || detectionData.length === 0) {
+        setProcessedData([]);
+        return;
+      }
+
+      const processed = detectionData.map(item => {
+        // Create a valid date object or format for display
+        let formattedDate = item.name;
+        
+        if (timeframe === "daily" && /^\d{4}-\d{2}-\d{2}$/.test(item.name)) {
+          // Keep the original date string but ensure it's valid
+          formattedDate = item.name;
+        } else if (timeframe === "monthly" && /^\d{4}-\d{2}$/.test(item.name)) {
+          // Add day for monthly data to make it a valid date
+          formattedDate = `${item.name}-01`;
+        }
+        
+        return {
+          ...item,
+          originalName: item.name,
+          name: formattedDate
+        };
+      });
+      
+      setProcessedData(processed);
+    };
+
     // Simulate loading state when data or timeframe changes
     setIsLoading(true);
     const timer = setTimeout(() => {
+      processData();
       setIsLoading(false);
     }, 500);
+    
     return () => clearTimeout(timer);
   }, [detectionData, timeframe]);
 
   // Format X-axis labels based on timeframe
   const formatXAxis = (value: string) => {
-    if (timeframe === "daily") {
-      return new Date(value).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-    } else if (timeframe === "monthly") {
-      return new Date(value + "-01").toLocaleDateString(
-        "en-US",
-        { month: "short", year: "2-digit" }
-      );
+    try {
+      if (timeframe === "daily") {
+        return new Date(value).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        });
+      } else if (timeframe === "monthly") {
+        if (value.includes('-01')) {
+          return new Date(value).toLocaleDateString("en-US", { 
+            month: "short", 
+            year: "2-digit" 
+          });
+        } else {
+          // If it's just YYYY-MM format
+          return new Date(value + "-01").toLocaleDateString("en-US", { 
+            month: "short", 
+            year: "2-digit" 
+          });
+        }
+      }
+      return value;
+    } catch (error) {
+      console.error("Error formatting date:", value, error);
+      return value;
     }
-    return value;
   };
 
   return (
@@ -96,7 +141,7 @@ const DetectionTimelineChart = ({
             <div className="w-full h-full flex items-center justify-center">
               <Skeleton className="w-full h-full rounded" />
             </div>
-          ) : detectionData.length > 0 ? (
+          ) : processedData.length > 0 ? (
             <ChartContainer
               config={{
                 detected: { color: colors.detected },
@@ -106,7 +151,7 @@ const DetectionTimelineChart = ({
             >
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
-                  data={detectionData}
+                  data={processedData}
                   margin={{ 
                     top: 10, 
                     right: 10, 

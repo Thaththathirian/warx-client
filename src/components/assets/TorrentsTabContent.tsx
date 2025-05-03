@@ -10,6 +10,7 @@ import IspDistributionChart from './IspDistributionChart';
 import TorrentClientChart from './TorrentClientChart';
 import PaginatedLatestPeersTable from './PaginatedLatestPeersTable';
 import { useAssetStore } from '@/store/assetStore';
+import RadialProgressChart from './RadialProgressChart';
 
 const TorrentsTabContent = () => {
   const { assetDetail } = useAssetStore();
@@ -27,6 +28,12 @@ const TorrentsTabContent = () => {
           value: item.count,
         }))
     : [];
+
+  // Calculate seeder percentage for the progress chart
+  const seederPercentage = 
+    assetDetail.torrent?.stats?.peer_count && assetDetail.torrent.stats.peer_count > 0
+      ? Math.round((assetDetail.torrent.stats.seeder_count / assetDetail.torrent.stats.peer_count) * 100)
+      : 0;
   
   return (
     <TabsContent value="torrents" className="space-y-6 mt-6">
@@ -65,9 +72,15 @@ const TorrentsTabContent = () => {
             <div className="h-[350px]">
               <AssetMap />
             </div>
-            <div className="h-[350px]">
-              <TorrentClientBarChart />
-            </div>
+            <Card className="flex items-center justify-center">
+              <CardContent className="w-full p-6">
+                <h3 className="text-lg font-medium text-center mb-4">Seeder Distribution</h3>
+                <RadialProgressChart 
+                  progress={seederPercentage} 
+                  label="Seeders" 
+                />
+              </CardContent>
+            </Card>
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">

@@ -40,7 +40,7 @@ const Dashboard = () => {
       setIsLoading(true);
       try {
         // Get assets with a smaller batch size to prevent browser freezes
-        await getAssets(1, 10);
+        await getAssets(1, 20);
         setContent(`Welcome, ${user.name}! No more Guessing...`);
       } catch (error) {
         console.error("Error loading dashboard data:", error);
@@ -59,14 +59,18 @@ const Dashboard = () => {
       if (!assets || assets.length === 0 || detailsLoaded) return;
       
       try {
+        setIsLoading(true);
+        
         // Create an array of promises to load all asset details in parallel
         const detailPromises = assets.map(asset => getAssetDetail(asset.id));
         
         // Wait for all details to be loaded
         await Promise.all(detailPromises);
         setDetailsLoaded(true);
+        setIsLoading(false);
       } catch (error) {
         console.error("Error loading asset details:", error);
+        setIsLoading(false);
       }
     };
     
@@ -90,8 +94,10 @@ const Dashboard = () => {
       };
     }
 
-    // Timeline data containers - limit data points to reduce processing
+    // Timeline data containers for different timeframes
+    const dailyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
     const weeklyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
+    const monthlyData: Record<string, { detected: number; enforced: number; removed: number }> = {};
     
     // Process each asset that has details loaded
     const assetsWithDetails = assets.filter(asset => asset._detail);
@@ -108,24 +114,62 @@ const Dashboard = () => {
         stats.enforced += detail.count.totals.enforced || 0;
         stats.removed += detail.count.totals.removed || 0;
         
-        // Process weekly stats - only this since it's the default view
-        if (detail.statistics?.weekly_stats) {
-          // Process a limited number of weeks to improve performance
-          const limitedWeeks = detail.statistics.weekly_stats.slice(0, 8);
-          limitedWeeks.forEach(stat => {
-            if (!weeklyData[stat.week]) {
-              weeklyData[stat.week] = { detected: 0, enforced: 0, removed: 0 };
-            }
-            weeklyData[stat.week].detected += stat.count.detected || 0;
-            weeklyData[stat.week].enforced += stat.count.enforced || 0;
-            weeklyData[stat.week].removed += stat.count.removed || 0;
-          });
+        // Process statistics for different timeframes
+        if (detail.statistics) {
+          // Process daily stats
+          if (detail.statistics.daily_stats) {
+            const limitedDays = detail.statistics.daily_stats.slice(0, 14); // Limit to recent days
+            limitedDays.forEach(stat => {
+              if (!dailyData[stat.day]) {
+                dailyData[stat.day] = { detected: 0, enforced: 0, removed: 0 };
+              }
+              dailyData[stat.day].detected += stat.count.detected || 0;
+              dailyData[stat.day].enforced += stat.count.enforced || 0;
+              dailyData[stat.day].removed += stat.count.removed || 0;
+            });
+          }
+          
+          // Process weekly stats
+          if (detail.statistics.weekly_stats) {
+            const limitedWeeks = detail.statistics.weekly_stats.slice(0, 8);
+            limitedWeeks.forEach(stat => {
+              if (!weeklyData[stat.week]) {
+                weeklyData[stat.week] = { detected: 0, enforced: 0, removed: 0 };
+              }
+              weeklyData[stat.week].detected += stat.count.detected || 0;
+              weeklyData[stat.week].enforced += stat.count.enforced || 0;
+              weeklyData[stat.week].removed += stat.count.removed || 0;
+            });
+          }
+          
+          // Process monthly stats
+          if (detail.statistics.monthly_stats) {
+            const limitedMonths = detail.statistics.monthly_stats.slice(0, 6);
+            limitedMonths.forEach(stat => {
+              if (!monthlyData[stat.month]) {
+                monthlyData[stat.month] = { detected: 0, enforced: 0, removed: 0 };
+              }
+              monthlyData[stat.month].detected += stat.count.detected || 0;
+              monthlyData[stat.month].enforced += stat.count.enforced || 0;
+              monthlyData[stat.month].removed += stat.count.removed || 0;
+            });
+          }
         }
       }
     });
 
-    // Convert weekly data for charting
-    const chartData = Object.entries(weeklyData)
+    // Get the correct data based on selected timeframe
+    let timeframeData: Record<string, { detected: number; enforced: number; removed: number }>;
+    if (timeframe === "daily") {
+      timeframeData = dailyData;
+    } else if (timeframe === "monthly") {
+      timeframeData = monthlyData;
+    } else {
+      timeframeData = weeklyData;
+    }
+
+    // Convert data for charting
+    const chartData = Object.entries(timeframeData)
       .map(([key, data]) => ({
         name: key,
         detected: data.detected,
@@ -133,13 +177,13 @@ const Dashboard = () => {
         removed: data.removed
       }))
       .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(-6); // Limit to recent 6 data points
+      .slice(-8); // Limit to recent data points
 
     return {
       summaryStats: stats,
       detectionData: chartData
     };
-  }, [assets]);
+  }, [assets, timeframe]);
 
   if (!user) {
     return null;
@@ -238,31 +282,35 @@ const Dashboard = () => {
                 title="Enforcement Rate" 
                 value={`${enforcementRate}%`}
                 description="of detected content enforced"
+                trend={enforcementRate > 60 ? { value: 5.2, isPositive: true } : { value: 3.1, isPositive: false }}
                 delay={0}
               />
               <StatCard 
                 title="Removal Rate" 
                 value={`${removalRate}%`}
                 description="of enforced content removed"
+                trend={removalRate > 50 ? { value: 2.5, isPositive: true } : { value: 1.8, isPosititive: false }}
                 delay={1}
               />
               <StatCard 
                 title="Protection Coverage" 
                 value={`${assets?.length || 0}`}
                 description="assets under protection"
+                trend={{ value: 0, isPositive: true }}
                 delay={2}
               />
               <StatCard 
                 title="Total Actions" 
                 value={`${totalActions}`}
                 description="across all assets"
+                trend={{ value: totalActions > 100 ? 12.5 : 0, isPositive: totalActions > 100 }}
                 delay={3}
               />
             </div>
           )}
 
           {/* Only render detection activity chart once data is loaded */}
-          {!isLoading && detectionData.length > 0 && (
+          {!isLoading && (
             <Card className="overflow-hidden">
               <CardContent className="pt-4">
                 <DashboardDetectionActivityChart 

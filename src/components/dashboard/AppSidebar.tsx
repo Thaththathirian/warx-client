@@ -1,5 +1,5 @@
 
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useSidebar } from '@/hooks/use-sidebar';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,8 @@ import { FiUsers, FiLogOut, FiGrid, FiShield, FiChevronLeft, FiChevronRight, FiF
 export function AppSidebar() {
   const { user, logout } = useAuthStore();
   const location = useLocation();
-  const { isOpen, toggleSidebar, isMobile } = useSidebar();
+  const navigate = useNavigate();
+  const { isOpen, toggleSidebar, isMobile, setOpenMobile } = useSidebar();
   const currentYear = new Date().getFullYear();
 
   const navItems = [
@@ -26,7 +27,15 @@ export function AppSidebar() {
     window.location.href = '/login';
   };
 
-  // Mobile sidebar overlay
+  // Navigation handler that closes sidebar after selection on mobile
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    if (isMobile) {
+      setOpenMobile(false);  // Close mobile sidebar when navigating
+    }
+  };
+
+  // Mobile sidebar toggle button
   if (isMobile && !isOpen) {
     return (
       <Button 
@@ -46,7 +55,7 @@ export function AppSidebar() {
       {isMobile && isOpen && (
         <div 
           className="fixed inset-0 bg-black/50 z-40 md:hidden"
-          onClick={toggleSidebar}
+          onClick={() => setOpenMobile(false)}
         />
       )}
 
@@ -70,8 +79,8 @@ export function AppSidebar() {
               </span>
             )}
           </Link>
-          {/* Only show the toggle button when not on mobile or when the sidebar is open */}
-          {(!isMobile || isOpen) && (
+          {/* Only show the toggle button on desktop, not on mobile */}
+          {!isMobile && (
             <Button 
               onClick={toggleSidebar} 
               variant="ghost" 
@@ -81,6 +90,17 @@ export function AppSidebar() {
               {isOpen ? <FiChevronLeft className="h-5 w-5" /> : <FiChevronRight className="h-5 w-5" />}
             </Button>
           )}
+          {/* For mobile, show close button instead of toggle */}
+          {isMobile && isOpen && (
+            <Button 
+              onClick={() => setOpenMobile(false)} 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8"
+            >
+              <FiChevronLeft className="h-5 w-5" />
+            </Button>
+          )}
         </div>
 
         {/* Navigation */}
@@ -88,10 +108,11 @@ export function AppSidebar() {
           <ul className="space-y-1 px-2">
             {navItems.map((item) => (
               <li key={item.name}>
-                <Link
-                  to={item.path}
+                <Button
+                  variant="ghost"
+                  onClick={() => handleNavigation(item.path)}
                   className={cn(
-                    "flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    "flex w-full items-center rounded-md px-3 py-2 text-sm font-medium transition-colors",
                     location.pathname === item.path
                       ? "bg-theme-green-50 text-theme-green-700 dark:bg-theme-green-900/20 dark:text-theme-green-400"
                       : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/50"
@@ -99,7 +120,7 @@ export function AppSidebar() {
                 >
                   <span className="mr-3 flex-shrink-0">{item.icon}</span>
                   {isOpen && <span className="truncate">{item.name}</span>}
-                </Link>
+                </Button>
               </li>
             ))}
           </ul>

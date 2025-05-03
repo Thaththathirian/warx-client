@@ -50,17 +50,37 @@ const DashboardDetectionActivityChart = ({
     },
   ], [detectionData]);
 
-  // Format dates for x-axis
+  // Format dates for x-axis - Fix invalid date format issue
   const categories = useMemo(() => {
     return detectionData.map(item => {
-      if (timeframe === "daily") {
-        return new Date(item.name).toISOString();
+      try {
+        if (timeframe === "daily") {
+          // Ensure it's a valid date string before creating Date object
+          const dateStr = item.name;
+          // Validate format YYYY-MM-DD with regex
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+            return dateStr; // Return ISO format string instead of Date object
+          } else {
+            console.warn("Invalid daily date format:", dateStr);
+            return null;
+          }
+        }
+        if (timeframe === "monthly") {
+          // For monthly data, ensure it's in YYYY-MM format
+          if (/^\d{4}-\d{2}$/.test(item.name)) {
+            return item.name + "-01"; // Add day to make it valid ISO string
+          } else {
+            console.warn("Invalid monthly date format:", item.name);
+            return null;
+          }
+        }
+        // For weekly data, assuming it's already in a valid format
+        return item.name;
+      } catch (error) {
+        console.error("Error processing date:", item.name, error);
+        return null;
       }
-      if (timeframe === "monthly") {
-        return `${item.name}-01T00:00:00.000Z`; // Convert YYYY-MM to ISO string
-      }
-      return item.name;
-    });
+    }).filter(Boolean); // Remove any null entries
   }, [detectionData, timeframe]);
 
   // Chart options
@@ -95,14 +115,26 @@ const DashboardDetectionActivityChart = ({
       },
     },
     xaxis: {
-      type: "datetime",
+      type: "category", // Changed from datetime to category to avoid date parsing issues
       categories: categories,
       labels: {
-        formatter: function(value, timestamp) {
-          return new Date(timestamp).toLocaleDateString('en-US', {
-            month: 'short', 
-            day: 'numeric'
-          });
+        formatter: function(value) {
+          try {
+            // Format date string to a readable format
+            if (timeframe === "daily" || timeframe === "monthly") {
+              const date = new Date(value);
+              if (!isNaN(date.getTime())) {
+                return date.toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric'
+                });
+              }
+            }
+            return value;
+          } catch (error) {
+            console.error("Error formatting date:", value, error);
+            return value;
+          }
         },
       },
       axisBorder: {
@@ -147,7 +179,7 @@ const DashboardDetectionActivityChart = ({
       position: "top",
       horizontalAlign: "right",
     },
-  }), [categories, colors]);
+  }), [categories, colors, timeframe]);
 
   return (
     <Card>

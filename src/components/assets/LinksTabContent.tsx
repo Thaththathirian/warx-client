@@ -11,17 +11,36 @@ import PlatformDistributionChart from './PlatformDistributionChart';
 import TopPiratedPlatformsDonutChart from './TopPiratedPlatformsDonutChart';
 import DetectionTimelineChart from './DetectionTimelineChart';
 import CountryDistributionChart from './CountryDistributionChart';
+import RadialProgressChart from './RadialProgressChart';
 // import DetectionActivityGoogleChart from './DetectionActivityBarChart'; // Commented out as requested
 
-const LinksTabContent = ({ 
+interface LinksTabContentProps {
+  assetDetail: any;
+  detectionData: any[];
+  timeframe: "daily" | "weekly" | "monthly";
+  setTimeframe: (timeframe: "daily" | "weekly" | "monthly") => void;
+  colors: {
+    detected: string;
+    enforced: string;
+    removed: string;
+  };
+}
+
+const LinksTabContent: React.FC<LinksTabContentProps> = ({ 
   assetDetail,
   detectionData,
   timeframe,
+  setTimeframe,
   colors 
 }) => {
   const [localTimeframe, setLocalTimeframe] = useState(timeframe);
   
   if (!assetDetail) return null;
+
+  // Calculate enforcement progress 
+  const enforcementRate = assetDetail.count?.totals?.detected > 0
+    ? Math.round((assetDetail.count.totals.enforced / assetDetail.count.totals.detected) * 100)
+    : 0;
 
   // Prepare country data for the chart
   const countryData = assetDetail.links?.country_stats
@@ -46,7 +65,12 @@ const LinksTabContent = ({
           setTimeframe={setLocalTimeframe}
           colors={colors}
         />
-        <PiratedLinksComparisonChart />
+        <Card className="flex items-center justify-center">
+          <CardContent className="w-full p-6">
+            <h3 className="text-lg font-medium text-center mb-4">Enforcement Progress</h3>
+            <RadialProgressChart progress={enforcementRate} label="Enforced" />
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
