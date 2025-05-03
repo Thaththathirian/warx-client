@@ -38,7 +38,7 @@ const StatCard = ({
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{value}</div>
-          {(description || trend) && (
+          {(trend) && (
             <div className="flex items-center text-xs text-muted-foreground mt-1">
               {trend && (
                 <span
@@ -50,7 +50,7 @@ const StatCard = ({
                   {trend.isPositive ? '+' : '-'}{Math.abs(trend.value)}%
                 </span>
               )}
-              {description && <span>{description}</span>}
+              {/* {description && <span>{description}</span>} */}
             </div>
           )}
         </CardContent>
