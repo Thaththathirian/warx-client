@@ -39,17 +39,19 @@ const AssetDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuthStore();
   const navigate = useNavigate();
-  const { getAssets, assets, selectedAsset, selectAsset, getAssetDetail } = useAssetStore();
+  const { getAssets, assets, selectedAsset, selectAsset, getAssetDetail, isLoadingDetail } = useAssetStore();
   const { isAuthenticated } = useProtectedRoute();
   const [isLoading, setIsLoading] = useState(true);
   const assetFetchRef = useRef(false);
+  const hasAttemptedFetch = useRef(false);
 
   // Memoize the fetchAsset function to prevent unnecessary recreations
   const fetchAsset = useCallback(async () => {
-    if (!id) {
-      navigate('/assets');
+    if (!id || hasAttemptedFetch.current) {
       return;
     }
+    
+    hasAttemptedFetch.current = true;
     
     try {
       setIsLoading(true);
@@ -102,6 +104,13 @@ const AssetDetailPage = () => {
       setIsLoading(false);
     }
   }, [id, assets, navigate, getAssets, selectAsset, getAssetDetail]);
+  
+  // Reset flags when ID changes
+  useEffect(() => {
+    if (id) {
+      hasAttemptedFetch.current = false;
+    }
+  }, [id]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -120,6 +129,13 @@ const AssetDetailPage = () => {
     };
   }, [isAuthenticated, fetchAsset, id]);
 
+  // Update loading state based on store data
+  useEffect(() => {
+    if (!isLoadingDetail && selectedAsset && selectedAsset.id.toString() === id) {
+      setIsLoading(false);
+    }
+  }, [isLoadingDetail, selectedAsset, id]);
+
   const handleBack = useCallback(() => {
     navigate('/assets');
   }, [navigate]);
@@ -130,6 +146,7 @@ const AssetDetailPage = () => {
       const assetId = parseInt(id);
       if (!isNaN(assetId)) {
         assetFetchRef.current = false; // Reset the ref to allow fetching again
+        hasAttemptedFetch.current = false; // Allow fetching again
         getAssetDetail(assetId);
       }
     }

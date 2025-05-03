@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,10 +25,11 @@ export function AssetHeader({
   // Use local state to track the progress value
   const [progressValue, setProgressValue] = useState(0);
   const isMobile = useIsMobile();
+  const calculateProgressCalled = useRef(false);
 
-  // Calculate progress when component mounts or when assetDetail changes
+  // Calculate progress only once when assetDetail changes
   useEffect(() => {
-    if (assetDetail?.asset) {
+    if (assetDetail?.asset && !calculateProgressCalled.current) {
       try {
         const calculatedProgress = calculateProgress();
 
@@ -43,6 +44,7 @@ export function AssetHeader({
             100
           );
           setProgressValue(clampedProgress);
+          calculateProgressCalled.current = true;
         }
       } catch (error) {
         console.error("Error setting progress value:", error);
@@ -50,6 +52,13 @@ export function AssetHeader({
       }
     }
   }, [assetDetail, calculateProgress]);
+
+  // Reset calculation flag when asset changes
+  useEffect(() => {
+    if (!assetDetail?.asset || assetDetail?.asset?.id !== asset?.id) {
+      calculateProgressCalled.current = false;
+    }
+  }, [assetDetail, asset]);
 
   // Memoize project details to prevent unnecessary re-renders
   const projectDetails = useMemo(() => {

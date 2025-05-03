@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useCountUp } from 'react-countup';
 
 interface CircularProgressCountUpProps {
@@ -28,17 +28,9 @@ const CircularProgressCountUp = ({
   // Force value to be a number and never NaN
   const safeValue = typeof value === 'number' && !isNaN(value) ? Math.min(Math.max(value, 0), 100) : 0;
   const [progress, setProgress] = useState(0);
+  const prevValueRef = useRef(safeValue);
+  const updateRequested = useRef(false);
   
-  // Debug the value prop
-  useEffect(() => {
-    console.log("CircularProgressCountUp received:", {
-      rawValue: value,
-      valueType: typeof value,
-      safeValue,
-      isNaN: isNaN(value)
-    });
-  }, [value, safeValue]);
-
   const countUpRef = React.useRef(null);
   
   const { start, update, reset } = useCountUp({
@@ -56,9 +48,18 @@ const CircularProgressCountUp = ({
 
   // Reset and update the count when value changes
   useEffect(() => {
-    console.log(`Updating CircularProgress to: ${safeValue}`);
-    reset();
-    update(safeValue);
+    // Only update if the value actually changed
+    if (prevValueRef.current !== safeValue && !updateRequested.current) {
+      updateRequested.current = true;
+      
+      // Use setTimeout to ensure we're not updating in the middle of a render cycle
+      setTimeout(() => {
+        reset();
+        update(safeValue);
+        prevValueRef.current = safeValue;
+        updateRequested.current = false;
+      }, 0);
+    }
   }, [safeValue, update, reset]);
 
   // Size configuration
@@ -108,14 +109,6 @@ const CircularProgressCountUp = ({
 
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progress / 100);
-  
-  console.log("Circle display values:", {
-    progress,
-    circumference, 
-    strokeDashoffset,
-    radius,
-    stroke
-  });
 
   // This ensures the component is visible
   return (
@@ -163,4 +156,4 @@ const CircularProgressCountUp = ({
   );
 };
 
-export default CircularProgressCountUp;
+export default React.memo(CircularProgressCountUp);

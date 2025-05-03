@@ -27,6 +27,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [activeTab, setActiveTab] = useState<'overview' | 'torrents' | 'links'>('overview');
   const detailsFetchedRef = useRef(false);
+  const activityDataRef = useRef<any[]>([]);
 
   // Fetch asset detail once when component mounts
   useEffect(() => {
@@ -45,35 +46,53 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     }
   }, [asset, assetDetail]);
 
+  // Use memoized function that doesn't cause re-renders
   const getActivityData = useCallback(() => {
     if (!assetDetail) return [];
     
+    // We're only generating this data once per timeframe
+    if (activityDataRef.current.length > 0) {
+      return activityDataRef.current;
+    }
+    
+    let result = [];
     switch (timeframe) {
       case 'daily':
-        return assetDetail.statistics.daily_stats.map(item => ({
+        result = assetDetail.statistics.daily_stats.map(item => ({
           name: item.day,
           detected: item.count.detected,
           enforced: item.count.enforced,
           removed: item.count.removed,
         }));
+        break;
       case 'weekly':
-        return assetDetail.statistics.weekly_stats.map(item => ({
+        result = assetDetail.statistics.weekly_stats.map(item => ({
           name: item.week,
           detected: item.count.detected,
           enforced: item.count.enforced,
           removed: item.count.removed,
         }));
+        break;
       case 'monthly':
-        return assetDetail.statistics.monthly_stats.map(item => ({
+        result = assetDetail.statistics.monthly_stats.map(item => ({
           name: item.month,
           detected: item.count.detected,
           enforced: item.count.enforced,
           removed: item.count.removed,
         }));
+        break;
       default:
-        return [];
+        result = [];
     }
+    
+    activityDataRef.current = result;
+    return result;
   }, [assetDetail, timeframe]);
+
+  // Reset cached data when timeframe changes
+  useEffect(() => {
+    activityDataRef.current = [];
+  }, [timeframe]);
 
   const calculateProgress = useCallback(() => {
     if (!assetDetail?.asset?.start_date || !assetDetail?.asset?.end_date) {
@@ -107,7 +126,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     }
   }, [assetDetail]);
 
-  // Use memoization for expensive computations
+  // Process activity data just once per render
   const activityData = useMemo(() => getActivityData(), [getActivityData]);
 
   if (isLoadingDetail) {
