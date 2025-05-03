@@ -184,6 +184,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               assetDetail={assetDetail} 
               detectionData={activityData} 
               timeframe={timeframe} 
+              setTimeframe={setTimeframe} // Fixed: Added the missing setTimeframe prop
               colors={COLORS}
             />
           </Tabs>

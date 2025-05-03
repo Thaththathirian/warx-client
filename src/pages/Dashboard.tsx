@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
@@ -270,13 +269,7 @@ const Dashboard = () => {
           </Card>
 
           {/* Key metrics cards */}
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {[1, 2, 3, 4].map(i => (
-                <Skeleton key={i} className="h-32 w-full rounded-lg" />
-              ))}
-            </div>
-          ) : (
+          {!isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard 
                 title="Enforcement Rate" 
@@ -289,7 +282,7 @@ const Dashboard = () => {
                 title="Removal Rate" 
                 value={`${removalRate}%`}
                 description="of enforced content removed"
-                trend={removalRate > 50 ? { value: 2.5, isPositive: true } : { value: 1.8, isPosititive: false }}
+                trend={removalRate > 50 ? { value: 2.5, isPositive: true } : { value: 1.8, isPositive: false }}
                 delay={1}
               />
               <StatCard 
@@ -306,6 +299,12 @@ const Dashboard = () => {
                 trend={{ value: totalActions > 100 ? 12.5 : 0, isPositive: totalActions > 100 }}
                 delay={3}
               />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map(i => (
+                <Skeleton key={i} className="h-32 w-full rounded-lg" />
+              ))}
             </div>
           )}
 

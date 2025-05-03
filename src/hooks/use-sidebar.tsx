@@ -6,6 +6,7 @@ type SidebarContextType = {
   isOpen: boolean;
   toggleSidebar: () => void;
   isMobile: boolean;
+  setOpenMobile: (isOpen: boolean) => void; // Added this property to the type
 };
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
@@ -27,8 +28,13 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     setIsOpen(prev => !prev);
   };
 
+  // Add the setOpenMobile function
+  const setOpenMobile = (isOpen: boolean) => {
+    setIsOpen(isOpen);
+  };
+
   return (
-    <SidebarContext.Provider value={{ isOpen, toggleSidebar, isMobile }}>
+    <SidebarContext.Provider value={{ isOpen, toggleSidebar, isMobile, setOpenMobile }}>
       {children}
     </SidebarContext.Provider>
   );
