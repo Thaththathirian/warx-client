@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { AssetDetail as AssetDetailComponent } from '@/components/assets/AssetDetail';
@@ -42,6 +42,7 @@ const AssetDetailPage = () => {
   const { getAssets, assets, selectedAsset, selectAsset, getAssetDetail } = useAssetStore();
   const { isAuthenticated } = useProtectedRoute();
   const [isLoading, setIsLoading] = useState(true);
+  const assetFetchRef = useRef(false);
 
   // Memoize the fetchAsset function to prevent unnecessary recreations
   const fetchAsset = useCallback(async () => {
@@ -107,9 +108,17 @@ const AssetDetailPage = () => {
       return;
     }
     
-    // Always fetch asset details when the component mounts or the ID changes
-    fetchAsset();
-  }, [isAuthenticated, fetchAsset]);
+    // Use a ref to prevent multiple fetches and infinite loops
+    if (!assetFetchRef.current && id) {
+      assetFetchRef.current = true;
+      fetchAsset();
+    }
+
+    return () => {
+      // Reset the ref when component unmounts
+      assetFetchRef.current = false;
+    };
+  }, [isAuthenticated, fetchAsset, id]);
 
   const handleBack = useCallback(() => {
     navigate('/assets');
@@ -120,6 +129,7 @@ const AssetDetailPage = () => {
     if (id) {
       const assetId = parseInt(id);
       if (!isNaN(assetId)) {
+        assetFetchRef.current = false; // Reset the ref to allow fetching again
         getAssetDetail(assetId);
       }
     }

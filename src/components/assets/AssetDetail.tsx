@@ -1,5 +1,5 @@
 
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useAssetStore, Asset } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatCard from '@/components/dashboard/StatCard';
@@ -10,7 +10,6 @@ import OverviewTabContent from './OverviewTabContent';
 import TorrentsTabContent from './TorrentsTabContent';
 import LinksTabContent from './LinksTabContent';
 import AssetDetailSkeleton from './AssetDetailSkeleton';
-// import DetectionActivityGoogleChart from './DetectionActivityBarChart'; // Commented out as requested
 
 interface AssetDetailProps {
   asset: Asset;
@@ -27,13 +26,24 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
   const { assetDetail, isLoadingDetail, getAssetDetail } = useAssetStore();   
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [activeTab, setActiveTab] = useState<'overview' | 'torrents' | 'links'>('overview');
+  const detailsFetchedRef = useRef(false);
 
-  // Force load asset detail when component mounts
+  // Fetch asset detail once when component mounts
   useEffect(() => {
-    if (asset && asset.id && (!assetDetail || assetDetail.asset?.id !== asset.id)) {
+    if (asset && asset.id && (!assetDetail || assetDetail.asset?.id !== asset.id) && !detailsFetchedRef.current) {
+      detailsFetchedRef.current = true;
       getAssetDetail(asset.id);
     }
   }, [asset, assetDetail, getAssetDetail]);
+
+  // Reset the ref when asset changes
+  useEffect(() => {
+    if (asset && assetDetail?.asset?.id === asset.id) {
+      detailsFetchedRef.current = true;
+    } else {
+      detailsFetchedRef.current = false;
+    }
+  }, [asset, assetDetail]);
 
   const getActivityData = useCallback(() => {
     if (!assetDetail) return [];
@@ -184,7 +194,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               assetDetail={assetDetail} 
               detectionData={activityData} 
               timeframe={timeframe} 
-              setTimeframe={setTimeframe} // Fixed: Added the missing setTimeframe prop
+              setTimeframe={setTimeframe}
               colors={COLORS}
             />
           </Tabs>
