@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
@@ -117,8 +118,9 @@ const Dashboard = () => {
         if (detail.statistics) {
           // Process daily stats
           if (detail.statistics.daily_stats) {
-            const limitedDays = detail.statistics.daily_stats.slice(0, 14); // Limit to recent days
-            limitedDays.forEach(stat => {
+            detail.statistics.daily_stats.forEach(stat => {
+              if (!stat.day) return; // Skip entries with invalid date format
+              
               if (!dailyData[stat.day]) {
                 dailyData[stat.day] = { detected: 0, enforced: 0, removed: 0 };
               }
@@ -130,8 +132,9 @@ const Dashboard = () => {
           
           // Process weekly stats
           if (detail.statistics.weekly_stats) {
-            const limitedWeeks = detail.statistics.weekly_stats.slice(0, 8);
-            limitedWeeks.forEach(stat => {
+            detail.statistics.weekly_stats.forEach(stat => {
+              if (!stat.week) return; // Skip entries with invalid date format
+              
               if (!weeklyData[stat.week]) {
                 weeklyData[stat.week] = { detected: 0, enforced: 0, removed: 0 };
               }
@@ -143,8 +146,9 @@ const Dashboard = () => {
           
           // Process monthly stats
           if (detail.statistics.monthly_stats) {
-            const limitedMonths = detail.statistics.monthly_stats.slice(0, 6);
-            limitedMonths.forEach(stat => {
+            detail.statistics.monthly_stats.forEach(stat => {
+              if (!stat.month) return; // Skip entries with invalid date format
+              
               if (!monthlyData[stat.month]) {
                 monthlyData[stat.month] = { detected: 0, enforced: 0, removed: 0 };
               }
@@ -167,7 +171,7 @@ const Dashboard = () => {
       timeframeData = weeklyData;
     }
 
-    // Convert data for charting
+    // Convert data for charting and ensure proper date sorting
     const chartData = Object.entries(timeframeData)
       .map(([key, data]) => ({
         name: key,
@@ -175,7 +179,20 @@ const Dashboard = () => {
         enforced: data.enforced,
         removed: data.removed
       }))
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => {
+        // Try to sort by date if the format allows it
+        try {
+          // For daily format (YYYY-MM-DD)
+          if (a.name.includes('-') && b.name.includes('-')) {
+            return new Date(a.name).getTime() - new Date(b.name).getTime();
+          }
+          // For other formats, use string comparison
+          return a.name.localeCompare(b.name);
+        } catch (e) {
+          // Fallback to string comparison
+          return a.name.localeCompare(b.name);
+        }
+      })
       .slice(-8); // Limit to recent data points
 
     return {

@@ -35,7 +35,7 @@ export function AppSidebar() {
     }
   };
 
-  // Mobile sidebar toggle button
+  // Mobile sidebar toggle button - only show when sidebar is closed
   if (isMobile && !isOpen) {
     return (
       <Button 

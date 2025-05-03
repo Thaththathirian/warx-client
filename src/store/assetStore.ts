@@ -1,4 +1,3 @@
-
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import axios from 'axios';
@@ -209,47 +208,17 @@ export const useAssetStore = create<AssetState>()(
 
     selectAsset: (asset: Asset | null) => {
       set({ selectedAsset: asset });
-      if (asset) {
-        get().getAssetDetail(asset.id);
-      } else {
+      // Don't automatically fetch details here, we'll do that explicitly in the component
+      if (!asset) {
         set({ assetDetail: null });
       }
     },
 
     getAssetDetail: async (id: number) => {
-      // Check if we already have this asset detail cached
-      const existingAssets = get().assets;
-      const existingAsset = existingAssets.find(a => a.id === id && a._detail);
-      const detailsLoaded = get().detailsLoaded;
-      
-      if (existingAsset && existingAsset._detail) {
-        // Use cached data
-        set({
-          assetDetail: existingAsset._detail,
-          isLoadingDetail: false
-        });
-        return existingAsset._detail;
-      }
-
-      // If we're already loading this asset's details, don't fetch again
-      if (detailsLoaded[id]) {
-        const asset = existingAssets.find(a => a.id === id);
-        if (asset?._detail) {
-          return asset._detail;
-        }
-        return null;
-      }
-
+      // Force fresh fetch every time to ensure we have the latest data
       set({ isLoadingDetail: true, error: null });
-      try {
-        // Mark this asset as being loaded to prevent duplicate requests
-        set(state => ({
-          detailsLoaded: {
-            ...state.detailsLoaded,
-            [id]: true
-          }
-        }));
-        
+      
+      try {        
         const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
           withCredentials: true
         });
@@ -263,6 +232,7 @@ export const useAssetStore = create<AssetState>()(
           }
           
           // Cache the detail in the asset object for future use
+          const existingAssets = get().assets;
           const updatedAssets = existingAssets.map(asset => 
             asset.id === id ? { ...asset, _detail: detailData } : asset
           );
@@ -270,7 +240,12 @@ export const useAssetStore = create<AssetState>()(
           set({
             assetDetail: detailData,
             assets: updatedAssets,
-            isLoadingDetail: false
+            isLoadingDetail: false,
+            // Mark this asset as having its details loaded
+            detailsLoaded: {
+              ...get().detailsLoaded,
+              [id]: true
+            }
           });
           
           return detailData;

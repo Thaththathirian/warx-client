@@ -8,7 +8,6 @@ import { useAuthStore } from '@/store/authStore';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import { toast } from "sonner";
 import { ErrorBoundary } from 'react-error-boundary';
-import { Skeleton } from "@/components/ui/skeleton";
 import AssetDetailSkeleton from "@/components/assets/AssetDetailSkeleton";
 
 const ErrorFallback = ({ error, resetErrorBoundary }) => {
@@ -61,43 +60,40 @@ const AssetDetailPage = () => {
       
       // Find the asset in our current assets list
       const asset = assets.find(a => a.id.toString() === id);
+      const assetId = parseInt(id);
 
-      // If we have the asset, select it
+      // If we have the asset, select it and fetch details immediately
       if (asset) {
         selectAsset(asset);
-        // Load details immediately
+        // Force a direct fetch of details regardless of cache
         await getAssetDetail(asset.id);
-        setIsLoading(false);
+      } else if (!isNaN(assetId)) {
+        // If we couldn't find the asset but have a valid ID, try to get details directly
+        // First create a minimal asset object to prevent null reference errors
+        const minimalAsset = {
+          id: assetId,
+          name: "Loading...",
+          description: "",
+          image: "",
+          torrent_id: null,
+          start_date: "",
+          end_date: "",
+          status: "loading",
+          project_id: 0,
+          created_at: "",
+          updated_at: ""
+        };
+        
+        // Select this minimal asset first to prevent null reference errors
+        selectAsset(minimalAsset);
+        
+        // Then fetch the full details
+        await getAssetDetail(assetId);
       } else {
-        // If we couldn't find the asset in the loaded assets, try to get its details directly
-        const assetId = parseInt(id);
-        if (!isNaN(assetId)) {
-          // First create a minimal asset object to prevent null reference errors
-          const minimalAsset = {
-            id: assetId,
-            name: "Loading...",
-            description: "",
-            image: "",
-            torrent_id: null,
-            start_date: "",
-            end_date: "",
-            status: "loading",
-            project_id: 0,
-            created_at: "",
-            updated_at: ""
-          };
-          
-          // Select this minimal asset first to prevent null reference errors
-          selectAsset(minimalAsset);
-          
-          // Then fetch the full details without waiting
-          await getAssetDetail(assetId);
-          setIsLoading(false);
-        } else {
-          toast.error("Invalid asset ID");
-          navigate('/assets');
-        }
+        toast.error("Invalid asset ID");
+        navigate('/assets');
       }
+      setIsLoading(false);
     } catch (error) {
       console.error("Error fetching asset:", error);
       toast.error("Failed to load asset details");
@@ -111,6 +107,7 @@ const AssetDetailPage = () => {
       return;
     }
     
+    // Always fetch asset details when the component mounts or the ID changes
     fetchAsset();
   }, [isAuthenticated, fetchAsset]);
 
