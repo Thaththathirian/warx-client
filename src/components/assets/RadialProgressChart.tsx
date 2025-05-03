@@ -76,7 +76,8 @@ const RadialProgressChart: React.FC<RadialProgressChartProps> = ({
           },
           value: {
             formatter: function(val) {
-              return parseInt(val.toString());
+              // Convert the result to string to match the expected return type
+              return parseInt(val.toString()).toString();
             },
             color: '#111',
             fontSize: '36px',
