@@ -1,14 +1,11 @@
-
 import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAssetStore } from "@/store/assetStore";
-import { ChartContainer } from "@/components/ui/chart";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
+
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
-import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
-import { Skeleton } from "@/components/ui/skeleton";
-import { PieChartIcon, BarChart3 } from "lucide-react";
+import { getPlatformIcon } from "../common/PlatformIcons";
+import { BarChart3 } from "lucide-react";
 import { useResizeObserver } from "@/hooks/useResizeObserver";
 
 // Custom color palette for consistency with TopPiratedPlatformsDonutChart
@@ -41,7 +38,7 @@ const COLORS = [
   "#10b981", // Green
   "#f43f5e", // Red
   "#f97316", // Orange
-  "#eab308"  // Yellow
+  "#eab308", // Yellow
 ];
 
 // Get platform color helper function
@@ -68,38 +65,23 @@ const getPlatformColor = (platformName: string): string => {
 const DashboardOverviewCharts = () => {
   const { assets } = useAssetStore();
   const [platformStats, setPlatformStats] = useState<any[]>([]);
-  const [platformDetectionStats, setPlatformDetectionStats] = useState<any[]>([]);
+  const [platformDetectionStats, setPlatformDetectionStats] = useState<any[]>(
+    []
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pieContainerRef, pieDimensions] = useResizeObserver();
   const [barContainerRef, barDimensions] = useResizeObserver();
 
-  // Define all custom hooks and useMemo calls first, in a consistent order
-  // Custom tooltip for PieChart
-  const CustomPieTooltip = React.useMemo(() => {
-    return ({ active, payload }: any) => {
-      if (active && payload && payload.length) {
-        const data = payload[0].payload;
-        return (
-          <div className="bg-white p-2 border rounded shadow-sm text-sm">
-            <div className="font-medium">{data.name}</div>
-            <div>Count: {data.value}</div>
-          </div>
-        );
-      }
-      return null;
-    };
-  }, []);
-
   // Always define all useMemo hooks regardless of loading state or conditions
   const pieChartConfig = React.useMemo(() => {
     return {
-      ...(platformStats.reduce((acc, platform) => {
+      ...platformStats.reduce((acc, platform) => {
         if (platform && platform.name) {
           acc[platform.name] = { color: platform.color };
         }
         return acc;
-      }, {} as Record<string, { color: string }>)),
+      }, {} as Record<string, { color: string }>),
     };
   }, [platformStats]);
 
@@ -108,38 +90,42 @@ const DashboardOverviewCharts = () => {
     try {
       setIsLoading(true);
       setError(null);
-      
+
       // To store platform counts
-      const platformCounts: Record<string, { count: number; color: string }> = {};
-      const platformDetectionCounts: Record<string, { 
-        detected: number;
-        enforced: number; 
-        removed: number;
-        color: string;
-      }> = {};
+      const platformCounts: Record<string, { count: number; color: string }> =
+        {};
+      const platformDetectionCounts: Record<
+        string,
+        {
+          detected: number;
+          enforced: number;
+          removed: number;
+          color: string;
+        }
+      > = {};
 
       // Only process assets that have details loaded
-      const assetsWithDetails = assets.filter(asset => asset._detail);
-      
+      const assetsWithDetails = assets.filter((asset) => asset._detail);
+
       if (assetsWithDetails.length === 0) {
         setIsLoading(false);
         setPlatformStats([]);
         setPlatformDetectionStats([]);
         return;
       }
-      
+
       // Process all asset data at once
-      assetsWithDetails.forEach(asset => {
+      assetsWithDetails.forEach((asset) => {
         const assetDetail = asset._detail;
         if (!assetDetail) return;
-        
+
         // Process detected platforms
         if (assetDetail.count?.detected) {
           // Limit to top platforms to improve performance
           const topPlatforms = assetDetail.count.detected.slice(0, 10);
-          topPlatforms.forEach(platform => {
+          topPlatforms.forEach((platform) => {
             const platformName = platform.name;
-            
+
             // Update platform counts
             if (!platformCounts[platformName]) {
               // Get platform color
@@ -151,15 +137,16 @@ const DashboardOverviewCharts = () => {
             // Update platform detection stats
             if (!platformDetectionCounts[platformName]) {
               const platformColor = getPlatformColor(platformName);
-              platformDetectionCounts[platformName] = { 
-                detected: 0, 
-                enforced: 0, 
+              platformDetectionCounts[platformName] = {
+                detected: 0,
+                enforced: 0,
                 removed: 0,
-                color: platformColor 
+                color: platformColor,
               };
             }
             // Add detection count
-            platformDetectionCounts[platformName].detected += platform.link_count;
+            platformDetectionCounts[platformName].detected +=
+              platform.link_count;
           });
         }
 
@@ -167,18 +154,19 @@ const DashboardOverviewCharts = () => {
         if (assetDetail.count?.enforced) {
           // Limit to top platforms
           const topPlatforms = assetDetail.count.enforced.slice(0, 10);
-          topPlatforms.forEach(platform => {
+          topPlatforms.forEach((platform) => {
             const platformName = platform.name;
             if (!platformDetectionCounts[platformName]) {
               const platformColor = getPlatformColor(platformName);
-              platformDetectionCounts[platformName] = { 
-                detected: 0, 
-                enforced: 0, 
-                removed: 0, 
-                color: platformColor 
+              platformDetectionCounts[platformName] = {
+                detected: 0,
+                enforced: 0,
+                removed: 0,
+                color: platformColor,
               };
             }
-            platformDetectionCounts[platformName].enforced += platform.link_count;
+            platformDetectionCounts[platformName].enforced +=
+              platform.link_count;
           });
         }
 
@@ -186,18 +174,19 @@ const DashboardOverviewCharts = () => {
         if (assetDetail.count?.removed) {
           // Limit to top platforms
           const topPlatforms = assetDetail.count.removed.slice(0, 10);
-          topPlatforms.forEach(platform => {
+          topPlatforms.forEach((platform) => {
             const platformName = platform.name;
             if (!platformDetectionCounts[platformName]) {
               const platformColor = getPlatformColor(platformName);
-              platformDetectionCounts[platformName] = { 
-                detected: 0, 
-                enforced: 0, 
-                removed: 0, 
-                color: platformColor 
+              platformDetectionCounts[platformName] = {
+                detected: 0,
+                enforced: 0,
+                removed: 0,
+                color: platformColor,
               };
             }
-            platformDetectionCounts[platformName].removed += platform.link_count;
+            platformDetectionCounts[platformName].removed +=
+              platform.link_count;
           });
         }
       });
@@ -208,7 +197,7 @@ const DashboardOverviewCharts = () => {
           name,
           value: data.count,
           color: data.color,
-          icon: getPlatformIcon(name)
+          icon: getPlatformIcon(name),
         }))
         .sort((a, b) => b.value - a.value)
         .slice(0, 5); // Limit to top 5 platforms for better performance
@@ -222,7 +211,7 @@ const DashboardOverviewCharts = () => {
           detected: data.detected,
           enforced: data.enforced,
           removed: data.removed,
-          color: data.color
+          color: data.color,
         }))
         .sort((a, b) => b.detected - a.detected)
         .slice(0, 4); // Top 4 platforms
@@ -249,9 +238,9 @@ const DashboardOverviewCharts = () => {
   // Responsive label formatter based on container size
   const getResponsiveLabelFormatter = React.useCallback((dimensions: any) => {
     if (!dimensions) return (value: string) => value;
-    
+
     const isSmallContainer = dimensions.width < 500;
-    
+
     return (value: string) => {
       if (isSmallContainer) {
         return value.length > 6 ? `${value.substring(0, 6)}...` : value;
@@ -263,111 +252,115 @@ const DashboardOverviewCharts = () => {
   // ApexChart options for bar chart
   const barChartOptions = React.useMemo<ApexOptions>(() => {
     if (platformDetectionStats.length === 0) return {} as ApexOptions;
-    
+
     return {
       chart: {
-        type: 'bar',
+        type: "bar",
         height: 300,
-        fontFamily: 'inherit',
+        fontFamily: "inherit",
         toolbar: {
-          show: false
-        }
+          show: false,
+        },
       },
       plotOptions: {
         bar: {
           horizontal: false,
-          columnWidth: '55%',
+          columnWidth: "55%",
           borderRadius: 5,
-          borderRadiusApplication: 'end'
-        }
+          borderRadiusApplication: "end",
+        },
       },
       dataLabels: {
-        enabled: false
+        enabled: false,
       },
       stroke: {
         show: true,
         width: 2,
-        colors: ['transparent']
+        colors: ["transparent"],
       },
       xaxis: {
-        categories: platformDetectionStats.map(item => item.name),
+        categories: platformDetectionStats.map((item) => item.name),
         labels: {
           style: {
-            fontSize: '11px'
+            fontSize: "11px",
           },
-          trim: false
-        }
+          trim: false,
+        },
       },
       yaxis: {
         title: {
-          text: 'Count'
+          text: "Count",
         },
-        min: 0 // Ensure chart doesn't go below zero
+        min: 0, // Ensure chart doesn't go below zero
       },
       fill: {
-        opacity: 1
+        opacity: 1,
       },
       tooltip: {
         y: {
-          formatter: function(val) {
+          formatter: function (val) {
             return val + " links";
-          }
-        }
+          },
+        },
       },
       legend: {
-        position: 'top',
-        fontSize: '12px',
-        offsetY: 5
+        position: "top",
+        fontSize: "12px",
+        offsetY: 5,
       },
       responsive: [
         {
           breakpoint: 480,
           options: {
             chart: {
-              height: 300
+              height: 300,
             },
             legend: {
-              position: 'bottom',
+              position: "bottom",
               offsetY: 5,
-              fontSize: '10px'
-            }
-          }
-        }
-      ]
+              fontSize: "10px",
+            },
+          },
+        },
+      ],
     };
   }, [platformDetectionStats]);
 
   // Bar chart series data
   const barChartSeries = React.useMemo(() => {
     if (platformDetectionStats.length === 0) return [];
-    
+
     // Only include series with data (not zero)
     const series = [];
-    
-    const hasDetected = platformDetectionStats.some(item => item.detected > 0);
+
+    const hasDetected = platformDetectionStats.some(
+      (item) => item.detected > 0
+    );
     if (hasDetected) {
       series.push({
-        name: 'Detected',
-        data: platformDetectionStats.map(item => item.detected)
+        name: "Detected",
+        data: platformDetectionStats.map((item) => item.detected),
       });
     }
-    
-    const hasEnforced = platformDetectionStats.some(item => item.enforced > 0);
+
+    const hasEnforced = platformDetectionStats.some(
+      (item) => item.enforced > 0
+    );
     if (hasEnforced) {
       series.push({
-        name: 'Enforced',
-        data: platformDetectionStats.map(item => item.enforced)
+        name: "Enforced",
+        data: platformDetectionStats.map((item) => item.enforced),
       });
     }
-    
-    const hasRemoved = platformDetectionStats.some(item => item.removed > 0);
+
+    const hasRemoved = platformDetectionStats.some((item) => item.removed > 0);
     if (hasRemoved) {
       series.push({
-        name: 'Removed',
-        data: platformDetectionStats.map(item => item.removed)
+        name: "Removed",
+        data: platformDetectionStats.map((item) => item.removed),
       });
     }
-    
+
     return series;
   }, [platformDetectionStats]);
 
@@ -375,7 +368,7 @@ const DashboardOverviewCharts = () => {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {[1, 2].map(i => (
+        {[1, 2].map((i) => (
           <Card key={i} className="h-full flex flex-col">
             <CardHeader className="pb-2">
               <div className="h-6 w-48 bg-gray-200 rounded animate-pulse"></div>
@@ -406,90 +399,35 @@ const DashboardOverviewCharts = () => {
   const barLabelFormatter = getResponsiveLabelFormatter(barDimensions);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Platform Distribution Pie Chart */}
-      <Card className="h-full flex flex-col overflow-hidden" ref={pieContainerRef}>
-        <CardHeader className="pb-2">
-          <div className="flex items-center">
-            <PieChartIcon className="mr-2 h-5 w-5 text-indigo-500" />
-            <CardTitle className="text-lg">Platform Distribution</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="flex-1 flex items-center justify-center overflow-hidden">
-          <div className="h-[300px] w-full">
-            {platformStats.length > 0 ? (
-              <ChartContainer 
-                config={pieChartConfig}
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-                    <Pie
-                      data={platformStats}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={90}
-                      fill="#8884d8"
-                      paddingAngle={2}
-                      dataKey="value"
-                      label={({ name, percent }) => 
-                        `${pieLabelFormatter(name)} ${(percent * 100).toFixed(0)}%`
-                      }
-                      labelLine={false}
-                    >
-                      {platformStats.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip content={CustomPieTooltip} />
-                    <Legend 
-                      formatter={(value, entry, index) => {
-                        return <span className="text-xs">{pieLabelFormatter(value)}</span>;
-                      }}
-                      layout="horizontal"
-                      verticalAlign="bottom"
-                      align="center"
-                      wrapperStyle={{ fontSize: pieDimensions && pieDimensions.width < 300 ? '9px' : '11px' }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </ChartContainer>
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-gray-400">
-                No platform data available
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Platform Detection Stats Bar Chart using ApexCharts */}
-      <Card className="h-full flex flex-col overflow-hidden" ref={barContainerRef}>
-        <CardHeader className="pb-2">
-          <div className="flex items-center">
-            <BarChart3 className="mr-2 h-5 w-5 text-indigo-500" />
-            <CardTitle className="text-lg">Top Platforms Analysis</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="flex-1 flex items-center justify-center overflow-hidden">
-          <div className="h-[300px] w-full">
-            {platformDetectionStats.length > 0 && barChartSeries.length > 0 ? (
-              <ReactApexChart
-                options={barChartOptions}
-                series={barChartSeries}
-                type="bar"
-                height="100%"
-                width="100%"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-gray-400">
-                No platform data available
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    //   Platform Detection Stats Bar Chart using ApexCharts
+    <Card
+      className="h-full flex flex-col overflow-hidden"
+      ref={barContainerRef}
+    >
+      <CardHeader className="pb-2">
+        <div className="flex items-center">
+          <BarChart3 className="mr-2 h-5 w-5 text-indigo-500" />
+          <CardTitle className="text-lg">Top Platforms Analysis</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="flex-1 flex items-center justify-center overflow-hidden">
+        <div className="h-[300px] w-full">
+          {platformDetectionStats.length > 0 && barChartSeries.length > 0 ? (
+            <ReactApexChart
+              options={barChartOptions}
+              series={barChartSeries}
+              type="bar"
+              height="100%"
+              width="100%"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-gray-400">
+              No platform data available
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 
