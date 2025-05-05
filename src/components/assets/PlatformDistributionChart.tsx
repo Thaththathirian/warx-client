@@ -35,8 +35,8 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
 
   // Responsive chart height based on container width
   const chartHeight = dimensions?.width 
-    ? dimensions.width < 480 ? 280 : dimensions.width < 768 ? 300 : 350
-    : 350; // Default height
+    ? dimensions.width < 480 ? 260 : dimensions.width < 768 ? 280 : 320
+    : 320; // Default height
 
   // Chart options
   const chartOptions: ApexOptions = React.useMemo(() => ({
@@ -74,6 +74,13 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
               fontSize: '14px',
               fontFamily: 'inherit',
               offsetY: 10,
+              formatter: function(val) {
+                // Reduce text size for long labels
+                if (val.length > 10) {
+                  return `<span style="font-size: 12px">${val}</span>`;
+                }
+                return val;
+              }
             },
             value: {
               show: true,
@@ -86,6 +93,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
             total: {
               show: true,
               label: 'Total',
+              color: '#8b5cf6',
               formatter: function(w) {
                 const total = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
                 return total.toString();
@@ -117,9 +125,12 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       horizontalAlign: 'center',
       fontSize: '12px',
       fontFamily: 'inherit',
-      offsetY: 5,
+      offsetY: 15, // Added more space between chart and legends
       formatter: function(val, opts) {
-        return val + " - " + opts.w.globals.series[opts.seriesIndex];
+        const value = opts.w.globals.series[opts.seriesIndex];
+        // Shorten long platform names
+        const displayName = val.length > 12 ? val.substring(0, 10) + '...' : val;
+        return `${displayName} - ${value}`;
       },
       itemMargin: {
         horizontal: 10,
@@ -135,11 +146,19 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           },
           plotOptions: {
             pie: {
-              offsetY: 10,
+              offsetY: 5,
               donut: {
                 size: '65%',
                 labels: {
-                  name: { fontSize: '12px' },
+                  name: { 
+                    fontSize: '12px',
+                    formatter: function(val) {
+                      if (val.length > 8) {
+                        return `<span style="font-size: 10px">${val}</span>`;
+                      }
+                      return val;
+                    }
+                  },
                   value: { fontSize: '14px' },
                 }
               }
@@ -147,7 +166,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           },
           legend: {
             fontSize: '10px',
-            offsetY: 0,
+            offsetY: 10,
             itemMargin: {
               horizontal: 6,
               vertical: 2
@@ -163,11 +182,19 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           },
           plotOptions: {
             pie: {
-              offsetY: 5,
+              offsetY: 0, // Removed vertical space on mobile
               donut: {
                 size: '70%',
                 labels: {
-                  name: { fontSize: '10px' },
+                  name: { 
+                    fontSize: '10px',
+                    formatter: function(val) {
+                      if (val.length > 6) {
+                        return `<span style="font-size: 8px">${val}</span>`;
+                      }
+                      return val;
+                    } 
+                  },
                   value: { fontSize: '12px' },
                 }
               }
@@ -175,6 +202,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           },
           legend: {
             fontSize: '9px',
+            offsetY: 5, // Less space on mobile
             itemMargin: {
               horizontal: 5,
               vertical: 1
@@ -207,8 +235,8 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
   }
 
   return (
-    <div ref={containerRef} className="w-full">
-      <div className="h-[350px] w-full">
+    <div ref={containerRef} className="w-full h-full flex flex-col justify-center">
+      <div className="pb-2 pt-3"> {/* Added space above the chart */}
         <ReactApexChart 
           options={chartOptions}
           series={series}

@@ -86,7 +86,7 @@ const DashboardDetectionActivityChart = ({
             const endDate = new Date(startDate);
             endDate.setDate(startDate.getDate() + 6);
             
-            // Format as "Apr 3-9"
+            // Format as "Apr 3-9" - shorter format for better display
             return `${format(startDate, 'MMM d')}-${format(endDate, 'd')}`;
           }
           
@@ -169,7 +169,7 @@ const DashboardDetectionActivityChart = ({
           fontSize: '11px'
         },
         hideOverlappingLabels: false, // Prevent clipping of labels
-        maxHeight: 60 // Give more space for labels
+        maxHeight: 70 // Give more space for labels
       },
       axisBorder: {
         show: false,
@@ -216,8 +216,12 @@ const DashboardDetectionActivityChart = ({
       fontSize: '12px',
       offsetY: 5,
       itemMargin: {
-        horizontal: 15,
+        horizontal: 20, // Increased spacing between items
         vertical: 5
+      },
+      formatter: function(seriesName, opts) {
+        // Prevent legend text wrapping
+        return `<div style="display: inline-block; text-align: center; min-width: 60px;">${seriesName}</div>`;
       }
     },
   }), [categories, colors]);

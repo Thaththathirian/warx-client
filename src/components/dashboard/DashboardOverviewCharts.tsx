@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAssetStore } from "@/store/assetStore";
@@ -61,7 +62,7 @@ const getPlatformColor = (platformName: string): string => {
   return COLORS[Math.floor(Math.random() * COLORS.length)];
 };
 
-// Component that renders pie and bar charts for platform distribution
+// Component that renders bar chart for platform distribution
 const DashboardOverviewCharts = () => {
   const { assets } = useAssetStore();
   const [platformStats, setPlatformStats] = useState<any[]>([]);
@@ -70,20 +71,7 @@ const DashboardOverviewCharts = () => {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [pieContainerRef, pieDimensions] = useResizeObserver();
   const [barContainerRef, barDimensions] = useResizeObserver();
-
-  // Always define all useMemo hooks regardless of loading state or conditions
-  const pieChartConfig = React.useMemo(() => {
-    return {
-      ...platformStats.reduce((acc, platform) => {
-        if (platform && platform.name) {
-          acc[platform.name] = { color: platform.color };
-        }
-        return acc;
-      }, {} as Record<string, { color: string }>),
-    };
-  }, [platformStats]);
 
   // Process platform data function - memoized
   const processPlatformData = React.useCallback(() => {
@@ -235,20 +223,6 @@ const DashboardOverviewCharts = () => {
     processPlatformData();
   }, [assets, processPlatformData]);
 
-  // Responsive label formatter based on container size
-  const getResponsiveLabelFormatter = React.useCallback((dimensions: any) => {
-    if (!dimensions) return (value: string) => value;
-
-    const isSmallContainer = dimensions.width < 500;
-
-    return (value: string) => {
-      if (isSmallContainer) {
-        return value.length > 6 ? `${value.substring(0, 6)}...` : value;
-      }
-      return value.length > 10 ? `${value.substring(0, 10)}...` : value;
-    };
-  }, []);
-
   // ApexChart options for bar chart
   const barChartOptions = React.useMemo<ApexOptions>(() => {
     if (platformDetectionStats.length === 0) return {} as ApexOptions;
@@ -258,6 +232,7 @@ const DashboardOverviewCharts = () => {
         type: "bar",
         height: 300,
         fontFamily: "inherit",
+        stacked: false,
         toolbar: {
           show: false,
         },
@@ -285,6 +260,7 @@ const DashboardOverviewCharts = () => {
             fontSize: "11px",
           },
           trim: false,
+          hideOverlappingLabels: false,
         },
       },
       yaxis: {
@@ -295,6 +271,7 @@ const DashboardOverviewCharts = () => {
       },
       fill: {
         opacity: 1,
+        type: "solid",
       },
       tooltip: {
         y: {
@@ -307,6 +284,15 @@ const DashboardOverviewCharts = () => {
         position: "top",
         fontSize: "12px",
         offsetY: 5,
+        horizontalAlign: "right",
+        itemMargin: {
+          horizontal: 15,
+          vertical: 5,
+        },
+        formatter: function(seriesName, opts) {
+          // Center the legend item text
+          return `<div style="display: inline-block; text-align: center; min-width: 60px;">${seriesName}</div>`;
+        }
       },
       responsive: [
         {
@@ -317,8 +303,19 @@ const DashboardOverviewCharts = () => {
             },
             legend: {
               position: "bottom",
-              offsetY: 5,
+              offsetY: 0,
               fontSize: "10px",
+              itemMargin: {
+                horizontal: 10,
+                vertical: 3,
+              },
+            },
+            xaxis: {
+              labels: {
+                style: {
+                  fontSize: "9px",
+                },
+              },
             },
           },
         },
@@ -326,16 +323,14 @@ const DashboardOverviewCharts = () => {
     };
   }, [platformDetectionStats]);
 
-  // Bar chart series data
+  // Bar chart series data - only include series with actual data
   const barChartSeries = React.useMemo(() => {
     if (platformDetectionStats.length === 0) return [];
 
-    // Only include series with data (not zero)
     const series = [];
 
-    const hasDetected = platformDetectionStats.some(
-      (item) => item.detected > 0
-    );
+    // Only include series that have data greater than zero
+    const hasDetected = platformDetectionStats.some(item => item.detected > 0);
     if (hasDetected) {
       series.push({
         name: "Detected",
@@ -343,9 +338,7 @@ const DashboardOverviewCharts = () => {
       });
     }
 
-    const hasEnforced = platformDetectionStats.some(
-      (item) => item.enforced > 0
-    );
+    const hasEnforced = platformDetectionStats.some(item => item.enforced > 0);
     if (hasEnforced) {
       series.push({
         name: "Enforced",
@@ -353,7 +346,7 @@ const DashboardOverviewCharts = () => {
       });
     }
 
-    const hasRemoved = platformDetectionStats.some((item) => item.removed > 0);
+    const hasRemoved = platformDetectionStats.some(item => item.removed > 0);
     if (hasRemoved) {
       series.push({
         name: "Removed",
@@ -367,36 +360,26 @@ const DashboardOverviewCharts = () => {
   // Rendering logic - return early but after all hooks are defined
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {[1, 2].map((i) => (
-          <Card key={i} className="h-full flex flex-col">
-            <CardHeader className="pb-2">
-              <div className="h-6 w-48 bg-gray-200 rounded animate-pulse"></div>
-            </CardHeader>
-            <CardContent className="flex-1 flex items-center justify-center">
-              <div className="h-[300px] w-full flex items-center justify-center">
-                <div className="h-48 w-48 rounded-full border-4 border-gray-200 border-t-gray-400 animate-spin"></div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <Card className="h-full flex flex-col">
+        <CardHeader className="pb-2">
+          <div className="h-6 w-48 bg-gray-200 rounded animate-pulse"></div>
+        </CardHeader>
+        <CardContent className="flex-1 flex items-center justify-center">
+          <div className="h-[300px] w-full flex items-center justify-center">
+            <div className="h-48 w-48 rounded-full border-4 border-gray-200 border-t-gray-400 animate-spin"></div>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
   if (error) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="h-full p-6 flex items-center justify-center">
-          <p className="text-red-500">{error}</p>
-        </Card>
-      </div>
+      <Card className="h-full p-6 flex items-center justify-center">
+        <p className="text-red-500">{error}</p>
+      </Card>
     );
   }
-
-  // Get responsive formatters based on container sizes
-  const pieLabelFormatter = getResponsiveLabelFormatter(pieDimensions);
-  const barLabelFormatter = getResponsiveLabelFormatter(barDimensions);
 
   return (
     //   Platform Detection Stats Bar Chart using ApexCharts
