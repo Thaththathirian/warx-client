@@ -121,6 +121,9 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         height: 12,
         offsetX: -3
       },
+      onItemHover: {
+        highlightDataSeries: true,
+      },
       formatter: function(val, opts) {
         const value = opts.w.globals.series[opts.seriesIndex];
         const index = opts.seriesIndex;
