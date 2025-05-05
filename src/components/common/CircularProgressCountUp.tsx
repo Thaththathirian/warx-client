@@ -50,16 +50,19 @@ const CircularProgressCountUp = ({
     end: safeValue,
     duration: 1.5,
     decimals: 0,
-    onUpdate: (args) => {
-      // Handle the expected type from CountUp library
+    onUpdate: (args: number | CountUpOnUpdateArgs) => {
+      // Handle the expected type from CountUp library with proper type checking
       if (typeof args === 'number') {
         console.log("CountUp onUpdate called with number value:", args);
         setProgress(args);
+      } else if (args && typeof args === 'object' && 'frameVal' in args) {
+        // Now TypeScript knows this is the CountUpOnUpdateArgs type with frameVal
+        console.log("CountUp onUpdate called with object value, frameVal:", args.frameVal);
+        setProgress(args.frameVal);
       } else {
-        // TypeScript treats this as any - we'll handle it safely
-        const frameVal = args && typeof args === 'object' && 'frameVal' in args ? args.frameVal : 0;
-        console.log("CountUp onUpdate called with object value, frameVal:", frameVal);
-        setProgress(frameVal);
+        // Fallback for unexpected values - use 0 to avoid NaN
+        console.log("CountUp onUpdate called with unknown value type:", args);
+        setProgress(0);
       }
     },
     onReset: () => {
