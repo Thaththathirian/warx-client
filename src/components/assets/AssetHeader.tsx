@@ -158,7 +158,7 @@ export function AssetHeader({
                       value={progressValue}
                       size={isMobile ? "sm" : "md"}
                       className={`${
-                        isMobile ? "max-w-[90px]" : "max-w-[110px]"
+                        isMobile ? "max-w-[90px]" : "max-w-[180px]"
                       } transition-all duration-300`}
                     />
                   </div>
