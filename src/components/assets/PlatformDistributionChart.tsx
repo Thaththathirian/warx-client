@@ -215,7 +215,21 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       }
     ],
     tooltip: {
-      enabled: false, // Disable tooltip to prevent dynamic content on hover
+      enabled: true, // Enable tooltip for hover functionality
+      y: {
+        formatter: function(value) {
+          return value.toString();
+        }
+      },
+      custom: function({ series, seriesIndex, dataPointIndex, w }) {
+        const value = series[seriesIndex];
+        const name = w.globals.labels[seriesIndex];
+        return `
+          <div class="custom-tooltip" style="padding: 6px 8px; background: rgba(0, 0, 0, 0.7); color: white; border-radius: 4px; font-size: 12px;">
+            <span>${name}: ${value}</span>
+          </div>
+        `;
+      }
     },
   }), [colors, labels, chartHeight, total]);
 
