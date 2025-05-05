@@ -14,6 +14,15 @@ interface CircularProgressCountUpProps {
   textSize?: string;
 }
 
+// Define the type for OnUpdateArgs from react-countup
+interface OnUpdateArgs {
+  frameVal: number;
+  reset: () => void;
+  pauseResume: () => void;
+  start: (newEndVal?: number) => void;
+  update: (newEndVal: number) => void;
+}
+
 const CircularProgressCountUp = ({
   value = 0,
   size = 'md',
@@ -40,12 +49,17 @@ const CircularProgressCountUp = ({
     end: safeValue,
     duration: 1.5,
     decimals: 0,
-    onUpdate: (value) => {
-      // Convert value to number and ensure it's valid
-      const numValue = typeof value === 'string' ? parseFloat(value) : value;
-      const validValue = !isNaN(numValue) ? numValue : 0;
-      console.log("CountUp onUpdate called with number value:", validValue);
-      setProgress(validValue);
+    onUpdate: (value: number | OnUpdateArgs) => {
+      // Handle both possible types from useCountUp
+      if (typeof value === 'number') {
+        console.log("CountUp onUpdate called with number value:", value);
+        setProgress(value);
+      } else {
+        // Handle OnUpdateArgs object case
+        const numValue = value.frameVal;
+        console.log("CountUp onUpdate called with object value, frameVal:", numValue);
+        setProgress(numValue);
+      }
     },
     onReset: () => {
       console.log("CountUp onReset called");
