@@ -435,16 +435,16 @@ const Dashboard = () => {
 
           {/* Only render detection activity chart once data is loaded */}
           {!isLoading && (
-            <Card className="overflow-hidden">
-              <CardContent className="pt-4">
+            <div className="overflow-hidden">
+              <div className="pt-4">
                 <DashboardDetectionActivityChart
                   timeframe={timeframe}
                   setTimeframe={setTimeframe}
                   detectionData={detectionData}
                   colors={colors}
                 />
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           )}
 
           {!isLoading && (
