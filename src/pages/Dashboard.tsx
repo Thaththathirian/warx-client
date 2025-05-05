@@ -448,8 +448,8 @@ const Dashboard = () => {
           )}
 
           {!isLoading && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Platform Distribution Chart */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Platform Distribution Chart - upgraded with better sizing */}
               <Card className="overflow-hidden h-full flex flex-col">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-xl">
