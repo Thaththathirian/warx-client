@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,6 @@ export function AssetHeader({
   // Use local state to track the progress value
   const [progressValue, setProgressValue] = useState(0);
   const isMobile = useIsMobile();
-  const progressCalculated = useRef(false);
 
   // Calculate and update progress when assetDetail changes
   useEffect(() => {
@@ -51,13 +51,6 @@ export function AssetHeader({
       }
     }
   }, [assetDetail, calculateProgress]);
-
-  // Reset calculation flag when asset changes
-  useEffect(() => {
-    if (!assetDetail?.asset || assetDetail?.asset?.id !== asset?.id) {
-      progressCalculated.current = false;
-    }
-  }, [assetDetail, asset]);
 
   // Memoize project details to prevent unnecessary re-renders
   const projectDetails = useMemo(() => {
@@ -118,6 +111,9 @@ export function AssetHeader({
     );
   }
 
+  // For debugging
+  console.log("AssetHeader rendering with progressValue:", progressValue);
+
   return (
     <>
       <div className="flex items-center justify-between mb-4">
@@ -160,11 +156,8 @@ export function AssetHeader({
                       className={`${
                         isMobile ? "max-w-[90px]" : "max-w-[180px]"
                       } transition-all duration-300`}
+                      progressColor="text-blue-500"
                     />
-                  </div>
-                  {/* Debug info (remove in production) */}
-                  <div className="hidden">
-                    Progress Value: {progressValue}
                   </div>
                 </div>
               </div>

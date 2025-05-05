@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useRef } from 'react';
 import { useCountUp } from 'react-countup';
 
@@ -26,13 +27,12 @@ const CircularProgressCountUp = ({
 }: CircularProgressCountUpProps) => {
   // Force value to be a number and never NaN
   const safeValue = typeof value === 'number' && !isNaN(value) ? Math.min(Math.max(value, 0), 100) : 0;
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(safeValue); // Initialize with safeValue
+  const countUpRef = useRef<HTMLSpanElement>(null);
   const prevValueRef = useRef(safeValue);
   const updateRequested = useRef(false);
   
   console.log("CircularProgressCountUp rendering with value:", value, "safeValue:", safeValue);
-  
-  const countUpRef = React.useRef(null);
   
   const { start, update, reset } = useCountUp({
     ref: countUpRef,
@@ -40,20 +40,23 @@ const CircularProgressCountUp = ({
     end: safeValue,
     duration: 1.5,
     decimals: 0,
-    onUpdate: (newValue) => {
-      console.log("CountUp onUpdate called with:", newValue);
-      const validValue = !isNaN(Number(newValue)) ? Number(newValue) : 0;
+    onUpdate: (value) => {
+      // Convert value to number and ensure it's valid
+      const numValue = typeof value === 'string' ? parseFloat(value) : value;
+      const validValue = !isNaN(numValue) ? numValue : 0;
+      console.log("CountUp onUpdate called with number value:", validValue);
       setProgress(validValue);
     },
     onReset: () => {
       console.log("CountUp onReset called");
-      setProgress(0);
     },
     onStart: () => {
       console.log("CountUp onStart called with end value:", safeValue);
     },
     onEnd: () => {
       console.log("CountUp animation completed with value:", safeValue);
+      // Ensure the final state is set correctly when animation ends
+      setProgress(safeValue);
     }
   });
 
@@ -69,6 +72,8 @@ const CircularProgressCountUp = ({
       // Use setTimeout to ensure we're not updating in the middle of a render cycle
       setTimeout(() => {
         reset();
+        // Ensure progress is immediately visible by setting it first
+        setProgress(safeValue);
         update(safeValue);
         prevValueRef.current = safeValue;
         updateRequested.current = false;
@@ -125,15 +130,19 @@ const CircularProgressCountUp = ({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progress / 100);
   
-  console.log("Rendering progress circle with:", { progress, circumference, strokeDashoffset });
+  console.log("Rendering progress circle with:", { 
+    progress, 
+    circumference, 
+    strokeDashoffset,
+    radius,
+    stroke
+  });
 
-  // Direct value display for debugging (remove in production)
-  const directValueDisplay = Math.round(safeValue);
-
-  // This ensures the component is visible
   return (
-    <div className={`relative ${responsive ? responsiveConfig.container : sizeConfig[size].container} ${className}`}
-         style={{minHeight: "80px", minWidth: "80px"}}>
+    <div 
+      className={`relative ${responsive ? responsiveConfig.container : sizeConfig[size].container} ${className}`}
+      style={{minHeight: "80px", minWidth: "80px"}}
+    >
       <span ref={countUpRef} className="sr-only">
         Progress: {progress}%
       </span>
@@ -149,7 +158,7 @@ const CircularProgressCountUp = ({
           fill="transparent"
         />
         
-        {/* Progress circle - explicitly set attributes to ensure visibility */}
+        {/* Progress circle */}
         <circle
           className={`${progressColor} stroke-current`}
           strokeWidth={stroke}
@@ -172,11 +181,6 @@ const CircularProgressCountUp = ({
           </span>
         </div>
       )}
-      
-      {/* Direct value display (remove in production) */}
-      <div className="hidden absolute bottom-0 left-0 text-xs">
-        Direct: {directValueDisplay}%
-      </div>
     </div>
   );
 };
