@@ -5,6 +5,7 @@ import { BarChart3 } from "lucide-react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { format, parse, isValid } from "date-fns";
 
 interface DashboardDetectionActivityChartProps {
   timeframe: "daily" | "weekly" | "monthly";
@@ -50,37 +51,49 @@ const DashboardDetectionActivityChart = ({
     },
   ], [detectionData]);
 
-  // Format dates for x-axis - Fix invalid date format issue
+  // Format readable dates for x-axis
   const categories = useMemo(() => {
     return detectionData.map(item => {
       try {
         if (timeframe === "daily") {
-          // Ensure it's a valid date string before creating Date object
-          const dateStr = item.name;
-          // Validate format YYYY-MM-DD with regex
-          if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-            return dateStr; // Return ISO format string instead of Date object
-          } else {
-            console.warn("Invalid daily date format:", dateStr);
-            return null;
+          // Format daily data (YYYY-MM-DD) to "MMM d"
+          if (/^\d{4}-\d{2}-\d{2}$/.test(item.name)) {
+            const date = parse(item.name, 'yyyy-MM-dd', new Date());
+            if (isValid(date)) {
+              return format(date, 'MMM d');
+            }
           }
+          return item.name;
         }
+        
+        if (timeframe === "weekly") {
+          // For weekly data, format it to a readable week range
+          // Assuming item.name is in the format 'YYYY-WW' e.g., '2023-15'
+          if (/^\d{4}-\d{2}$/.test(item.name) && item.name.includes('-W')) {
+            // Just return a simplified version
+            return item.name.replace('-W', ' Week ');
+          }
+          // If the format is different, try to make it more readable
+          return item.name;
+        }
+
         if (timeframe === "monthly") {
-          // For monthly data, ensure it's in YYYY-MM format
+          // Format monthly data (YYYY-MM) to "MMM yyyy"
           if (/^\d{4}-\d{2}$/.test(item.name)) {
-            return item.name + "-01"; // Add day to make it valid ISO string
-          } else {
-            console.warn("Invalid monthly date format:", item.name);
-            return null;
+            const date = parse(item.name + '-01', 'yyyy-MM-dd', new Date());
+            if (isValid(date)) {
+              return format(date, 'MMM yyyy');
+            }
           }
+          return item.name;
         }
-        // For weekly data, assuming it's already in a valid format
+        
         return item.name;
       } catch (error) {
-        console.error("Error processing date:", item.name, error);
-        return null;
+        console.error("Error formatting date:", item.name, error);
+        return item.name;
       }
-    }).filter(Boolean); // Remove any null entries
+    });
   }, [detectionData, timeframe]);
 
   // Chart options
@@ -115,27 +128,17 @@ const DashboardDetectionActivityChart = ({
       },
     },
     xaxis: {
-      type: "category", // Changed from datetime to category to avoid date parsing issues
+      type: "category",
       categories: categories,
       labels: {
         formatter: function(value) {
-          try {
-            // Format date string to a readable format
-            if (timeframe === "daily" || timeframe === "monthly") {
-              const date = new Date(value);
-              if (!isNaN(date.getTime())) {
-                return date.toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric'
-                });
-              }
-            }
-            return value;
-          } catch (error) {
-            console.error("Error formatting date:", value, error);
-            return value;
-          }
+          return value;
         },
+        trim: false,
+        rotateAlways: false,
+        style: {
+          fontSize: '11px'
+        }
       },
       axisBorder: {
         show: false,
@@ -150,6 +153,7 @@ const DashboardDetectionActivityChart = ({
           return val.toFixed(0);
         },
       },
+      min: 0 // Ensure the chart doesn't go below zero
     },
     tooltip: {
       x: {
@@ -178,8 +182,14 @@ const DashboardDetectionActivityChart = ({
     legend: {
       position: "top",
       horizontalAlign: "right",
+      fontSize: '12px',
+      offsetY: 5,
+      itemMargin: {
+        horizontal: 15,
+        vertical: 5
+      }
     },
-  }), [categories, colors, timeframe]);
+  }), [categories, colors]);
 
   return (
     <Card>

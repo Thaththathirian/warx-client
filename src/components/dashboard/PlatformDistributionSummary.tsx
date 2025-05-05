@@ -1,8 +1,9 @@
-
 import React, { useEffect, useState } from "react";
 import { useAssetStore } from "@/store/assetStore";
 import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 import { Skeleton } from "@/components/ui/skeleton";
+import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
 
 const PlatformDistributionSummary = () => {
   const { assets } = useAssetStore();
@@ -65,7 +66,99 @@ const PlatformDistributionSummary = () => {
     // Use requestAnimationFrame to defer processing after the main UI renders
     requestAnimationFrame(() => calculatePlatformSummary());
   }, [assets]);
-  
+
+  // ApexChart configurations for donut chart
+  const chartOptions = React.useMemo<ApexOptions>(() => {
+    if (platformSummary.length === 0) return {} as ApexOptions;
+    
+    return {
+      chart: {
+        type: 'donut',
+        fontFamily: 'inherit',
+        animations: {
+          enabled: true,
+          speed: 500
+        }
+      },
+      plotOptions: {
+        pie: {
+          startAngle: -90,
+          endAngle: 270,
+          donut: {
+            size: '60%',
+            labels: {
+              show: true,
+              name: {
+                show: true,
+                fontSize: '14px'
+              },
+              value: {
+                show: true,
+                fontSize: '16px',
+                formatter: function(val) {
+                  return val.toString();
+                }
+              },
+              total: {
+                show: true,
+                label: 'Total',
+                formatter: function(w) {
+                  return w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0).toString();
+                }
+              }
+            }
+          }
+        }
+      },
+      dataLabels: {
+        enabled: false
+      },
+      fill: {
+        type: 'gradient'
+      },
+      legend: {
+        formatter: function(val, opts) {
+          return val + " - " + opts.w.globals.series[opts.seriesIndex];
+        },
+        position: 'bottom',
+        fontSize: '12px',
+        offsetY: 5
+      },
+      responsive: [{
+        breakpoint: 480,
+        options: {
+          chart: {
+            width: '100%',
+            height: 300
+          },
+          legend: {
+            position: 'bottom',
+            offsetY: 5,
+            fontSize: '10px'
+          }
+        }
+      }],
+      tooltip: {
+        y: {
+          formatter: function(val) {
+            return val + " links";
+          }
+        }
+      },
+      colors: platformSummary.map(platform => platform.color_code)
+    };
+  }, [platformSummary]);
+
+  // Generate series data from platform summary
+  const chartSeries = React.useMemo(() => {
+    return platformSummary.map(platform => platform.link_count);
+  }, [platformSummary]);
+
+  // Generate labels from platform summary
+  const chartLabels = React.useMemo(() => {
+    return platformSummary.map(platform => platform.name);
+  }, [platformSummary]);
+
   // Determine responsive grid columns based on platform count
   const gridCols = platformSummary.length <= 4 ? 
     "grid-cols-1 sm:grid-cols-2 md:grid-cols-4" : 
@@ -91,6 +184,22 @@ const PlatformDistributionSummary = () => {
   return (
     <div>
       <div className="font-semibold text-base mb-3">Social Media Platform Distribution</div>
+      
+      {/* ApexChart Donut Chart */}
+      <div className="w-full h-[300px] mb-4">
+        <ReactApexChart 
+          options={{
+            ...chartOptions,
+            labels: chartLabels
+          }}
+          series={chartSeries}
+          type="donut"
+          height={300}
+          width="100%"
+        />
+      </div>
+
+      {/* Platform Distribution Boxes - Keep this for reference and clickable/hover effects */}
       <div className={`grid ${gridCols} gap-3`}>
         {platformSummary.map((platform) => {
           // Generate a gradient using the platform color
