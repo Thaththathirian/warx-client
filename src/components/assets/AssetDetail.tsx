@@ -94,32 +94,53 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     activityDataRef.current = [];
   }, [timeframe]);
 
+  // Improved progress calculation function
   const calculateProgress = useCallback(() => {
     if (!assetDetail?.asset?.start_date || !assetDetail?.asset?.end_date) {
+      console.log("Missing start or end date, can't calculate progress");
       return 0;
     }
     
     try {
-      // Basic date parsing using native Date constructor
+      // Parse dates safely
       const startDate = new Date(assetDetail.asset.start_date);
       const endDate = new Date(assetDetail.asset.end_date);
       const currentDate = new Date();
       
       // Check for valid dates
       if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        console.error("Invalid date format in asset data:", {
+          start: assetDetail.asset.start_date,
+          end: assetDetail.asset.end_date
+        });
         return 0;
       }
+
+      // Log dates for debugging
+      console.log("Dates for progress calculation:", {
+        start: startDate.toISOString(),
+        end: endDate.toISOString(),
+        current: currentDate.toISOString()
+      });
       
       // Simple calculation based on dates
       const totalDays = (endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
       const daysPassed = (currentDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
+      
+      console.log("Progress calculation:", {
+        totalDays,
+        daysPassed,
+        progressPercent: (daysPassed / totalDays) * 100
+      });
       
       // Handle edge cases
       if (totalDays <= 0) return 0;  // Prevent division by zero
       if (daysPassed < 0) return 0;  // Not started yet
       if (daysPassed > totalDays) return 100; // Already completed
       
-      return Math.min(Math.max(Math.round((daysPassed / totalDays) * 100), 0), 100);
+      const progress = Math.min(Math.max(Math.round((daysPassed / totalDays) * 100), 0), 100);
+      console.log("Final calculated progress:", progress);
+      return progress;
     } catch (error) {
       console.error("Progress calculation error:", error);
       return 0;
@@ -194,12 +215,12 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               >
                 Torrent Data
               </TabsTrigger>
-              {/* <TabsTrigger 
+              <TabsTrigger 
                 value="links" 
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
               >
                 Links
-              </TabsTrigger> */}
+              </TabsTrigger>
             </TabsList>
             
             <OverviewTabContent 

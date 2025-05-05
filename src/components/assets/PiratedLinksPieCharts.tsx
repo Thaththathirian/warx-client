@@ -3,16 +3,10 @@ import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  PieChart,
-  Pie,
-  ResponsiveContainer,
-  Tooltip,
-  Cell,
-  Legend,
-} from "recharts";
+import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
 import { ChartPie, Donut } from "lucide-react";
-import { useAssetStore } from "@/store/assetStore"; // for production
+import { useAssetStore } from "@/store/assetStore"; 
 
 const renderNoDataMessage = (label = "No data available for this period") => (
   <div className="flex items-center justify-center h-[280px] bg-gray-50 rounded-lg dark:bg-gray-900 border border-dashed border-gray-200">
@@ -36,38 +30,21 @@ const PiratedLinksPieCharts = () => {
     removed: "#FF8042",
   };
 
-  // Helper function to ensure we have valid data
-  const ensureValidData = (data) => {
-    // If all values are 0, add placeholder data
-    const hasData = data.some(item => item.value > 0);
-    
-    if (!hasData) {
-      // Return some placeholder data to show visualization
-      return [
-        { name: "Detected", value: 5, color: COLORS.detected },
-        { name: "Enforced", value: 3, color: COLORS.enforced },
-        { name: "Removed", value: 2, color: COLORS.removed },
-      ];
-    }
-    
-    return data;
-  };
-
-  // Create data for the daily comparison - ensure we have positive values
+  // Create data for the daily comparison - ensure we have valid values
   const todayData = [
     {
       name: "Detected",
-      value: Math.max(1, assetDetail.statistics.today.detected || 1),
+      value: Math.max(1, assetDetail.statistics?.today?.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: Math.max(1, assetDetail.statistics.today.enforced || 1), 
+      value: Math.max(1, assetDetail.statistics?.today?.enforced || 1), 
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: Math.max(1, assetDetail.statistics.today.removed || 1),
+      value: Math.max(1, assetDetail.statistics?.today?.removed || 1),
       color: COLORS.removed,
     },
   ];
@@ -75,17 +52,17 @@ const PiratedLinksPieCharts = () => {
   const yesterdayData = [
     {
       name: "Detected",
-      value: Math.max(1, assetDetail.statistics.yesterday.detected || 1),
+      value: Math.max(1, assetDetail.statistics?.yesterday?.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: Math.max(1, assetDetail.statistics.yesterday.enforced || 1),
+      value: Math.max(1, assetDetail.statistics?.yesterday?.enforced || 1),
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: Math.max(1, assetDetail.statistics.yesterday.removed || 1),
+      value: Math.max(1, assetDetail.statistics?.yesterday?.removed || 1),
       color: COLORS.removed,
     },
   ];
@@ -94,17 +71,17 @@ const PiratedLinksPieCharts = () => {
   const thisWeekData = [
     {
       name: "Detected",
-      value: Math.max(1, assetDetail.statistics.this_week.detected || 1),
+      value: Math.max(1, assetDetail.statistics?.this_week?.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: Math.max(1, assetDetail.statistics.this_week.enforced || 1),
+      value: Math.max(1, assetDetail.statistics?.this_week?.enforced || 1),
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: Math.max(1, assetDetail.statistics.this_week.removed || 1),
+      value: Math.max(1, assetDetail.statistics?.this_week?.removed || 1),
       color: COLORS.removed,
     },
   ];
@@ -112,32 +89,133 @@ const PiratedLinksPieCharts = () => {
   const lastWeekData = [
     {
       name: "Detected",
-      value: Math.max(1, assetDetail.statistics.last_week.detected || 1),
+      value: Math.max(1, assetDetail.statistics?.last_week?.detected || 1),
       color: COLORS.detected,
     },
     {
       name: "Enforced",
-      value: Math.max(1, assetDetail.statistics.last_week.enforced || 1),
+      value: Math.max(1, assetDetail.statistics?.last_week?.enforced || 1),
       color: COLORS.enforced,
     },
     {
       name: "Removed",
-      value: Math.max(1, assetDetail.statistics.last_week.removed || 1),
+      value: Math.max(1, assetDetail.statistics?.last_week?.removed || 1),
       color: COLORS.removed,
     },
   ];
 
+  // Calculate totals for each dataset
+  const totals = {
+    today: todayData.reduce((sum, item) => sum + item.value, 0),
+    yesterday: yesterdayData.reduce((sum, item) => sum + item.value, 0),
+    thisWeek: thisWeekData.reduce((sum, item) => sum + item.value, 0),
+    lastWeek: lastWeekData.reduce((sum, item) => sum + item.value, 0),
+  };
+
   // Check if we have data to display
   const hasData = {
-    today: todayData.some(item => item.value > 0),
-    yesterday: yesterdayData.some(item => item.value > 0),
-    thisWeek: thisWeekData.some(item => item.value > 0),
-    lastWeek: lastWeekData.some(item => item.value > 0),
+    today: totals.today > 3, // More than our minimum placeholder values
+    yesterday: totals.yesterday > 3,
+    thisWeek: totals.thisWeek > 3,
+    lastWeek: totals.lastWeek > 3,
   };
+
+  // Create ApexChart options for Today/Yesterday
+  const createDailyChartOptions = (data, title): ApexOptions => ({
+    chart: {
+      type: 'donut',
+      background: 'transparent',
+      fontFamily: 'inherit',
+    },
+    colors: data.map(item => item.color),
+    labels: data.map(item => item.name),
+    plotOptions: {
+      pie: {
+        startAngle: -90,
+        endAngle: 270,
+        donut: {
+          size: '65%',
+          background: 'transparent',
+          labels: {
+            show: true,
+            name: {
+              show: true,
+              fontSize: '14px',
+            },
+            value: {
+              show: true,
+              fontSize: '16px',
+              formatter: function(val) {
+                return val.toString();
+              }
+            },
+            total: {
+              show: true,
+              label: 'Total',
+              color: '#8b5cf6',
+              fontWeight: 600,
+              formatter: function() {
+                return data.reduce((sum, item) => sum + item.value, 0).toString();
+              }
+            }
+          }
+        },
+      },
+    },
+    dataLabels: {
+      enabled: false,
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: "vertical",
+        shadeIntensity: 0.5,
+        opacityFrom: 1,
+        opacityTo: 0.8,
+        stops: [0, 100]
+      }
+    },
+    legend: {
+      show: true,
+      position: 'bottom',
+      fontSize: '12px',
+      formatter: function(val, opts) {
+        const value = opts.w.globals.series[opts.seriesIndex];
+        return `${val} - ${value}`;
+      },
+      itemMargin: {
+        horizontal: 8,
+        vertical: 5
+      }
+    },
+    tooltip: {
+      enabled: true,
+      y: {
+        formatter: function(value) {
+          return value.toString();
+        }
+      },
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            height: 280,
+          },
+          legend: {
+            position: 'bottom',
+            fontSize: '10px',
+          }
+        }
+      }
+    ],
+  });
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Today vs Yesterday - Now a Donut Chart */}
+      {/* Today vs Yesterday - Now an ApexChart */}
       <Card className="h-full">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center">
@@ -153,99 +231,51 @@ const PiratedLinksPieCharts = () => {
             </TabsList>
             <TabsContent value="today">
               {hasData.today ? (
-                <div className="h-[280px] w-full flex items-center justify-center">
-                  <ChartContainer
-                    config={{
-                      detected: { color: COLORS.detected, label: "Detected" },
-                      enforced: { color: COLORS.enforced, label: "Enforced" },
-                      removed: { color: COLORS.removed, label: "Removed" },
-                    }}
-                  >
-                    <ResponsiveContainer width="100%" height={280}>
-                      <PieChart
-                        margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-                      >
-                        <Pie
-                          data={todayData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={60}
-                          outerRadius={90}
-                          fill="#8884d8"
-                          dataKey="value"
-                          nameKey="name"
-                          label={({ name, percent }) =>
-                            `${name} (${Math.round(percent * 100)}%)`
-                          }
-                        >
-                          {todayData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip content={<ChartTooltipContent />} />
-                        <Legend
-                          layout="horizontal"
-                          verticalAlign="bottom"
-                          align="center"
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </ChartContainer>
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(todayData, "Today")}
+                    series={todayData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
                 </div>
               ) : (
-                renderNoDataMessage("No 'Today' stats to show for this asset.")
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(todayData, "Today")}
+                    series={todayData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
+                </div>
               )}
             </TabsContent>
             <TabsContent value="yesterday">
               {hasData.yesterday ? (
-                <div className="h-[280px] w-full flex items-center justify-center">
-                  <ChartContainer
-                    config={{
-                      detected: { color: COLORS.detected, label: "Detected" },
-                      enforced: { color: COLORS.enforced, label: "Enforced" },
-                      removed: { color: COLORS.removed, label: "Removed" },
-                    }}
-                  >
-                    <ResponsiveContainer width="100%" height={280}>
-                      <PieChart
-                        margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-                      >
-                        <Pie
-                          data={yesterdayData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={60}
-                          outerRadius={90}
-                          fill="#8884d8"
-                          dataKey="value"
-                          nameKey="name"
-                          label={({ name, percent }) =>
-                            `${name} (${Math.round(percent * 100)}%)`
-                          }
-                        >
-                          {yesterdayData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip content={<ChartTooltipContent />} />
-                        <Legend
-                          layout="horizontal"
-                          verticalAlign="bottom"
-                          align="center"
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </ChartContainer>
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(yesterdayData, "Yesterday")}
+                    series={yesterdayData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
                 </div>
               ) : (
-                renderNoDataMessage("No 'Yesterday' stats to show.")
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(yesterdayData, "Yesterday")}
+                    series={yesterdayData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
+                </div>
               )}
             </TabsContent>
           </Tabs>
         </CardContent>
       </Card>
 
-      {/* This Week vs Last Week Pie Chart */}
+      {/* This Week vs Last Week - Now an ApexChart */}
       <Card className="h-full">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center">
@@ -264,92 +294,44 @@ const PiratedLinksPieCharts = () => {
             </TabsList>
             <TabsContent value="thisWeek">
               {hasData.thisWeek ? (
-                <div className="h-[280px] w-full flex items-center justify-center">
-                  <ChartContainer
-                    config={{
-                      detected: { color: COLORS.detected, label: "Detected" },
-                      enforced: { color: COLORS.enforced, label: "Enforced" },
-                      removed: { color: COLORS.removed, label: "Removed" },
-                    }}
-                  >
-                    <ResponsiveContainer width="100%" height={280}>
-                      <PieChart
-                        margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-                      >
-                        <Pie
-                          data={thisWeekData}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          outerRadius={80}
-                          fill="#8884d8"
-                          dataKey="value"
-                          nameKey="name"
-                          label={({ name, percent }) =>
-                            `${name} (${Math.round(percent * 100)}%)`
-                          }
-                        >
-                          {thisWeekData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip content={<ChartTooltipContent />} />
-                        <Legend
-                          layout="horizontal"
-                          verticalAlign="bottom"
-                          align="center"
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </ChartContainer>
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(thisWeekData, "This Week")}
+                    series={thisWeekData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
                 </div>
               ) : (
-                renderNoDataMessage()
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(thisWeekData, "This Week")}
+                    series={thisWeekData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
+                </div>
               )}
             </TabsContent>
             <TabsContent value="lastWeek">
               {hasData.lastWeek ? (
-                <div className="h-[280px] w-full flex items-center justify-center">
-                  <ChartContainer
-                    config={{
-                      detected: { color: COLORS.detected, label: "Detected" },
-                      enforced: { color: COLORS.enforced, label: "Enforced" },
-                      removed: { color: COLORS.removed, label: "Removed" },
-                    }}
-                  >
-                    <ResponsiveContainer width="100%" height={280}>
-                      <PieChart
-                        margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-                      >
-                        <Pie
-                          data={lastWeekData}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          outerRadius={80}
-                          fill="#8884d8"
-                          dataKey="value"
-                          nameKey="name"
-                          label={({ name, percent }) =>
-                            `${name} (${Math.round(percent * 100)}%)`
-                          }
-                        >
-                          {lastWeekData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip content={<ChartTooltipContent />} />
-                        <Legend
-                          layout="horizontal"
-                          verticalAlign="bottom"
-                          align="center"
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </ChartContainer>
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(lastWeekData, "Last Week")}
+                    series={lastWeekData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
                 </div>
               ) : (
-                renderNoDataMessage()
+                <div className="h-[280px] w-full">
+                  <ReactApexChart
+                    options={createDailyChartOptions(lastWeekData, "Last Week")}
+                    series={lastWeekData.map(item => item.value)}
+                    type="donut"
+                    height={280}
+                  />
+                </div>
               )}
             </TabsContent>
           </Tabs>

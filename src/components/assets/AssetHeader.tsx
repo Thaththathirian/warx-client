@@ -43,6 +43,7 @@ export function AssetHeader({
             Math.max(calculatedProgress, 0),
             100
           );
+          console.log("Progress calculated:", clampedProgress);
           setProgressValue(clampedProgress);
           calculateProgressCalled.current = true;
         }
