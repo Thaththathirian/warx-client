@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
@@ -13,6 +12,7 @@ import DashboardDetectionActivityChart from '@/components/dashboard/DashboardDet
 import StatCard from '@/components/dashboard/StatCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
+import PlatformDistributionChart from '@/components/assets/PlatformDistributionChart';
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -223,6 +223,53 @@ const Dashboard = () => {
 
   const totalActions = summaryStats.detected + summaryStats.enforced + summaryStats.removed;
 
+  // Prepare platform data for the distribution chart
+  const platformChartData = useMemo(() => {
+    // Start with empty data
+    const platformData: Array<{ name: string; value: number; color: string; icon: string }> = [];
+    
+    // Return empty data if assets aren't loaded
+    if (!assets || assets.length === 0 || !detailsLoaded) {
+      return platformData;
+    }
+    
+    // Process each asset that has details loaded
+    const assetsWithDetails = assets.filter(asset => asset._detail);
+    
+    // Platform counts
+    const platformCounts: Record<string, { count: number; color: string }> = {};
+    
+    // Process all assets
+    assetsWithDetails.forEach(asset => {
+      if (!asset._detail?.count?.detected) return;
+      
+      const topPlatforms = asset._detail.count.detected.slice(0, 8);
+      topPlatforms.forEach(platform => {
+        if (!platformCounts[platform.name]) {
+          platformCounts[platform.name] = { 
+            count: 0, 
+            color: platform.color_code || "#8b5cf6" 
+          };
+        }
+        platformCounts[platform.name].count += platform.link_count;
+      });
+    });
+    
+    // Convert to array and format for the chart
+    Object.entries(platformCounts)
+      .forEach(([name, data]) => {
+        platformData.push({
+          name,
+          value: data.count,
+          color: data.color,
+          icon: name.toLowerCase()
+        });
+      });
+    
+    // Sort by count descending and return top 8
+    return platformData.sort((a, b) => b.value - a.value).slice(0, 8);
+  }, [assets, detailsLoaded]);
+
   return (
     <DashboardLayout>
       <div className="container mx-auto p-4 overflow-x-hidden">
@@ -325,6 +372,18 @@ const Dashboard = () => {
             </div>
           )}
 
+          {/* Platform Distribution Chart - moved from Platform Analytics to here */}
+          {!isLoading && (
+            <Card className="overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xl">Platform Distribution</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PlatformDistributionChart platformData={platformChartData} />
+              </CardContent>
+            </Card>
+          )}
+          
           {/* Only render detection activity chart once data is loaded */}
           {!isLoading && (
             <Card className="overflow-hidden">
@@ -346,7 +405,7 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* Platform Distribution Summary */}
+          {/* Platform Analytics - now without the donut chart */}
           {!isLoading && (
             <Card className="overflow-hidden">
               <CardHeader className="pb-2">

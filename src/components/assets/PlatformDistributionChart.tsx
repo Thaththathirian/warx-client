@@ -1,15 +1,10 @@
+
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PieChart as PieIcon } from 'lucide-react';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import {
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip
-} from 'recharts';
+import ReactApexChart from 'react-apexcharts';
+import { ApexOptions } from 'apexcharts';
+import { useResizeObserver } from '@/hooks/useResizeObserver';
 
 interface PlatformDistributionChartProps {
   platformData: Array<{
@@ -21,45 +16,207 @@ interface PlatformDistributionChartProps {
 }
 
 const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartProps) => {
+  const [containerRef, dimensions] = useResizeObserver();
+
+  // Series data for ApexCharts
+  const series = React.useMemo(() => 
+    platformData.map(item => item.value)
+  , [platformData]);
+  
+  // Label data for ApexCharts
+  const labels = React.useMemo(() => 
+    platformData.map(item => item.name)
+  , [platformData]);
+
+  // Colors for the chart
+  const colors = React.useMemo(() => 
+    platformData.map(item => item.color)
+  , [platformData]);
+
+  // Responsive chart height based on container width
+  const chartHeight = dimensions?.width 
+    ? dimensions.width < 480 ? 280 : dimensions.width < 768 ? 300 : 350
+    : 350; // Default height
+
+  // Chart options
+  const chartOptions: ApexOptions = React.useMemo(() => ({
+    chart: {
+      type: 'donut',
+      background: 'transparent',
+      fontFamily: 'inherit',
+      height: chartHeight,
+      animations: {
+        enabled: true,
+        speed: 500,
+        animateGradually: {
+          enabled: true,
+          delay: 150
+        },
+        dynamicAnimation: {
+          enabled: true,
+          speed: 350
+        }
+      },
+    },
+    colors: colors,
+    labels: labels,
+    plotOptions: {
+      pie: {
+        startAngle: -90,
+        endAngle: 270,
+        donut: {
+          size: '60%',
+          background: 'transparent',
+          labels: {
+            show: true,
+            name: {
+              show: true,
+              fontSize: '14px',
+              fontFamily: 'inherit',
+              offsetY: 10,
+            },
+            value: {
+              show: true,
+              fontSize: '16px',
+              fontFamily: 'inherit',
+              formatter: function(val) {
+                return val.toString();
+              }
+            },
+            total: {
+              show: true,
+              label: 'Total',
+              formatter: function(w) {
+                const total = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
+                return total.toString();
+              }
+            }
+          }
+        },
+        customScale: 1,
+        offsetY: 0,
+      },
+    },
+    dataLabels: {
+      enabled: false,
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: "vertical",
+        shadeIntensity: 0.5,
+        opacityFrom: 1,
+        opacityTo: 0.8,
+        stops: [0, 100]
+      }
+    },
+    legend: {
+      show: true,
+      position: 'bottom',
+      horizontalAlign: 'center',
+      fontSize: '12px',
+      fontFamily: 'inherit',
+      offsetY: 5,
+      formatter: function(val, opts) {
+        return val + " - " + opts.w.globals.series[opts.seriesIndex];
+      },
+      itemMargin: {
+        horizontal: 10,
+        vertical: 5
+      }
+    },
+    responsive: [
+      {
+        breakpoint: 768,
+        options: {
+          chart: {
+            height: chartHeight,
+          },
+          plotOptions: {
+            pie: {
+              offsetY: 10,
+              donut: {
+                size: '65%',
+                labels: {
+                  name: { fontSize: '12px' },
+                  value: { fontSize: '14px' },
+                }
+              }
+            }
+          },
+          legend: {
+            fontSize: '10px',
+            offsetY: 0,
+            itemMargin: {
+              horizontal: 6,
+              vertical: 2
+            }
+          }
+        }
+      },
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            height: chartHeight,
+          },
+          plotOptions: {
+            pie: {
+              offsetY: 5,
+              donut: {
+                size: '70%',
+                labels: {
+                  name: { fontSize: '10px' },
+                  value: { fontSize: '12px' },
+                }
+              }
+            }
+          },
+          legend: {
+            fontSize: '9px',
+            itemMargin: {
+              horizontal: 5,
+              vertical: 1
+            }
+          }
+        }
+      }
+    ],
+    tooltip: {
+      enabled: true,
+      y: {
+        formatter: function(value) {
+          return value.toString();
+        }
+      },
+      style: {
+        fontSize: '12px',
+        fontFamily: 'inherit'
+      }
+    },
+  }), [colors, labels, chartHeight]);
+
+  // Show loading or no data message if needed
+  if (platformData.length === 0) {
+    return (
+      <div ref={containerRef} className="h-[300px] w-full flex items-center justify-center">
+        <p className="text-muted-foreground">No platform data available</p>
+      </div>
+    );
+  }
+
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
-        <div className="flex items-center">
-          <PieIcon className="mr-2 h-5 w-5" />
-          <CardTitle>Platform Distribution</CardTitle>
-        </div>
-        <CardDescription>
-          Detection breakdown by platform
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="h-[200px] w-full">
-          <ChartContainer config={{}}>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                <Pie
-                  data={platformData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={70}
-                  fill="#8884d8"
-                  dataKey="value"
-                  nameKey="name"
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                >
-                  {platformData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip content={<ChartTooltipContent nameKey="name" labelKey="value" />} />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
-      </CardContent>
-    </Card>
+    <div ref={containerRef} className="w-full">
+      <div className="h-[350px] w-full">
+        <ReactApexChart 
+          options={chartOptions}
+          series={series}
+          type="donut"
+          height={chartHeight}
+        />
+      </div>
+    </div>
   );
 };
 

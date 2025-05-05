@@ -5,7 +5,7 @@ import { BarChart3 } from "lucide-react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { format, parse, isValid } from "date-fns";
+import { format, parse, isValid, addDays } from "date-fns";
 
 interface DashboardDetectionActivityChartProps {
   timeframe: "daily" | "weekly" | "monthly";
@@ -51,7 +51,7 @@ const DashboardDetectionActivityChart = ({
     },
   ], [detectionData]);
 
-  // Format readable dates for x-axis
+  // Format readable dates for x-axis with improved formatting
   const categories = useMemo(() => {
     return detectionData.map(item => {
       try {
@@ -67,14 +67,43 @@ const DashboardDetectionActivityChart = ({
         }
         
         if (timeframe === "weekly") {
-          // For weekly data, format it to a readable week range
-          // Assuming item.name is in the format 'YYYY-WW' e.g., '2023-15'
-          if (/^\d{4}-\d{2}$/.test(item.name) && item.name.includes('-W')) {
-            // Just return a simplified version
-            return item.name.replace('-W', ' Week ');
+          // For weekly data, format it to a readable week range like "Apr 3-9"
+          if (/^\d{4}-W\d{2}$/.test(item.name)) {
+            // Parse the week number (e.g., '2023-W15' => year 2023, week 15)
+            const year = parseInt(item.name.substring(0, 4), 10);
+            const weekNum = parseInt(item.name.substring(6), 10);
+            
+            // Calculate the first day of the week (Monday)
+            const firstDayOfYear = new Date(year, 0, 1);
+            const daysToFirstMonday = (8 - firstDayOfYear.getDay()) % 7;
+            const firstMonday = new Date(year, 0, 1 + daysToFirstMonday);
+            
+            // Calculate the date of the Monday in the specified week
+            const startDate = new Date(firstMonday);
+            startDate.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
+            
+            // Calculate the Sunday at the end of the week
+            const endDate = new Date(startDate);
+            endDate.setDate(startDate.getDate() + 6);
+            
+            // Format as "Apr 3-9"
+            return `${format(startDate, 'MMM d')}-${format(endDate, 'd')}`;
           }
-          // If the format is different, try to make it more readable
-          return item.name;
+          
+          // If the format is different but contains a hyphen, try to extract dates
+          if (item.name.includes('-')) {
+            const parts = item.name.split('-');
+            if (parts.length === 2) {
+              try {
+                // Try to interpret as a date range
+                return item.name;
+              } catch {
+                return item.name; // Return as is if parsing fails
+              }
+            }
+          }
+          
+          return item.name; // Return as is for unknown formats
         }
 
         if (timeframe === "monthly") {
@@ -138,7 +167,9 @@ const DashboardDetectionActivityChart = ({
         rotateAlways: false,
         style: {
           fontSize: '11px'
-        }
+        },
+        hideOverlappingLabels: false, // Prevent clipping of labels
+        maxHeight: 60 // Give more space for labels
       },
       axisBorder: {
         show: false,
