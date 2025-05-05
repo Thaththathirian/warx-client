@@ -449,21 +449,21 @@ const Dashboard = () => {
 
           {!isLoading && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Platform Distribution Chart - upgraded with better sizing */}
+              {/* Platform Distribution Chart */}
               <Card className="overflow-hidden h-full flex flex-col">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-xl">
                     Platform Distribution
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="flex-1 flex items-center justify-center">
+                <CardContent className="flex-1 flex items-center justify-center py-4">
                   <div className="w-full h-full flex items-center justify-center">
                     <PlatformDistributionChart platformData={platformChartData} />
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Overview Charts (don't use lazy loading - render immediately) */}
+              {/* Overview Charts */}
               <DashboardOverviewCharts />
             </div>
           )}

@@ -51,7 +51,7 @@ const DashboardDetectionActivityChart = ({
     },
   ], [detectionData]);
 
-  // Format readable dates for x-axis with improved formatting
+  // Format readable dates for x-axis with improved compact formatting
   const categories = useMemo(() => {
     return detectionData.map(item => {
       try {
@@ -60,7 +60,7 @@ const DashboardDetectionActivityChart = ({
           if (/^\d{4}-\d{2}-\d{2}$/.test(item.name)) {
             const date = parse(item.name, 'yyyy-MM-dd', new Date());
             if (isValid(date)) {
-              return format(date, 'MMM d');
+              return format(date, 'MMM dd');
             }
           }
           return item.name;
@@ -86,8 +86,8 @@ const DashboardDetectionActivityChart = ({
             const endDate = new Date(startDate);
             endDate.setDate(startDate.getDate() + 6);
             
-            // Format as "Apr 3-9" - shorter format for better display
-            return `${format(startDate, 'MMM d')}-${format(endDate, 'd')}`;
+            // Format as "Apr 03-09" - even shorter format
+            return `${format(startDate, 'MMM dd')}-${format(endDate, 'dd')}`;
           }
           
           // If the format is different but contains a hyphen, try to extract dates
@@ -207,17 +207,20 @@ const DashboardDetectionActivityChart = ({
       fontSize: '12px',
       offsetY: 5,
       itemMargin: {
-        horizontal: 25, // Increased spacing between legend items
-        vertical: 5
+        horizontal: 12, // Reduced spacing between legend items
+        vertical: 0  // No vertical spacing to keep in one line
       },
       markers: {
         width: 12,
         height: 12,
         offsetX: -2
       },
+      onItemHover: {
+        highlightDataSeries: true
+      },
       formatter: function(seriesName, opts) {
-        // Center the legend item text with fixed width to prevent wrapping
-        return `<div style="display: inline-block; min-width: 60px; text-align: center">${seriesName}</div>`;
+        // Minimal width to prevent wrapping
+        return `<span style="display:inline-block; min-width:50px;">${seriesName}</span>`;
       }
     },
   }), [categories, colors]);

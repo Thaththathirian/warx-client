@@ -35,8 +35,8 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
 
   // Responsive chart height based on container width
   const chartHeight = dimensions?.width 
-    ? dimensions.width < 480 ? 260 : dimensions.width < 768 ? 300 : 360
-    : 360; // Increased height for larger screens
+    ? dimensions.width < 480 ? 280 : dimensions.width < 768 ? 320 : 380
+    : 380; // Increased height for larger screens
 
   // Chart options
   const chartOptions: ApexOptions = React.useMemo(() => ({
@@ -71,16 +71,19 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
             show: true,
             name: {
               show: true,
-              fontSize: '14px',
+              fontSize: '15px',
               fontFamily: 'inherit',
-              offsetY: 10,
+              fontWeight: 600,
+              offsetY: -10, // Adjust to center vertically
               formatter: function(val) {
-                // Always show the full platform name with appropriate font size
+                // Handle long platform names by dynamically adjusting font size
                 const length = val.length;
                 if (length > 15) {
-                  return `<span style="font-size: 10px">${val}</span>`;
+                  return `<span style="font-size: 11px">${val}</span>`;
                 } else if (length > 10) {
                   return `<span style="font-size: 12px">${val}</span>`;
+                } else if (length > 8) {
+                  return `<span style="font-size: 13px">${val}</span>`;
                 }
                 return val;
               }
@@ -89,6 +92,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
               show: true,
               fontSize: '16px',
               fontFamily: 'inherit',
+              offsetY: 5, // Adjust to center vertically
               formatter: function(val) {
                 return val.toString();
               }
@@ -97,6 +101,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
               show: true,
               label: 'Total',
               color: '#8b5cf6',
+              fontWeight: 600,
               formatter: function(w) {
                 const total = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
                 return total.toString();
@@ -128,16 +133,25 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       horizontalAlign: 'center',
       fontSize: '12px',
       fontFamily: 'inherit',
-      offsetY: 20, // Increased space between chart and legends
+      offsetY: 25, // Increased space between chart and legends
+      markers: {
+        width: 12,
+        height: 12,
+        offsetX: -3
+      },
       formatter: function(val, opts) {
         const value = opts.w.globals.series[opts.seriesIndex];
-        // Show proper platform name with appropriate length
-        let displayName = val;
-        if (val.length > 15) {
-          displayName = val.substring(0, 13) + '...';
-        } else if (val.length > 12) {
-          displayName = val.substring(0, 10) + '...';
+        const index = opts.seriesIndex;
+        const label = opts.w.globals.labels[index] || val;
+        
+        // Ensure we display the correct platform name with appropriate length
+        let displayName = label;
+        if (displayName.length > 15) {
+          displayName = displayName.substring(0, 13) + '...';
+        } else if (displayName.length > 12) {
+          displayName = displayName.substring(0, 10) + '...';
         }
+        
         return `${displayName} - ${value}`;
       },
       itemMargin: {
@@ -150,7 +164,19 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 1280,
         options: {
           chart: {
-            height: 320,
+            height: 340,
+          },
+          plotOptions: {
+            pie: {
+              offsetY: -5, // Center vertically
+              donut: {
+                labels: {
+                  total: {
+                    fontSize: '15px',
+                  }
+                }
+              }
+            }
           },
         }
       },
@@ -158,33 +184,40 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 768,
         options: {
           chart: {
-            height: 300,
+            height: 320,
           },
           plotOptions: {
             pie: {
-              offsetY: 5,
+              offsetY: -5,
               donut: {
                 size: '65%',
                 labels: {
                   name: { 
-                    fontSize: '12px',
+                    fontSize: '13px',
+                    offsetY: -8,
                     formatter: function(val) {
-                      if (val.length > 10) {
-                        return `<span style="font-size: 10px">${val}</span>`;
+                      if (val.length > 8) {
+                        return `<span style="font-size: 11px">${val}</span>`;
                       }
                       return val;
                     }
                   },
-                  value: { fontSize: '14px' },
+                  value: { 
+                    fontSize: '14px',
+                    offsetY: 4 
+                  },
+                  total: {
+                    fontSize: '14px',
+                  }
                 }
               }
             }
           },
           legend: {
             fontSize: '10px',
-            offsetY: 15,
+            offsetY: 18,
             itemMargin: {
-              horizontal: 6,
+              horizontal: 8,
               vertical: 3
             }
           }
@@ -194,31 +227,38 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 480,
         options: {
           chart: {
-            height: 260,
+            height: 280,
           },
           plotOptions: {
             pie: {
-              offsetY: 0, // Removed vertical space on mobile
+              offsetY: -10, // Better vertical centering for mobile
               donut: {
                 size: '70%',
                 labels: {
                   name: { 
-                    fontSize: '10px',
+                    fontSize: '12px',
+                    offsetY: -8,
                     formatter: function(val) {
                       if (val.length > 8) {
-                        return `<span style="font-size: 8px">${val}</span>`;
+                        return `<span style="font-size: 10px">${val}</span>`;
                       }
                       return val;
                     } 
                   },
-                  value: { fontSize: '12px' },
+                  value: { 
+                    fontSize: '12px',
+                    offsetY: 3 
+                  },
+                  total: {
+                    fontSize: '13px',
+                  }
                 }
               }
             }
           },
           legend: {
             fontSize: '9px',
-            offsetY: 10, // Less space on mobile
+            offsetY: 12, 
             itemMargin: {
               horizontal: 5,
               vertical: 2
@@ -252,7 +292,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
 
   return (
     <div ref={containerRef} className="w-full h-full flex flex-col justify-center">
-      <div className="pb-2 pt-5"> {/* Added more space above the chart */}
+      <div className="pb-2 pt-6"> {/* Added more space above the chart */}
         <ReactApexChart 
           options={chartOptions}
           series={series}
