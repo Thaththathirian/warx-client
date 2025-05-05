@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
@@ -25,11 +24,11 @@ export function AssetHeader({
   // Use local state to track the progress value
   const [progressValue, setProgressValue] = useState(0);
   const isMobile = useIsMobile();
-  const calculateProgressCalled = useRef(false);
+  const progressCalculated = useRef(false);
 
-  // Calculate progress only once when assetDetail changes
+  // Calculate and update progress when assetDetail changes
   useEffect(() => {
-    if (assetDetail?.asset && !calculateProgressCalled.current) {
+    if (assetDetail?.asset) {
       try {
         const calculatedProgress = calculateProgress();
 
@@ -43,9 +42,8 @@ export function AssetHeader({
             Math.max(calculatedProgress, 0),
             100
           );
-          console.log("Progress calculated:", clampedProgress);
+          console.log("Progress calculated and setting in state:", clampedProgress);
           setProgressValue(clampedProgress);
-          calculateProgressCalled.current = true;
         }
       } catch (error) {
         console.error("Error setting progress value:", error);
@@ -57,7 +55,7 @@ export function AssetHeader({
   // Reset calculation flag when asset changes
   useEffect(() => {
     if (!assetDetail?.asset || assetDetail?.asset?.id !== asset?.id) {
-      calculateProgressCalled.current = false;
+      progressCalculated.current = false;
     }
   }, [assetDetail, asset]);
 
@@ -158,10 +156,15 @@ export function AssetHeader({
                     <CircularProgressCountUp
                       value={progressValue}
                       size={isMobile ? "sm" : "md"}
+                      showLabel={true}
                       className={`${
                         isMobile ? "max-w-[90px]" : "max-w-[180px]"
                       } transition-all duration-300`}
                     />
+                  </div>
+                  {/* Debug info (remove in production) */}
+                  <div className="hidden">
+                    Progress Value: {progressValue}
                   </div>
                 </div>
               </div>

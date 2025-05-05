@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import { useCountUp } from 'react-countup';
 
@@ -31,6 +30,8 @@ const CircularProgressCountUp = ({
   const prevValueRef = useRef(safeValue);
   const updateRequested = useRef(false);
   
+  console.log("CircularProgressCountUp rendering with value:", value, "safeValue:", safeValue);
+  
   const countUpRef = React.useRef(null);
   
   const { start, update, reset } = useCountUp({
@@ -40,16 +41,29 @@ const CircularProgressCountUp = ({
     duration: 1.5,
     decimals: 0,
     onUpdate: (newValue) => {
+      console.log("CountUp onUpdate called with:", newValue);
       const validValue = !isNaN(Number(newValue)) ? Number(newValue) : 0;
       setProgress(validValue);
     },
-    onReset: () => setProgress(0)
+    onReset: () => {
+      console.log("CountUp onReset called");
+      setProgress(0);
+    },
+    onStart: () => {
+      console.log("CountUp onStart called with end value:", safeValue);
+    },
+    onEnd: () => {
+      console.log("CountUp animation completed with value:", safeValue);
+    }
   });
 
   // Reset and update the count when value changes
   useEffect(() => {
+    console.log("useEffect triggered with safeValue:", safeValue, "prevValue:", prevValueRef.current);
+    
     // Only update if the value actually changed
     if (prevValueRef.current !== safeValue && !updateRequested.current) {
+      console.log("Value changed, updating animation");
       updateRequested.current = true;
       
       // Use setTimeout to ensure we're not updating in the middle of a render cycle
@@ -58,6 +72,7 @@ const CircularProgressCountUp = ({
         update(safeValue);
         prevValueRef.current = safeValue;
         updateRequested.current = false;
+        console.log("Animation reset and updated to:", safeValue);
       }, 0);
     }
   }, [safeValue, update, reset]);
@@ -109,6 +124,11 @@ const CircularProgressCountUp = ({
 
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progress / 100);
+  
+  console.log("Rendering progress circle with:", { progress, circumference, strokeDashoffset });
+
+  // Direct value display for debugging (remove in production)
+  const directValueDisplay = Math.round(safeValue);
 
   // This ensures the component is visible
   return (
@@ -152,6 +172,11 @@ const CircularProgressCountUp = ({
           </span>
         </div>
       )}
+      
+      {/* Direct value display (remove in production) */}
+      <div className="hidden absolute bottom-0 left-0 text-xs">
+        Direct: {directValueDisplay}%
+      </div>
     </div>
   );
 };
