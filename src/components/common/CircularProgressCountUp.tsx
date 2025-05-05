@@ -14,8 +14,9 @@ interface CircularProgressCountUpProps {
   textSize?: string;
 }
 
-// Define the type for OnUpdateArgs from react-countup
-interface OnUpdateArgs {
+// Define the correct type for the onUpdate callback argument from react-countup
+// This matches how the library actually works
+interface CountUpOnUpdateArgs {
   frameVal: number;
   reset: () => void;
   pauseResume: () => void;
@@ -36,9 +37,9 @@ const CircularProgressCountUp = ({
 }: CircularProgressCountUpProps) => {
   // Force value to be a number and never NaN
   const safeValue = typeof value === 'number' && !isNaN(value) ? Math.min(Math.max(value, 0), 100) : 0;
-  const [progress, setProgress] = useState(safeValue); // Initialize with safeValue
+  const [progress, setProgress] = useState(0); // Initialize with 0 to ensure animation
   const countUpRef = useRef<HTMLSpanElement>(null);
-  const prevValueRef = useRef(safeValue);
+  const prevValueRef = useRef(0);
   const updateRequested = useRef(false);
   
   console.log("CircularProgressCountUp rendering with value:", value, "safeValue:", safeValue);
@@ -49,16 +50,16 @@ const CircularProgressCountUp = ({
     end: safeValue,
     duration: 1.5,
     decimals: 0,
-    onUpdate: (value: number | OnUpdateArgs) => {
-      // Handle both possible types from useCountUp
-      if (typeof value === 'number') {
-        console.log("CountUp onUpdate called with number value:", value);
-        setProgress(value);
+    onUpdate: (args) => {
+      // Handle the expected type from CountUp library
+      if (typeof args === 'number') {
+        console.log("CountUp onUpdate called with number value:", args);
+        setProgress(args);
       } else {
-        // Handle OnUpdateArgs object case
-        const numValue = value.frameVal;
-        console.log("CountUp onUpdate called with object value, frameVal:", numValue);
-        setProgress(numValue);
+        // TypeScript treats this as any - we'll handle it safely
+        const frameVal = args && typeof args === 'object' && 'frameVal' in args ? args.frameVal : 0;
+        console.log("CountUp onUpdate called with object value, frameVal:", frameVal);
+        setProgress(frameVal);
       }
     },
     onReset: () => {
@@ -86,8 +87,6 @@ const CircularProgressCountUp = ({
       // Use setTimeout to ensure we're not updating in the middle of a render cycle
       setTimeout(() => {
         reset();
-        // Ensure progress is immediately visible by setting it first
-        setProgress(safeValue);
         update(safeValue);
         prevValueRef.current = safeValue;
         updateRequested.current = false;
@@ -142,10 +141,12 @@ const CircularProgressCountUp = ({
   const stroke = responsive ? responsiveConfig.stroke.md : sizeConfig[size].stroke;
 
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - progress / 100);
+  // Ensure progress is always a valid number to avoid NaN in strokeDashoffset
+  const safeProgress = typeof progress === 'number' && !isNaN(progress) ? progress : 0;
+  const strokeDashoffset = circumference * (1 - safeProgress / 100);
   
   console.log("Rendering progress circle with:", { 
-    progress, 
+    progress: safeProgress, 
     circumference, 
     strokeDashoffset,
     radius,
@@ -157,8 +158,9 @@ const CircularProgressCountUp = ({
       className={`relative ${responsive ? responsiveConfig.container : sizeConfig[size].container} ${className}`}
       style={{minHeight: "80px", minWidth: "80px"}}
     >
+      {/* Hidden element for CountUp to manipulate */}
       <span ref={countUpRef} className="sr-only">
-        Progress: {progress}%
+        Progress: {safeProgress}%
       </span>
       
       <svg className="w-full h-full" viewBox="0 0 100 100">
@@ -191,7 +193,7 @@ const CircularProgressCountUp = ({
       {showLabel && (
         <div className="absolute inset-0 flex items-center justify-center">
           <span className={`${textSize} font-medium`}>
-            {`${Math.round(progress)}%`}
+            {`${Math.round(safeProgress)}%`}
           </span>
         </div>
       )}
