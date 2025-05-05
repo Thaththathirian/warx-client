@@ -33,10 +33,15 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
     platformData.map(item => item.color)
   , [platformData]);
 
+  // Calculate total for center display
+  const total = React.useMemo(() => 
+    platformData.reduce((sum, item) => sum + item.value, 0)
+  , [platformData]);
+
   // Responsive chart height based on container width
   const chartHeight = dimensions?.width 
-    ? dimensions.width < 480 ? 280 : dimensions.width < 768 ? 320 : 380
-    : 380; // Increased height for larger screens
+    ? dimensions.width < 480 ? 300 : dimensions.width < 768 ? 340 : 420
+    : 420; // Increased height for larger screens
 
   // Chart options
   const chartOptions: ApexOptions = React.useMemo(() => ({
@@ -70,32 +75,10 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           labels: {
             show: true,
             name: {
-              show: true,
-              fontSize: '15px',
-              fontFamily: 'inherit',
-              fontWeight: 600,
-              offsetY: -10, // Adjust to center vertically
-              formatter: function(val) {
-                // Handle long platform names by dynamically adjusting font size
-                const length = val.length;
-                if (length > 15) {
-                  return `<span style="font-size: 11px">${val}</span>`;
-                } else if (length > 10) {
-                  return `<span style="font-size: 12px">${val}</span>`;
-                } else if (length > 8) {
-                  return `<span style="font-size: 13px">${val}</span>`;
-                }
-                return val;
-              }
+              show: false, // Hide dynamic name label
             },
             value: {
-              show: true,
-              fontSize: '16px',
-              fontFamily: 'inherit',
-              offsetY: 5, // Adjust to center vertically
-              formatter: function(val) {
-                return val.toString();
-              }
+              show: false, // Hide dynamic value label
             },
             total: {
               show: true,
@@ -103,7 +86,6 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
               color: '#8b5cf6',
               fontWeight: 600,
               formatter: function(w) {
-                const total = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
                 return total.toString();
               }
             }
@@ -133,7 +115,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       horizontalAlign: 'center',
       fontSize: '12px',
       fontFamily: 'inherit',
-      offsetY: 25, // Increased space between chart and legends
+      offsetY: 15, // Space between chart and legends
       markers: {
         width: 12,
         height: 12,
@@ -144,15 +126,8 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         const index = opts.seriesIndex;
         const label = opts.w.globals.labels[index] || val;
         
-        // Ensure we display the correct platform name with appropriate length
-        let displayName = label;
-        if (displayName.length > 15) {
-          displayName = displayName.substring(0, 13) + '...';
-        } else if (displayName.length > 12) {
-          displayName = displayName.substring(0, 10) + '...';
-        }
-        
-        return `${displayName} - ${value}`;
+        // Ensure we display the full platform name
+        return `${label} - ${value}`;
       },
       itemMargin: {
         horizontal: 10,
@@ -164,62 +139,47 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 1280,
         options: {
           chart: {
-            height: 340,
+            height: 380,
           },
-          plotOptions: {
-            pie: {
-              offsetY: -5, // Center vertically
-              donut: {
-                labels: {
-                  total: {
-                    fontSize: '15px',
-                  }
-                }
-              }
-            }
-          },
+          legend: {
+            fontSize: '11px',
+            position: 'bottom',
+            formatter: function(val, opts) {
+              const value = opts.w.globals.series[opts.seriesIndex];
+              const index = opts.seriesIndex;
+              const label = opts.w.globals.labels[index] || val;
+              return `${label} - ${value}`;
+            },
+          }
         }
       },
       {
         breakpoint: 768,
         options: {
           chart: {
-            height: 320,
+            height: 340,
           },
           plotOptions: {
             pie: {
               offsetY: -5,
               donut: {
                 size: '65%',
-                labels: {
-                  name: { 
-                    fontSize: '13px',
-                    offsetY: -8,
-                    formatter: function(val) {
-                      if (val.length > 8) {
-                        return `<span style="font-size: 11px">${val}</span>`;
-                      }
-                      return val;
-                    }
-                  },
-                  value: { 
-                    fontSize: '14px',
-                    offsetY: 4 
-                  },
-                  total: {
-                    fontSize: '14px',
-                  }
-                }
               }
             }
           },
           legend: {
             fontSize: '10px',
-            offsetY: 18,
+            offsetY: 10,
             itemMargin: {
               horizontal: 8,
               vertical: 3
-            }
+            },
+            formatter: function(val, opts) {
+              const value = opts.w.globals.series[opts.seriesIndex];
+              const index = opts.seriesIndex;
+              const label = opts.w.globals.labels[index] || val;
+              return `${label} - ${value}`;
+            },
           }
         }
       },
@@ -227,59 +187,37 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 480,
         options: {
           chart: {
-            height: 280,
+            height: 300,
           },
           plotOptions: {
             pie: {
-              offsetY: -10, // Better vertical centering for mobile
+              offsetY: -10,
               donut: {
                 size: '70%',
-                labels: {
-                  name: { 
-                    fontSize: '12px',
-                    offsetY: -8,
-                    formatter: function(val) {
-                      if (val.length > 8) {
-                        return `<span style="font-size: 10px">${val}</span>`;
-                      }
-                      return val;
-                    } 
-                  },
-                  value: { 
-                    fontSize: '12px',
-                    offsetY: 3 
-                  },
-                  total: {
-                    fontSize: '13px',
-                  }
-                }
               }
             }
           },
           legend: {
             fontSize: '9px',
-            offsetY: 12, 
+            offsetY: 8,
             itemMargin: {
               horizontal: 5,
               vertical: 2
-            }
+            },
+            formatter: function(val, opts) {
+              const value = opts.w.globals.series[opts.seriesIndex];
+              const index = opts.seriesIndex;
+              const label = opts.w.globals.labels[index] || val;
+              return `${label} - ${value}`;
+            },
           }
         }
       }
     ],
     tooltip: {
-      enabled: true,
-      y: {
-        formatter: function(value) {
-          return value.toString();
-        }
-      },
-      style: {
-        fontSize: '12px',
-        fontFamily: 'inherit'
-      }
+      enabled: false, // Disable tooltip to prevent dynamic content on hover
     },
-  }), [colors, labels, chartHeight]);
+  }), [colors, labels, chartHeight, total]);
 
   // Show loading or no data message if needed
   if (platformData.length === 0) {

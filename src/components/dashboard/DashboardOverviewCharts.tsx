@@ -282,17 +282,25 @@ const DashboardOverviewCharts = () => {
       },
       legend: {
         position: "top",
-        fontSize: "12px",
+        fontSize: "10px",
         offsetY: 5,
-        horizontalAlign: "right",
+        horizontalAlign: "center", // Center alignment for all screens
         itemMargin: {
-          horizontal: 15,
-          vertical: 5,
+          horizontal: 8, // Reduced spacing between legend items
+          vertical: 0, // No vertical spacing to keep in one line
         },
-        formatter: function(seriesName, opts) {
-          // Center the legend item text
-          return `<div style="display: inline-block; text-align: center; min-width: 60px;">${seriesName}</div>`;
-        }
+        markers: {
+          width: 10, // Smaller markers
+          height: 10, // Smaller markers
+          offsetX: -2,
+        },
+        onItemHover: {
+          highlightDataSeries: true,
+        },
+        formatter: function (seriesName, opts) {
+          // Return just the name for more compact display
+          return seriesName;
+        },
       },
       responsive: [
         {
@@ -302,12 +310,13 @@ const DashboardOverviewCharts = () => {
               height: 300,
             },
             legend: {
-              position: "bottom",
-              offsetY: 0,
-              fontSize: "10px",
+              position: "top",
+              horizontalAlign: "center",
+              fontSize: "9px",
+              offsetY: 5,
               itemMargin: {
-                horizontal: 10,
-                vertical: 3,
+                horizontal: 6,
+                vertical: 0,
               },
             },
             xaxis: {

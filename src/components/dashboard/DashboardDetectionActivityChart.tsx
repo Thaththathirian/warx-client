@@ -1,3 +1,4 @@
+
 import React, { useMemo } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BarChart3 } from "lucide-react";
@@ -83,19 +84,13 @@ const DashboardDetectionActivityChart = ({
             const endDate = new Date(startDate);
             endDate.setDate(startDate.getDate() + 6);
 
-            // More compact format: "03-09 Apr" or "28 Mar-03 Apr"
+            // Shortened format: "Apr 03-09" for same month
             const sameMonth = startDate.getMonth() === endDate.getMonth();
 
             if (sameMonth) {
-              return `${format(startDate, "dd")}-${format(
-                endDate,
-                "dd"
-              )} ${format(startDate, "MMM")}`;
+              return `${format(startDate, "MMM dd")}-${format(endDate, "dd")}`;
             } else {
-              return `${format(startDate, "dd MMM")}-${format(
-                endDate,
-                "dd MMM"
-              )}`;
+              return `${format(startDate, "MMM dd")}-${format(endDate, "MMM dd")}`;
             }
           }
           return item.name;
