@@ -433,18 +433,6 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* Platform Distribution Chart - moved from Platform Analytics to here */}
-          {/* {!isLoading && (
-            <Card className="overflow-hidden">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xl">Platform Distribution</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PlatformDistributionChart platformData={platformChartData} />
-              </CardContent>
-            </Card>
-          )} */}
-
           {/* Only render detection activity chart once data is loaded */}
           {!isLoading && (
             <Card className="overflow-hidden">
@@ -460,16 +448,18 @@ const Dashboard = () => {
           )}
 
           {!isLoading && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Platform Distribution Chart - moved from Platform Analytics to here */}
-              <Card className="overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Platform Distribution Chart - upgraded with better sizing */}
+              <Card className="overflow-hidden h-full flex flex-col">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-xl">
                     Platform Distribution
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <PlatformDistributionChart platformData={platformChartData} />
+                <CardContent className="flex-1 flex items-center justify-center">
+                  <div className="w-full h-full flex items-center justify-center">
+                    <PlatformDistributionChart platformData={platformChartData} />
+                  </div>
                 </CardContent>
               </Card>
 

@@ -67,7 +67,7 @@ const DashboardDetectionActivityChart = ({
         }
         
         if (timeframe === "weekly") {
-          // For weekly data, format it to a readable week range like "Apr 3-9"
+          // For weekly data, format it to a more compact week range like "Apr 3-9"
           if (/^\d{4}-W\d{2}$/.test(item.name)) {
             // Parse the week number (e.g., '2023-W15' => year 2023, week 15)
             const year = parseInt(item.name.substring(0, 4), 10);
@@ -92,15 +92,7 @@ const DashboardDetectionActivityChart = ({
           
           // If the format is different but contains a hyphen, try to extract dates
           if (item.name.includes('-')) {
-            const parts = item.name.split('-');
-            if (parts.length === 2) {
-              try {
-                // Try to interpret as a date range
-                return item.name;
-              } catch {
-                return item.name; // Return as is if parsing fails
-              }
-            }
+            return item.name;
           }
           
           return item.name; // Return as is for unknown formats
@@ -168,8 +160,7 @@ const DashboardDetectionActivityChart = ({
         style: {
           fontSize: '11px'
         },
-        hideOverlappingLabels: false, // Prevent clipping of labels
-        maxHeight: 70 // Give more space for labels
+        hideOverlappingLabels: true
       },
       axisBorder: {
         show: false,
@@ -216,12 +207,17 @@ const DashboardDetectionActivityChart = ({
       fontSize: '12px',
       offsetY: 5,
       itemMargin: {
-        horizontal: 20, // Increased spacing between items
+        horizontal: 25, // Increased spacing between legend items
         vertical: 5
       },
+      markers: {
+        width: 12,
+        height: 12,
+        offsetX: -2
+      },
       formatter: function(seriesName, opts) {
-        // Prevent legend text wrapping
-        return `<div style="display: inline-block; text-align: center; min-width: 60px;">${seriesName}</div>`;
+        // Center the legend item text with fixed width to prevent wrapping
+        return `<div style="display: inline-block; min-width: 60px; text-align: center">${seriesName}</div>`;
       }
     },
   }), [categories, colors]);
