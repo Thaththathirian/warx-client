@@ -45,7 +45,8 @@ const AssetProgressBar: React.FC<AssetProgressBarProps> = ({
         </div>
       )}
 
-      <style jsx>{`
+      <style>
+        {`
         .progress-animated::before {
           content: '';
           position: absolute;
@@ -70,7 +71,8 @@ const AssetProgressBar: React.FC<AssetProgressBarProps> = ({
             transform: translateX(100%);
           }
         }
-      `}</style>
+        `}
+      </style>
     </div>
   );
 };

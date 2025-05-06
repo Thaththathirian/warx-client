@@ -25,9 +25,9 @@ const PiratedLinksPieCharts = () => {
   const todaySeries = [todayCount || 0, yesterdayCount || 0];
   const weekSeries = [thisWeekCount || 0, lastWeekCount || 0];
 
-  const chartConfig = {
+  const chartConfig: Partial<ApexOptions> = {
     chart: {
-      type: 'donut',
+      type: 'donut' as const, // Fix: Use 'as const' to specify literal type
       fontFamily: 'inherit',
     },
     plotOptions: {

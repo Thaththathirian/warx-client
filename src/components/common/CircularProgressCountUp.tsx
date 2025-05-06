@@ -53,11 +53,9 @@ const CircularProgressCountUp: React.FC<CircularProgressCountUpProps> = ({
       // Object with frameVal property (OnUpdateArgs)
       if ('frameVal' in args) {
         newValue = args.frameVal;
-      } else if ('progress' in args) {
-        // Calculate based on progress if frameVal is not available
-        newValue = args.progress * safeValue;
       } else {
-        return; // Unable to determine value, exit
+        // If frameVal is not available and we can't determine value, exit
+        return; 
       }
     } else {
       return; // Invalid args type, exit

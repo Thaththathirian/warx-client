@@ -1,6 +1,5 @@
-
 import React, { useState } from 'react';
-import { PieIcon } from 'lucide-react';
+import { PieChart } from 'lucide-react';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import ReactApexChart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
