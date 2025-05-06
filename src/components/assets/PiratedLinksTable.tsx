@@ -1,9 +1,8 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAssetStore } from '@/store/assetStore';
-import { FileText, Link } from 'lucide-react';
+import { FileText, Link, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { getPlatformIcon } from '../common/PlatformIcons';
 
 const PiratedLinksTable = () => {
@@ -87,7 +86,16 @@ const PiratedLinksTable = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Platform</TableHead>
-                <TableHead className="text-right">Detected/Enforced/Removed</TableHead>
+                <TableHead className="text-right">
+                  {/* Desktop view - text labels */}
+                  <span className="hidden md:inline">Detected/Enforced/Removed</span>
+                  {/* Mobile view - icons */}
+                  <div className="md:hidden flex items-center justify-end space-x-3">
+                    <Search className="h-4 w-4 text-blue-500" />
+                    <ShieldCheck className="h-4 w-4 text-green-500" />
+                    <Trash2 className="h-4 w-4 text-red-500" />
+                  </div>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

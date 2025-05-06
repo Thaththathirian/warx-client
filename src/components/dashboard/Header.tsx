@@ -81,13 +81,13 @@ export function Header() {
             isOpen ? "md:ml-0" : "md:ml-8"
           )}
         >
-          <div className="w-full max-w-2xl relative">
+          {/* <div className="w-full max-w-2xl relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search..."
               className="pl-10 w-full bg-background/80 rounded-full border-muted focus-visible:ring-primary"
             />
-          </div>
+          </div> */}
         </div>
 
         <div className="flex items-center gap-3">
@@ -99,7 +99,7 @@ export function Header() {
           aria-label="Theme change">
             {theme == 'light' ? <Sun/>: <Moon/>}
           </Button>
-          <Button
+          {/* <Button
             variant="ghost"
             size="icon"
             className="text-muted-foreground hover:text-foreground rounded-full"
@@ -124,7 +124,7 @@ export function Header() {
             aria-label="Help"
           >
             <HelpCircle className="h-5 w-5" />
-          </Button>
+          </Button> */}
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -153,8 +153,8 @@ export function Header() {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              {/* <DropdownMenuItem>Profile</DropdownMenuItem>
+              <DropdownMenuItem>Settings</DropdownMenuItem> */}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={logout} className="text-destructive">
                 Sign out

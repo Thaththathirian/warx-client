@@ -1,11 +1,9 @@
-
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Activity, Shield, Check } from "lucide-react";
-import AssetPreview from "./AssetPreview";
+import { ArrowLeft } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AssetProgressBar from "@/components/common/AssetProgressBar";
 
@@ -51,30 +49,6 @@ export function AssetHeader({
     }
   }, [assetDetail, calculateProgress]);
 
-  // Memoize project details to prevent unnecessary re-renders
-  const projectDetails = useMemo(() => {
-    if (!assetDetail?.asset) return null;
-    
-    return (
-      <div className="space-y-3 mb-3 sm:mb-0">
-        <div className="text-sm grid gap-3">
-          <div>
-            <span className="text-gray-300 font-medium mr-2">Start Date:</span>
-            <span className="text-white">
-              {new Date(assetDetail.asset.start_date).toLocaleDateString()}
-            </span>
-          </div>
-          <div>
-            <span className="text-gray-300 font-medium mr-2">End Date:</span>
-            <span className="text-white">
-              {new Date(assetDetail.asset.end_date).toLocaleDateString()}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }, [assetDetail]);
-
   // Add a check to see if assetDetail and assetDetail.asset exist
   if (!assetDetail || !assetDetail.asset) {
     // Return a loading state or simplified header
@@ -97,7 +71,7 @@ export function AssetHeader({
 
         <Card className="mb-6">
           <CardContent className="p-4 flex items-center justify-center">
-            <div className="py-6 text-center text-muted-foreground">
+            <div className="py-10 text-center text-muted-foreground">
               Loading asset details...
             </div>
           </CardContent>
@@ -127,8 +101,8 @@ export function AssetHeader({
 
       <Card className="mb-6 overflow-hidden">
         <CardContent className="p-0 relative">
-          {/* Background image layer with darker overlay */}
-          <div className="absolute inset-0 w-full h-full opacity-30 bg-black">
+          {/* Background image layer with subtle dark overlay */}
+          <div className="absolute inset-0 w-full h-full">
             {imageSrc ? (
               <img 
                 src={imageSrc}
@@ -138,29 +112,27 @@ export function AssetHeader({
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900"></div>
             )}
-            {/* Darker overlay for better text visibility */}
-            <div className="absolute inset-0 bg-black opacity-75"></div>
+            {/* Lighter overlay for better image visibility but still readable text */}
+            <div className="absolute inset-0 bg-black opacity-40"></div>
           </div>
 
           {/* Content layer */}
-          <div className="relative z-10 p-4 md:p-6">
-            <div className="grid grid-cols-1 gap-4">
+          <div className="relative z-10 p-5 md:p-7">
+            <div className="grid grid-cols-1 gap-5">
               {/* Asset details section */}
               <div className="flex flex-col">
-                <div className="flex-1 text-white">
-                  <h2 className="text-xl font-semibold mb-3 text-white">
+                <div className="flex-1">
+                  <h2 className="text-xl font-semibold mb-4 text-white">
                     {assetDetail.asset.name}
                   </h2>
-                  <p className="mt-2 mb-4 text-white">
+                  <p className="mt-3 mb-6 text-white">
                     {assetDetail.asset.description}
                   </p>
 
                   {/* Project details with increased spacing */}
-                  <div className="mt-4 space-y-4">
-                    {projectDetails}
-
+                  <div className="mt-6 space-y-5">
                     {/* Progress Bar */}
-                    <div className="w-full pt-2">
+                    <div className="w-full pt-10">
                       <AssetProgressBar 
                         value={progressValue}
                         animated={true}

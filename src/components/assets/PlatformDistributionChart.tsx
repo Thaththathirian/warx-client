@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { PieChart } from 'lucide-react';
-import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import ReactApexChart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
@@ -43,18 +41,19 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
     platformData.reduce((sum, item) => sum + item.value, 0)
   , [platformData]);
 
-  // Responsive chart height based on container width
+  // Responsive chart height based on container width with improved mobile sizing
   const chartHeight = dimensions?.width 
-    ? dimensions.width < 480 ? 320 : dimensions.width < 768 ? 360 : 440
-    : 440; // Increased height for larger screens
+    ? dimensions.width < 380 ? 260 : dimensions.width < 480 ? 300 : dimensions.width < 768 ? 340 : 400
+    : 400;
 
-  // Chart options
+  // Chart options with improved mobile spacing
   const chartOptions: ApexOptions = React.useMemo(() => ({
     chart: {
       type: 'donut',
       background: 'transparent',
       fontFamily: 'inherit',
       height: chartHeight,
+      offsetY: 0, // Reset any offset at base level
       animations: {
         enabled: true,
         speed: 500,
@@ -85,7 +84,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         startAngle: -90,
         endAngle: 270,
         donut: {
-          size: '60%',
+          size: '65%', // Slightly larger donut hole for better mobile appearance
           background: 'transparent',
           labels: {
             show: true,
@@ -97,14 +96,14 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
             },
             value: {
               show: true,
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               offsetY: 0,
             },
             total: {
               show: true,
               label: 'Total',
-              fontSize: '16px',
+              fontSize: '15px',
               fontWeight: 700,
               color: '#8b5cf6',
               formatter: function() {
@@ -114,7 +113,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           }
         },
         customScale: 1,
-        offsetY: 10, // Add offset to fix mobile clipping
+        offsetY: 0, // Reset base offsetY
       },
     },
     dataLabels: {
@@ -137,7 +136,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       horizontalAlign: 'center',
       fontSize: '12px',
       fontFamily: 'inherit',
-      offsetY: 15, // Space between chart and legends
+      offsetY: 6, // Reduced space between chart and legends
       markers: {
         width: 12,
         height: 12,
@@ -156,7 +155,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       },
       itemMargin: {
         horizontal: 10,
-        vertical: 5
+        vertical: 4
       }
     },
     responsive: [
@@ -164,11 +163,12 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 1280,
         options: {
           chart: {
-            height: 380,
+            height: 360,
           },
           legend: {
             fontSize: '11px',
             position: 'bottom',
+            offsetY: 4, // Reduced space
             formatter: function(val, opts) {
               const value = opts.w.globals.series[opts.seriesIndex];
               const index = opts.seriesIndex;
@@ -182,13 +182,13 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 768,
         options: {
           chart: {
-            height: 340,
+            height: 320,
           },
           plotOptions: {
             pie: {
-              offsetY: 20, // Further increased offset for mobile to fix clipping
+              offsetY: 10, // Small offset for medium screens
               donut: {
-                size: '65%',
+                size: '68%',
                 labels: {
                   total: {
                     fontSize: '14px',
@@ -199,7 +199,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           },
           legend: {
             fontSize: '10px',
-            offsetY: 10,
+            offsetY: 3, // Reduced space
             itemMargin: {
               horizontal: 8,
               vertical: 3
@@ -217,19 +217,32 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
         breakpoint: 480,
         options: {
           chart: {
-            height: 300,
+            height: 280,
           },
           plotOptions: {
             pie: {
-              offsetY: 20, // Ensure no clipping on smallest screens
+              offsetY: 5, // Small offset for small screens
               donut: {
                 size: '70%',
+                labels: {
+                  show: true,
+                  name: {
+                    offsetY: -8, // Adjust label position
+                  },
+                  value: {
+                    offsetY: 0,
+                    fontSize: '16px',
+                  },
+                  total: {
+                    fontSize: '13px',
+                  }
+                }
               }
             }
           },
           legend: {
             fontSize: '9px',
-            offsetY: 8,
+            offsetY: 2, // Minimal space on mobile
             itemMargin: {
               horizontal: 5,
               vertical: 2
@@ -238,31 +251,64 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
               const value = opts.w.globals.series[opts.seriesIndex];
               const index = opts.seriesIndex;
               const label = opts.w.globals.labels[index] || val;
-              return `${label} - ${value}`;
+              // Try to shorten label if too long for mobile
+              const displayLabel = label.length > 12 ? label.substring(0, 10) + '...' : label;
+              return `${displayLabel} - ${value}`;
             },
+          }
+        }
+      },
+      {
+        breakpoint: 380,
+        options: {
+          chart: {
+            height: 240,
+          },
+          plotOptions: {
+            pie: {
+              offsetY: 0, // No offset for extra small screens
+              donut: {
+                size: '72%', // Larger hole size for smallest screens
+                labels: {
+                  name: {
+                    fontSize: '12px',
+                    offsetY: -5,
+                  },
+                  value: {
+                    fontSize: '15px',
+                    offsetY: 0,
+                  },
+                  total: {
+                    fontSize: '12px',
+                  }
+                }
+              }
+            }
+          },
+          legend: {
+            fontSize: '8px',
+            offsetY: 0, // No space on smallest screens
+            itemMargin: {
+              horizontal: 4,
+              vertical: 1
+            }
           }
         }
       }
     ],
     tooltip: {
-      enabled: false,
+      enabled: true,
       y: {
         formatter: function(value) {
           return value.toString();
         }
       },
-      custom: function({ series, seriesIndex, dataPointIndex, w }) {
-        const value = series[seriesIndex];
-        const name = w.globals.labels[seriesIndex];
-        return `
-          <div class="custom-tooltip" style="padding: 6px 8px; background: rgba(0, 0, 0, 0.7); color: white; border-radius: 4px; font-size: 12px;">
-            <span>${name}: ${value}</span>
-          </div>
-        `;
+      style: {
+        fontSize: '12px',
       },
       fixed: {
         enabled: true,
-        position: 'topCenter', // For mobile views, ensure tooltip is visible
+        position: 'topCenter',
         offsetY: 60,
       },
     },
@@ -281,15 +327,15 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
   // Show loading or no data message if needed
   if (platformData.length === 0) {
     return (
-      <div ref={containerRef} className="h-[300px] w-full flex items-center justify-center">
+      <div ref={containerRef} className="h-[240px] w-full flex items-center justify-center">
         <p className="text-muted-foreground">No platform data available</p>
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className="w-full h-full flex flex-col justify-center">
-      <div className="pb-1"> {/* Added more space above the chart */}
+    <div ref={containerRef} className="w-full h-full flex flex-col">
+      <div className="py-1 flex-1 flex items-center justify-center"> {/* Added consistent padding above/below chart */}
         <ReactApexChart 
           options={chartOptions}
           series={series}

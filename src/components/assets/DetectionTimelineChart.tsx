@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Globe } from "lucide-react";
@@ -15,7 +14,6 @@ import {
   YAxis,
 } from "recharts";
 import { useResizeObserver } from "@/hooks/useResizeObserver";
-import { Skeleton } from "@/components/ui/skeleton";
 
 interface DetectionTimelineChartProps {
   detectionData: any[];
@@ -32,7 +30,6 @@ const DetectionTimelineChart = ({
 }: DetectionTimelineChartProps) => {
   const [containerRef, dimensions] = useResizeObserver();
   const [isSmallScreen, setIsSmallScreen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [processedData, setProcessedData] = useState<any[]>([]);
 
   useEffect(() => {
@@ -43,43 +40,32 @@ const DetectionTimelineChart = ({
 
   // Process data when timeframe or detectionData changes
   useEffect(() => {
-    // Ensure data is valid and properly formatted
-    const processData = () => {
-      if (!detectionData || detectionData.length === 0) {
-        setProcessedData([]);
-        return;
-      }
+    // Process data without loading state
+    if (!detectionData || detectionData.length === 0) {
+      setProcessedData([]);
+      return;
+    }
 
-      const processed = detectionData.map(item => {
-        // Create a valid date object or format for display
-        let formattedDate = item.name;
-        
-        if (timeframe === "daily" && /^\d{4}-\d{2}-\d{2}$/.test(item.name)) {
-          // Keep the original date string but ensure it's valid
-          formattedDate = item.name;
-        } else if (timeframe === "monthly" && /^\d{4}-\d{2}$/.test(item.name)) {
-          // Add day for monthly data to make it a valid date
-          formattedDate = `${item.name}-01`;
-        }
-        
-        return {
-          ...item,
-          originalName: item.name,
-          name: formattedDate
-        };
-      });
+    const processed = detectionData.map(item => {
+      // Create a valid date object or format for display
+      let formattedDate = item.name;
       
-      setProcessedData(processed);
-    };
-
-    // Simulate loading state when data or timeframe changes
-    setIsLoading(true);
-    const timer = setTimeout(() => {
-      processData();
-      setIsLoading(false);
-    }, 500);
+      if (timeframe === "daily" && /^\d{4}-\d{2}-\d{2}$/.test(item.name)) {
+        // Keep the original date string but ensure it's valid
+        formattedDate = item.name;
+      } else if (timeframe === "monthly" && /^\d{4}-\d{2}$/.test(item.name)) {
+        // Add day for monthly data to make it a valid date
+        formattedDate = `${item.name}-01`;
+      }
+      
+      return {
+        ...item,
+        originalName: item.name,
+        name: formattedDate
+      };
+    });
     
-    return () => clearTimeout(timer);
+    setProcessedData(processed);
   }, [detectionData, timeframe]);
 
   // Format X-axis labels based on timeframe - simplified for weekly option
@@ -91,7 +77,7 @@ const DetectionTimelineChart = ({
           day: "numeric",
         });
       } else if (timeframe === "weekly") {
-        // Extract and return only the start date for a week
+        // For weekly, just show the short month name and start date only
         if (/^\d{4}-W\d{2}$/.test(value)) {
           const year = parseInt(value.substring(0, 4), 10);
           const weekNum = parseInt(value.substring(6), 10);
@@ -156,13 +142,9 @@ const DetectionTimelineChart = ({
         </div>
       </CardHeader>
       
-      <CardContent className="pt-0 flex-grow flex flex-col overflow-hidden">
+      <CardContent className="pt-6 flex-grow flex flex-col overflow-hidden">
         <div className="w-full aspect-[16/9]">
-          {isLoading ? (
-            <div className="w-full h-full flex items-center justify-center">
-              <Skeleton className="w-full h-full rounded" />
-            </div>
-          ) : processedData.length > 0 ? (
+          {processedData.length > 0 ? (
             <ChartContainer
               config={{
                 detected: { color: colors.detected },
@@ -182,7 +164,7 @@ const DetectionTimelineChart = ({
                 >
                   <defs>
                     <linearGradient
-                      id="colorDetected"
+                      id="timelineDetected"
                       x1="0"
                       y1="0"
                       x2="0"
@@ -200,7 +182,7 @@ const DetectionTimelineChart = ({
                       />
                     </linearGradient>
                     <linearGradient
-                      id="colorEnforced"
+                      id="timelineEnforced"
                       x1="0"
                       y1="0"
                       x2="0"
@@ -217,7 +199,7 @@ const DetectionTimelineChart = ({
                         stopOpacity={0}
                       />
                     </linearGradient>
-                    <linearGradient id="colorRemoved" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id="timelineRemoved" x1="0" y1="0" x2="0" y2="1">
                       <stop
                         offset="5%"
                         stopColor={colors.removed}
@@ -252,7 +234,7 @@ const DetectionTimelineChart = ({
                     dataKey="detected"
                     name="Detected"
                     stroke={colors.detected}
-                    fill="url(#colorDetected)"
+                    fill="url(#timelineDetected)"
                     strokeWidth={2}
                   />
                   <Area
@@ -260,7 +242,7 @@ const DetectionTimelineChart = ({
                     dataKey="enforced"
                     name="Enforced"
                     stroke={colors.enforced}
-                    fill="url(#colorEnforced)"
+                    fill="url(#timelineEnforced)"
                     strokeWidth={2}
                   />
                   <Area
@@ -268,7 +250,7 @@ const DetectionTimelineChart = ({
                     dataKey="removed"
                     name="Removed"
                     stroke={colors.removed}
-                    fill="url(#colorRemoved)"
+                    fill="url(#timelineRemoved)"
                     strokeWidth={2}
                   />
                   <Legend 
@@ -290,7 +272,7 @@ const DetectionTimelineChart = ({
               </ResponsiveContainer>
             </ChartContainer>
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-gray-400">
+            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
               No detection data available
             </div>
           )}

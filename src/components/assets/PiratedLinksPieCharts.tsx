@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import ReactApexChart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
@@ -7,6 +6,7 @@ import { useAssetStore } from '@/store/assetStore';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Skeleton } from '@/components/ui/skeleton';
+import { CloudOff } from 'lucide-react';
 
 const PiratedLinksPieCharts = () => {
   const { assetDetail } = useAssetStore();
@@ -14,8 +14,37 @@ const PiratedLinksPieCharts = () => {
   const [timeframeToday, setTimeframeToday] = useState<'today' | 'yesterday'>('today');
   const [timeframeWeek, setTimeframeWeek] = useState<'this_week' | 'last_week'>('this_week');
 
+  // Force re-render when timeframe changes to ensure last_week works properly
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [timeframeToday, timeframeWeek]);
+
   if (!assetDetail) {
-    return <div>Loading...</div>;
+    return (
+      <Card className="h-full">
+        <CardHeader>
+          <CardTitle>Detection Comparison</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {[1, 2].map((index) => (
+            <div key={index} className="flex flex-col items-center">
+              <div className="flex justify-center mb-4">
+                <Skeleton className="h-8 w-48 rounded-lg" />
+              </div>
+              <div className="flex items-center justify-center h-[260px] w-full">
+                <div className="flex flex-col items-center">
+                  <Skeleton className="w-36 h-36 rounded-full" />
+                  <Skeleton className="h-5 w-24 mt-4 rounded-full" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    );
   }
 
   // Safely extract period data, using 0 as default for all values
@@ -48,21 +77,40 @@ const PiratedLinksPieCharts = () => {
   const hasTodayData = todaySeries.some(value => value > 0);
   const hasWeekData = weekSeries.some(value => value > 0);
 
-  const getTimeframeTitle = () => {
-    return {
-      today: timeframeToday === 'today' ? 'Today' : 'Yesterday',
-      week: timeframeWeek === 'this_week' ? 'This Week' : 'Last Week'
-    };
-  };
-
   // Enhanced gradient colors
   const chartColors = ['#6366f1', '#10b981', '#f43f5e'];
-  const gradientToColors = ['#8b5cf6', '#059669', '#be123c'];
 
-  const commonChartConfig: Partial<ApexOptions> = {
+  // Calculate the height based on the container width
+  const chartHeight = dimensions?.width 
+    ? dimensions.width < 480 ? 240 : dimensions.width < 768 ? 260 : 300
+    : 300;
+
+  // Adjust spacing based on screen size
+  const getLegendSpacing = () => {
+    if (dimensions?.width) {
+      if (dimensions.width < 480) return 20; // Mobile
+      if (dimensions.width < 768) return 12; // Tablet
+    }
+    return 0; // Desktop (default)
+  };
+
+  const commonChartConfig: ApexOptions = {
     chart: {
-      type: 'donut',
+      type: 'donut' as const,
       fontFamily: 'inherit',
+      offsetY: 0,
+      animations: {
+        enabled: true,
+        // easing: 'easeinout',
+        dynamicAnimation: {
+          enabled: true,
+          speed: 300
+        },
+        speed: 700
+      },
+      toolbar: {
+        show: false
+      }
     },
     plotOptions: {
       pie: {
@@ -74,15 +122,23 @@ const PiratedLinksPieCharts = () => {
           labels: {
             show: true,
             name: {
-              show: true
+              show: true,
+              fontSize: '14px',
+              offsetY: -8
             },
             value: {
               show: true,
+              fontSize: '16px',
+              fontWeight: 600,
+              offsetY: 12,
               formatter: (val) => val.toString()
             },
             total: {
               show: true,
               label: 'Total',
+              color: '#888',
+              fontSize: '16px',
+              fontWeight: 600,
               formatter: function(w) {
                 return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toString();
               }
@@ -95,7 +151,6 @@ const PiratedLinksPieCharts = () => {
       hover: {
         filter: {
           type: 'darken'
-          // Removed the 'value' property that was causing the TypeScript error
         }
       }
     },
@@ -109,38 +164,93 @@ const PiratedLinksPieCharts = () => {
         shade: 'light',
         type: 'horizontal',
         shadeIntensity: 0.5,
-        gradientToColors: gradientToColors,
         inverseColors: true,
         opacityFrom: 1,
-        opacityTo: 1,
+        opacityTo: 0.8,
         stops: [0, 100]
       }
     },
     grid: {
       padding: {
-        bottom: -120
+        bottom: -80 + getLegendSpacing() // Add dynamic spacing
       }
     },
     legend: {
       position: 'bottom',
+      offsetY: getLegendSpacing(), // Add dynamic spacing
+      fontSize: dimensions?.width && dimensions.width < 480 ? '10px' : '12px',
+      itemMargin: {
+        horizontal: dimensions?.width && dimensions.width < 480 ? 4 : 8,
+        vertical: dimensions?.width && dimensions.width < 480 ? 3 : 5
+      },
       formatter: function(val, opts) {
         return val + " - " + opts.w.globals.series[opts.seriesIndex];
       }
     },
     responsive: [
       {
+        breakpoint: 768,
+        options: {
+          chart: {
+            height: 260,
+            offsetY: 5
+          },
+          plotOptions: {
+            pie: {
+              donut: {
+                labels: {
+                  name: {
+                    fontSize: '12px',
+                    offsetY: -6
+                  },
+                  value: {
+                    fontSize: '14px',
+                    offsetY: 10
+                  }
+                }
+              }
+            }
+          },
+          legend: {
+            fontSize: '11px',
+            itemMargin: {
+              horizontal: 6,
+              vertical: 4
+            }
+          }
+        }
+      },
+      {
         breakpoint: 480,
         options: {
           chart: {
-            height: 240
+            height: 240,
+            offsetY: 10
+          },
+          plotOptions: {
+            pie: {
+              offsetY: 0,
+              donut: {
+                labels: {
+                  name: {
+                    fontSize: '11px',
+                    offsetY: -6
+                  },
+                  value: {
+                    fontSize: '12px',
+                    offsetY: 8
+                  }
+                }
+              }
+            }
           },
           legend: {
-            position: 'bottom',
             fontSize: '10px',
+            offsetY: 15, // More space between total and legend
             itemMargin: {
-              horizontal: 6,
-              vertical: 0
-            },
+              horizontal: 4,
+              vertical: 3
+            }
           }
         }
       }
@@ -150,35 +260,44 @@ const PiratedLinksPieCharts = () => {
   const todayOptions: ApexOptions = {
     ...commonChartConfig,
     labels: ['Detected', 'Enforced', 'Removed'],
-    colors: chartColors,
-    title: {
-      text: getTimeframeTitle().today,
-      align: 'center',
-      style: {
-        fontSize: '16px',
-        fontWeight: 600,
-      }
-    }
+    colors: chartColors
   };
 
   const weekOptions: ApexOptions = {
     ...commonChartConfig,
     labels: ['Detected', 'Enforced', 'Removed'],
-    colors: chartColors,
-    title: {
-      text: getTimeframeTitle().week,
-      align: 'center',
-      style: {
-        fontSize: '16px',
-        fontWeight: 600,
-      }
-    }
+    colors: chartColors
   };
   
-  // Calculate the height based on the container width
-  const chartHeight = dimensions?.width 
-    ? dimensions.width < 768 ? 240 : 300
-    : 300;
+  // Create empty state with icon for when no data is available
+  const renderNoDataState = (timeframeTitle: string) => (
+    <div className="flex flex-col items-center justify-center h-[260px] w-full">
+      <CloudOff className="h-12 w-12 text-muted-foreground mb-2" />
+      <div className="text-center text-sm text-muted-foreground">
+        No data for {timeframeTitle}
+      </div>
+    </div>
+  );
+
+  const handleTodayToggleChange = (value: string) => {
+    if (value) {
+      setTimeframeToday(value as 'today' | 'yesterday');
+      // Force re-render to ensure the chart updates
+      setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+      }, 10);
+    }
+  };
+
+  const handleWeekToggleChange = (value: string) => {
+    if (value) {
+      setTimeframeWeek(value as 'this_week' | 'last_week');
+      // Force re-render to ensure the chart updates
+      setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+      }, 10);
+    }
+  };
 
   return (
     <Card className="h-full" ref={containerRef}>
@@ -192,9 +311,7 @@ const PiratedLinksPieCharts = () => {
               type="single"
               defaultValue={timeframeToday}
               value={timeframeToday}
-              onValueChange={(value) => {
-                if (value) setTimeframeToday(value as 'today' | 'yesterday');
-              }}
+              onValueChange={handleTodayToggleChange}
             >
               <ToggleGroupItem value="today" size="sm">Today</ToggleGroupItem>
               <ToggleGroupItem value="yesterday" size="sm">Yesterday</ToggleGroupItem>
@@ -207,19 +324,7 @@ const PiratedLinksPieCharts = () => {
               type="donut" 
               height={chartHeight} 
             />
-          ) : (
-            <div className="flex items-center justify-center h-[300px] w-full">
-              <div className="space-y-2 w-3/4">
-                <div className="text-center text-sm text-muted-foreground mb-4">No data for {getTimeframeTitle().today}</div>
-                <div className="flex flex-col items-center">
-                  <div className="w-40 h-40 rounded-full bg-gray-200 dark:bg-gray-700 opacity-30 mb-4"></div>
-                  <Skeleton className="h-[20px] w-4/5 rounded-full bg-gray-200 dark:bg-gray-700" />
-                  <Skeleton className="h-[16px] w-3/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
-                  <Skeleton className="h-[16px] w-2/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
-                </div>
-              </div>
-            </div>
-          )}
+          ) : renderNoDataState('Today')}
         </div>
         <div>
           <div className="flex justify-center mb-4">
@@ -227,9 +332,7 @@ const PiratedLinksPieCharts = () => {
               type="single"
               defaultValue={timeframeWeek}
               value={timeframeWeek}
-              onValueChange={(value) => {
-                if (value) setTimeframeWeek(value as 'this_week' | 'last_week');
-              }}
+              onValueChange={handleWeekToggleChange}
             >
               <ToggleGroupItem value="this_week" size="sm">This Week</ToggleGroupItem>
               <ToggleGroupItem value="last_week" size="sm">Last Week</ToggleGroupItem>
@@ -242,21 +345,23 @@ const PiratedLinksPieCharts = () => {
               type="donut" 
               height={chartHeight} 
             />
-          ) : (
-            <div className="flex items-center justify-center h-[300px] w-full">
-              <div className="space-y-2 w-3/4">
-                <div className="text-center text-sm text-muted-foreground mb-4">No data for {getTimeframeTitle().week}</div>
-                <div className="flex flex-col items-center">
-                  <div className="w-40 h-40 rounded-full bg-gray-200 dark:bg-gray-700 opacity-30 mb-4"></div>
-                  <Skeleton className="h-[20px] w-4/5 rounded-full bg-gray-200 dark:bg-gray-700" />
-                  <Skeleton className="h-[16px] w-3/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
-                  <Skeleton className="h-[16px] w-2/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+          ) : renderNoDataState('This Week')}
+        </div>  
       </CardContent>
+      {/* 
+      HOW TO CHANGE THE CHART SETTINGS:
+      
+      To fix spacing between total label and total count:
+      1. Adjust the offsetY values in plotOptions.pie.donut.labels
+         - name.offsetY: Use negative values to move up (currently -8)
+         - value.offsetY: Use positive values to move down (currently 12)
+         
+      2. These settings need to be adjusted in both the main config and responsive breakpoints
+         - For tablets (<768px): name.offsetY: -6, value.offsetY: 10
+         - For mobile (<480px): name.offsetY: -6, value.offsetY: 8
+         
+      3. Keep the same chart size for both charts
+      */}
     </Card>
   );
 };

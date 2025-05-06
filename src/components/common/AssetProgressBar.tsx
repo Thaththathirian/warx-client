@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Progress } from "@/components/ui/progress";
 
@@ -23,11 +22,11 @@ const AssetProgressBar: React.FC<AssetProgressBarProps> = ({
   const safeValue = isNaN(value) ? 0 : Math.min(Math.max(value, 0), 100);
   
   return (
-    <div className={`w-full space-y-2 ${className}`}>
+    <div className={`w-full space-y-3 ${className}`}>
       <div className="relative">
         <Progress 
           value={safeValue} 
-          className={`h-2.5 ${animated ? 'progress-animated' : ''} bg-muted/30`}
+          className={`h-3 ${animated ? 'progress-animated' : ''} bg-muted/20`}
         />
         
         {showPercentage && (
@@ -39,14 +38,13 @@ const AssetProgressBar: React.FC<AssetProgressBarProps> = ({
       
       {/* Date labels */}
       {(startDate || endDate) && (
-        <div className="flex justify-between text-xs text-muted-foreground pt-1">
+        <div className="flex justify-between text-xs text-white pt-2">
           {startDate && <div>{new Date(startDate).toLocaleDateString()}</div>}
           {endDate && <div>{new Date(endDate).toLocaleDateString()}</div>}
         </div>
       )}
 
-      <style>
-        {`
+      <style>{`
         .progress-animated::before {
           content: '';
           position: absolute;
@@ -57,7 +55,7 @@ const AssetProgressBar: React.FC<AssetProgressBarProps> = ({
           background: linear-gradient(
             to right,
             transparent,
-            rgba(255, 255, 255, 0.3),
+            rgba(255, 255, 255, 0.2),
             transparent
           );
           animation: shimmer 2s infinite;
@@ -71,8 +69,7 @@ const AssetProgressBar: React.FC<AssetProgressBarProps> = ({
             transform: translateX(100%);
           }
         }
-        `}
-      </style>
+      `}</style>
     </div>
   );
 };
