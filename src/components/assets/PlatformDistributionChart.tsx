@@ -1,6 +1,6 @@
 
-import React from 'react';
-import { PieChart as PieIcon } from 'lucide-react';
+import React, { useState } from 'react';
+import { PieIcon } from 'lucide-react';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import ReactApexChart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
@@ -17,6 +17,7 @@ interface PlatformDistributionChartProps {
 
 const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartProps) => {
   const [containerRef, dimensions] = useResizeObserver();
+  const [selectedSlice, setSelectedSlice] = useState<number | null>(null);
 
   // Series data for ApexCharts
   const series = React.useMemo(() => 
@@ -28,10 +29,15 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
     platformData.map(item => item.name)
   , [platformData]);
 
-  // Colors for the chart
+  // Colors for the chart with potential darkened selected slice
   const colors = React.useMemo(() => 
-    platformData.map(item => item.color)
-  , [platformData]);
+    platformData.map((item, index) => {
+      // Darken the color if this slice is selected
+      return selectedSlice === index 
+        ? adjustColor(item.color, -30) // Darken the selected slice
+        : item.color;
+    })
+  , [platformData, selectedSlice]);
 
   // Calculate total for center display
   const total = React.useMemo(() => 
@@ -40,8 +46,8 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
 
   // Responsive chart height based on container width
   const chartHeight = dimensions?.width 
-    ? dimensions.width < 480 ? 300 : dimensions.width < 768 ? 340 : 420
-    : 420; // Increased height for larger screens
+    ? dimensions.width < 480 ? 320 : dimensions.width < 768 ? 360 : 440
+    : 440; // Increased height for larger screens
 
   // Chart options
   const chartOptions: ApexOptions = React.useMemo(() => ({
@@ -62,6 +68,16 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           speed: 350
         }
       },
+      events: {
+        dataPointSelection: (event, chartContext, config) => {
+          const sliceIndex = config.dataPointIndex;
+          setSelectedSlice(prevSlice => prevSlice === sliceIndex ? null : sliceIndex);
+        },
+        dataPointMouseEnter: (event, chartContext, config) => {
+          // Set pointer cursor on hover
+          event.target.style.cursor = 'pointer';
+        }
+      },
     },
     colors: colors,
     labels: labels,
@@ -75,24 +91,31 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           labels: {
             show: true,
             name: {
-              show: false, // Hide dynamic name label
+              show: true,
+              fontSize: '14px',
+              fontWeight: 600,
+              offsetY: -10,
             },
             value: {
-              show: false, // Hide dynamic value label
+              show: true,
+              fontSize: '20px',
+              fontWeight: 700,
+              offsetY: 0,
             },
             total: {
               show: true,
               label: 'Total',
+              fontSize: '16px',
+              fontWeight: 700,
               color: '#8b5cf6',
-              fontWeight: 600,
-              formatter: function(w) {
+              formatter: function() {
                 return total.toString();
               }
             }
           }
         },
         customScale: 1,
-        offsetY: 0,
+        offsetY: 10, // Add offset to fix mobile clipping
       },
     },
     dataLabels: {
@@ -164,9 +187,14 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           },
           plotOptions: {
             pie: {
-              offsetY: -5,
+              offsetY: 20, // Further increased offset for mobile to fix clipping
               donut: {
                 size: '65%',
+                labels: {
+                  total: {
+                    fontSize: '14px',
+                  }
+                }
               }
             }
           },
@@ -194,7 +222,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
           },
           plotOptions: {
             pie: {
-              offsetY: -10,
+              offsetY: 20, // Ensure no clipping on smallest screens
               donut: {
                 size: '70%',
               }
@@ -218,7 +246,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       }
     ],
     tooltip: {
-      enabled: true, // Enable tooltip for hover functionality
+      enabled: true,
       y: {
         formatter: function(value) {
           return value.toString();
@@ -232,9 +260,24 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
             <span>${name}: ${value}</span>
           </div>
         `;
-      }
+      },
+      fixed: {
+        enabled: true,
+        position: 'topCenter', // For mobile views, ensure tooltip is visible
+        offsetY: 60,
+      },
     },
-  }), [colors, labels, chartHeight, total]);
+  }), [colors, labels, chartHeight, total, selectedSlice]);
+
+  // Helper function to darken color
+  function adjustColor(color: string, amount: number): string {
+    return color.replace(/^#/, '').match(/.{1,2}/g)?.map(hex => {
+      let num = parseInt(hex, 16) + amount;
+      if (num > 255) num = 255;
+      if (num < 0) num = 0;
+      return num.toString(16).padStart(2, '0');
+    }).join('') || color;
+  }
 
   // Show loading or no data message if needed
   if (platformData.length === 0) {

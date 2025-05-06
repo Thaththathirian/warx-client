@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useAssetStore } from "@/store/assetStore";
 import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Activity, Shield, Check } from "lucide-react";
 
 const PlatformDistributionSummary = () => {
   const { assets } = useAssetStore();
@@ -70,6 +71,13 @@ const PlatformDistributionSummary = () => {
   const gridCols = platformSummary.length <= 4 ? 
     "grid-cols-1 sm:grid-cols-2 md:grid-cols-4" : 
     "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+    
+  // Icons for status types - mapping the labels to their corresponding icons
+  const statusIcons = {
+    detected: <Activity className="w-4 h-4" />,
+    enforced: <Shield className="w-4 h-4" />,
+    removed: <Check className="w-4 h-4" />
+  };
 
   if (isLoading) {
     return (
@@ -115,8 +123,10 @@ const PlatformDistributionSummary = () => {
                 {platform.link_count}
               </div>
               
-              <div className="text-white text-sm mt-1 whitespace-nowrap">
-                {platform.name} Links
+              {/* Use display className to show text on larger screens, icons on mobile */}
+              <div className="text-white text-sm mt-1 whitespace-nowrap flex items-center gap-1">
+                <span className="hidden sm:inline">{platform.name} Links</span>
+                <span className="inline sm:hidden">{platform.name}</span>
               </div>
             </div>
           );

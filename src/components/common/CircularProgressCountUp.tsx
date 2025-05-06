@@ -1,205 +1,117 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useCountUp } from 'react-countup';
-// Import the correct type from react-countup if available
-// If not available, we'll create a compatible type
+
+import React, { useState, useEffect } from 'react';
+import CountUp, { CountUpProps } from 'react-countup';
+
+interface CountUpOnUpdateArgs {
+  frameVal: number;
+  update: boolean;
+}
+
+type OnUpdateArgs = {
+  start: number;
+  end: number;
+  progress: number;
+  frameVal: number;
+  [key: string]: number;
+};
 
 interface CircularProgressCountUpProps {
   value: number;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  responsive?: boolean;
+  size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
   className?: string;
-  strokeWidth?: number | { sm?: number; md?: number; lg?: number; xl?: number };
-  trackColor?: string;
   progressColor?: string;
-  textSize?: string;
 }
 
-const CircularProgressCountUp = ({
-  value = 0,
+const CircularProgressCountUp: React.FC<CircularProgressCountUpProps> = ({
+  value,
   size = 'md',
-  responsive = true,
   showLabel = true,
   className = '',
-  strokeWidth = 8,
-  trackColor = 'text-gray-200 dark:text-gray-700',
   progressColor = 'text-primary',
-  textSize = 'text-lg sm:text-xl'
-}: CircularProgressCountUpProps) => {
-  // Force value to be a number and never NaN
-  const safeValue = typeof value === 'number' && !isNaN(value) ? Math.min(Math.max(value, 0), 100) : 0;
-  // Initialize with the actual value to ensure immediate display
-  const [progress, setProgress] = useState(safeValue);
-  const countUpRef = useRef<HTMLSpanElement>(null);
-  const prevValueRef = useRef(safeValue);
-  const updateRequested = useRef(false);
+}) => {
+  const [progress, setProgress] = useState(0);
   
-  console.log("CircularProgressCountUp rendering with value:", value, "safeValue:", safeValue);
-  
-  const { start, update, reset } = useCountUp({
-    ref: countUpRef,
-    start: 0,
-    end: safeValue,
-    duration: 1.5,
-    decimals: 0,
-    // Use a simpler callback that only cares about number values
-    onUpdate: (value) => {
-      console.log("CountUp onUpdate called with value:", value);
-      // Parse the value as a number, defaulting to 0 if it's not a valid number
-      const numericValue = parseFloat(String(value));
-      const validValue = !isNaN(numericValue) ? numericValue : 0;
-      setProgress(validValue);
-    },
-    onReset: () => {
-      console.log("CountUp onReset called");
-    },
-    onStart: () => {
-      console.log("CountUp onStart called with end value:", safeValue);
-    },
-    onEnd: () => {
-      console.log("CountUp animation completed with value:", safeValue);
-      // Ensure the final state is set correctly when animation ends
-      setProgress(safeValue);
-    }
-  });
+  // Ensure the value is a valid number
+  const safeValue = isNaN(value) ? 0 : Math.min(Math.max(value, 0), 100);
 
-  // Reset and update the count when value changes
-  useEffect(() => {
-    console.log("useEffect triggered with safeValue:", safeValue, "prevValue:", prevValueRef.current);
+  // Size variants
+  const sizeClasses = {
+    sm: 'w-16 h-16 text-sm',
+    md: 'w-24 h-24 text-lg',
+    lg: 'w-32 h-32 text-xl',
+  };
+
+  // Handle the CountUp onUpdate
+  const handleUpdate = (args: number | OnUpdateArgs) => {
+    let newValue: number;
     
-    // Only update if the value actually changed
-    if (prevValueRef.current !== safeValue && !updateRequested.current) {
-      console.log("Value changed, updating animation");
-      updateRequested.current = true;
-      
-      // Use setTimeout to ensure we're not updating in the middle of a render cycle
-      setTimeout(() => {
-        reset();
-        update(safeValue);
-        prevValueRef.current = safeValue;
-        updateRequested.current = false;
-        console.log("Animation reset and updated to:", safeValue);
-      }, 0);
+    if (typeof args === 'number') {
+      // Direct number value
+      newValue = args;
+    } else if (typeof args === 'object' && args !== null) {
+      // Object with frameVal property (OnUpdateArgs)
+      if ('frameVal' in args) {
+        newValue = args.frameVal;
+      } else if ('progress' in args) {
+        // Calculate based on progress if frameVal is not available
+        newValue = args.progress * safeValue;
+      } else {
+        return; // Unable to determine value, exit
+      }
+    } else {
+      return; // Invalid args type, exit
     }
-  }, [safeValue, update, reset]);
 
-  // Size configuration
-  const sizeConfig = {
-    sm: {
-      container: 'w-20 h-20',
-      radius: 32,
-      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.sm || 6
-    },
-    md: {
-      container: 'w-32 h-32',
-      radius: 40,
-      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.md || 8
-    },
-    lg: {
-      container: 'w-40 h-40',
-      radius: 45,
-      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.lg || 10
-    },
-    xl: {
-      container: 'w-48 h-48',
-      radius: 50,
-      stroke: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.xl || 12
-    }
+    // Update state with the numeric value
+    setProgress(Number(newValue));
   };
-
-  // Responsive configuration
-  const responsiveConfig = {
-    container: 'w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40',
-    radius: {
-      base: 32,
-      sm: 36,
-      md: 40,
-      lg: 45
-    },
-    stroke: {
-      base: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.sm || 6,
-      sm: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.md || 8,
-      md: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.lg || 10,
-      lg: typeof strokeWidth === 'number' ? strokeWidth : strokeWidth.xl || 12
-    }
-  };
-
-  const currentConfig = responsive ? responsiveConfig : sizeConfig[size];
-  const radius = responsive ? responsiveConfig.radius.md : sizeConfig[size].radius;
-  const stroke = responsive ? responsiveConfig.stroke.md : sizeConfig[size].stroke;
-
-  const circumference = 2 * Math.PI * radius;
-  // Ensure progress is always a valid number to avoid NaN in strokeDashoffset
-  const safeProgress = typeof progress === 'number' && !isNaN(progress) ? progress : 0;
-  const strokeDashoffset = circumference * (1 - safeProgress / 100);
-  
-  console.log("Rendering progress circle with:", { 
-    progress: safeProgress, 
-    circumference, 
-    strokeDashoffset,
-    radius,
-    stroke
-  });
 
   return (
-    <div 
-      className={`relative ${responsive ? responsiveConfig.container : sizeConfig[size].container} ${className}`}
-      style={{minHeight: "80px", minWidth: "80px"}}
-    >
-      {/* Hidden element for CountUp to manipulate */}
-      <span ref={countUpRef} className="sr-only">
-        Progress: {safeProgress}%
-      </span>
-      
-      <svg className="w-full h-full" viewBox="0 0 100 100">
-        {/* Background track circle */}
-        <circle
-          className={`${trackColor} stroke-current`}
-          strokeWidth={stroke}
-          cx="50"
-          cy="50"
-          r={radius}
-          fill="transparent"
-        />
+    <div className={`flex flex-col items-center justify-center ${className}`}>
+      <div className={`relative flex items-center justify-center ${sizeClasses[size]}`}>
+        {/* Progress ring background */}
+        <svg viewBox="0 0 100 100" className="w-full h-full">
+          <circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="none"
+            strokeWidth="6"
+            className="text-muted-foreground/10 stroke-current"
+          />
+          
+          {/* Progress ring foreground - using direct values to avoid NaN errors */}
+          <circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="none"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={283} // 2 * π * 45
+            strokeDashoffset={283 - (283 * progress) / 100} // Calculate offset based on progress
+            className={`${progressColor} stroke-current transform -rotate-90 origin-center transition-all duration-300`}
+          />
+        </svg>
         
-        {/* Progress circle */}
-        <circle
-          className={`${progressColor} stroke-current`}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          cx="50"
-          cy="50"
-          r={radius}
-          fill="transparent"
-          strokeDasharray={circumference}
-          strokeDashoffset={strokeDashoffset}
-          transform="rotate(-90 50 50)"
-          style={{transition: "stroke-dashoffset 0.5s ease"}}
-        />
-      </svg>
-      
-      {showLabel && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className={`${textSize} font-medium`}>
-            {`${Math.round(safeProgress)}%`}
-          </span>
-        </div>
-      )}
-
-      {/* Force-reset button for testing - can be removed in production */}
-      {false && (
-        <button
-          className="absolute top-0 left-0 text-xs bg-red-500 text-white px-1 rounded"
-          onClick={() => {
-            reset();
-            update(safeValue);
-          }}
-        >
-          Reset
-        </button>
-      )}
+        {/* Percentage text */}
+        {showLabel && (
+          <div className="absolute flex flex-col items-center justify-center">
+            <CountUp
+              start={0}
+              end={safeValue}
+              duration={2}
+              decimals={0}
+              onUpdate={handleUpdate}
+              suffix="%"
+              className="font-medium"
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
-export default React.memo(CircularProgressCountUp);
+export default CircularProgressCountUp;

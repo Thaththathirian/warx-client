@@ -7,11 +7,13 @@ import NoImageFallback from '@/components/common/NoImageFallback';
 interface AssetPreviewProps {
   imageSrc: string;
   assetName: string;
+  className?: string;
+  fullHeight?: boolean;
 }
 
-const AssetPreview = ({ imageSrc, assetName }: AssetPreviewProps) => {
+const AssetPreview = ({ imageSrc, assetName, className = '', fullHeight = false }: AssetPreviewProps) => {
   return (
-    <Card className="overflow-hidden h-full">
+    <Card className={`overflow-hidden ${fullHeight ? 'h-full' : ''} ${className}`}>
       <CardHeader className="pb-2">
         <div className="flex items-center">
           <Image className="mr-2 h-5 w-5" />

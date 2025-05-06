@@ -1,13 +1,13 @@
 
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Asset } from "@/store/assetStore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft } from "lucide-react";
-import CircularProgressCountUp from "@/components/common/CircularProgressCountUp";
+import { ArrowLeft, Activity, Shield, Check } from "lucide-react";
 import AssetPreview from "./AssetPreview";
 import { useIsMobile } from "@/hooks/use-mobile";
+import AssetProgressBar from "@/components/common/AssetProgressBar";
 
 interface AssetHeaderProps {
   asset: Asset;
@@ -42,7 +42,6 @@ export function AssetHeader({
             Math.max(calculatedProgress, 0),
             100
           );
-          console.log("Progress calculated and setting in state:", clampedProgress);
           setProgressValue(clampedProgress);
         }
       } catch (error) {
@@ -57,20 +56,16 @@ export function AssetHeader({
     if (!assetDetail?.asset) return null;
     
     return (
-      <div className="space-y-2 mb-3 sm:mb-0">
-        {/* <div className="text-muted-foreground">
-          Project ID: {assetDetail.asset.project_id}
-        </div> */}
-
+      <div className="space-y-3 mb-3 sm:mb-0">
         <div className="text-sm grid gap-3">
           <div>
-            <span className="text-muted-foreground">Start Date: </span>
+            <span className="text-muted-foreground font-medium mr-2">Start Date:</span>
             <span>
               {new Date(assetDetail.asset.start_date).toLocaleDateString()}
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground">End Date: </span>
+            <span className="text-muted-foreground font-medium mr-2">End Date:</span>
             <span>
               {new Date(assetDetail.asset.end_date).toLocaleDateString()}
             </span>
@@ -111,8 +106,7 @@ export function AssetHeader({
     );
   }
 
-  // For debugging
-  console.log("AssetHeader rendering with progressValue:", progressValue);
+  const imageSrc = assetDetail.asset.image;
 
   return (
     <>
@@ -131,48 +125,53 @@ export function AssetHeader({
         </Badge>
       </div>
 
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            {/* Left column - Asset details */}
-            <div className="md:col-span-8 flex flex-col">
-              <div className="flex-1">
-                <h2 className="text-xl font-semibold">
-                  {assetDetail.asset.name}
-                </h2>
-                <p className="mt-2">{assetDetail.asset.description}</p>
+      <Card className="mb-6 overflow-hidden">
+        <CardContent className="p-0 relative">
+          {/* Background image layer */}
+          <div className="absolute inset-0 w-full h-full opacity-30 bg-black">
+            {imageSrc ? (
+              <img 
+                src={imageSrc}
+                alt={assetDetail.asset.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900"></div>
+            )}
+            {/* Darken overlay */}
+            <div className="absolute inset-0 bg-black opacity-60"></div>
+          </div>
 
-                {/* Responsive container for project info and progress indicator */}
-                <div className="mt-4 flex sm:flex-row sm:items-center items-center justify-between">
-                  {/* Project details column */}
-                  {projectDetails}
+          {/* Content layer */}
+          <div className="relative z-10 p-4 md:p-6">
+            <div className="grid grid-cols-1 gap-4">
+              {/* Asset details section */}
+              <div className="flex flex-col">
+                <div className="flex-1 text-white">
+                  <h2 className="text-xl font-semibold mb-3">
+                    {assetDetail.asset.name}
+                  </h2>
+                  <p className="mt-2 mb-4 text-gray-100">
+                    {assetDetail.asset.description}
+                  </p>
 
-                  {/* Progress circle in its own column */}
-                  <div className="flex justify-start sm:justify-end">
-                    <CircularProgressCountUp
-                      value={progressValue}
-                      size={isMobile ? "sm" : "md"}
-                      showLabel={true}
-                      className={`${
-                        isMobile ? "max-w-[90px]" : "max-w-[140px]"
-                      } transition-all duration-300`}
-                      progressColor="text-blue-500"
-                    />
+                  {/* Project details with increased spacing */}
+                  <div className="mt-4 space-y-4">
+                    {projectDetails}
+
+                    {/* Progress Bar */}
+                    <div className="w-full pt-2">
+                      <AssetProgressBar 
+                        value={progressValue}
+                        animated={true}
+                        showPercentage={true}
+                        startDate={assetDetail.asset.start_date}
+                        endDate={assetDetail.asset.end_date}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* Right column - Asset preview */}
-            <div className="md:col-span-4 h-full md:h-full flex items-center justify-center">
-              {assetDetail.asset.image && (
-                <div className="w-full h-full flex items-center justify-center">
-                  <AssetPreview
-                    imageSrc={assetDetail.asset.image}
-                    assetName={assetDetail.asset.name}
-                  />
-                </div>
-              )}
             </div>
           </div>
         </CardContent>
