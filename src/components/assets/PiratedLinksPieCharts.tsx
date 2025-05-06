@@ -85,8 +85,8 @@ const PiratedLinksPieCharts = () => {
     states: {
       hover: {
         filter: {
-          type: 'darken',
-          value: 0.85
+          type: 'darken'
+          // Removed the 'value' property that was causing the TypeScript error
         }
       }
     },
