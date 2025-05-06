@@ -1,4 +1,3 @@
-
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useSidebar } from '@/hooks/use-sidebar';
@@ -38,14 +37,12 @@ export function AppSidebar() {
   // Mobile sidebar toggle button - only show when sidebar is closed
   if (isMobile && !isOpen) {
     return (
-      <Button 
+      <div 
         onClick={toggleSidebar} 
-        variant="ghost" 
-        size="icon" 
         className="fixed left-4 top-4 z-50 md:hidden"
       >
-        <FiChevronRight className="h-5 w-5" />
-      </Button>
+        {/* <FiChevronRight className="h-5 w-5" /> */}
+      </div>
     );
   }
 
@@ -112,13 +109,20 @@ export function AppSidebar() {
                   variant="ghost"
                   onClick={() => handleNavigation(item.path)}
                   className={cn(
-                    "flex w-full items-center rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    "flex w-full items-center justify-start rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    !isOpen && "justify-center", // Center icons when sidebar is collapsed
                     location.pathname === item.path
                       ? "bg-theme-green-50 text-theme-green-700 dark:bg-theme-green-900/20 dark:text-theme-green-400"
                       : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/50"
                   )}
                 >
-                  <span className="mr-3 flex-shrink-0">{item.icon}</span>
+                  {/* Apply consistent spacing for all icons */}
+                  <span className={cn(
+                    "flex-shrink-0", 
+                    isOpen ? "mr-3" : "mr-0"
+                  )}>
+                    {item.icon}
+                  </span>
                   {isOpen && <span className="truncate">{item.name}</span>}
                 </Button>
               </li>

@@ -1,11 +1,10 @@
-
 import React, { useMemo } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BarChart3 } from "lucide-react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { format, parse, isValid, addDays } from "date-fns";
+import { format, parse, isValid } from "date-fns";
 
 interface DashboardDetectionActivityChartProps {
   timeframe: "daily" | "weekly" | "monthly";
@@ -59,7 +58,7 @@ const DashboardDetectionActivityChart = ({
     return detectionData.map((item) => {
       try {
         if (timeframe === "daily") {
-          // Format daily data (YYYY-MM-DD) to "MMM d"
+          // Format daily data (YYYY-MM-DD) to "MMM dd"
           if (/^\d{4}-\d{2}-\d{2}$/.test(item.name)) {
             const date = parse(item.name, "yyyy-MM-dd", new Date());
             if (isValid(date)) {
@@ -81,17 +80,8 @@ const DashboardDetectionActivityChart = ({
             const startDate = new Date(firstMonday);
             startDate.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
 
-            const endDate = new Date(startDate);
-            endDate.setDate(startDate.getDate() + 6);
-
-            // Shortened format: "Apr 03-09" for same month
-            const sameMonth = startDate.getMonth() === endDate.getMonth();
-
-            if (sameMonth) {
-              return `${format(startDate, "MMM dd")}-${format(endDate, "dd")}`;
-            } else {
-              return `${format(startDate, "MMM dd")}-${format(endDate, "MMM dd")}`;
-            }
+            // Only show start date in "MMM dd" format
+            return format(startDate, "MMM dd");
           }
           return item.name;
         }
@@ -155,7 +145,6 @@ const DashboardDetectionActivityChart = ({
             return value;
           },
           trim: false,
-          // rotateAlways: false,
           rotate: 0,
           style: {
             fontSize: "10px", // Reduced font size for x-axis labels

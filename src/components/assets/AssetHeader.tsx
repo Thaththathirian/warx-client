@@ -58,11 +58,11 @@ export function AssetHeader({
     
     return (
       <div className="space-y-2 mb-3 sm:mb-0">
-        <div className="text-muted-foreground">
+        {/* <div className="text-muted-foreground">
           Project ID: {assetDetail.asset.project_id}
-        </div>
+        </div> */}
 
-        <div className="text-sm">
+        <div className="text-sm grid gap-3">
           <div>
             <span className="text-muted-foreground">Start Date: </span>
             <span>
@@ -143,7 +143,7 @@ export function AssetHeader({
                 <p className="mt-2">{assetDetail.asset.description}</p>
 
                 {/* Responsive container for project info and progress indicator */}
-                <div className="mt-4 flex sm:flex-row sm:items-center justify-between">
+                <div className="mt-4 flex sm:flex-row sm:items-center items-center justify-between">
                   {/* Project details column */}
                   {projectDetails}
 
@@ -154,7 +154,7 @@ export function AssetHeader({
                       size={isMobile ? "sm" : "md"}
                       showLabel={true}
                       className={`${
-                        isMobile ? "max-w-[90px]" : "max-w-[180px]"
+                        isMobile ? "max-w-[90px]" : "max-w-[140px]"
                       } transition-all duration-300`}
                       progressColor="text-blue-500"
                     />

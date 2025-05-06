@@ -1,6 +1,7 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import { useCountUp } from 'react-countup';
+// Import the correct type from react-countup if available
+// If not available, we'll create a compatible type
 
 interface CircularProgressCountUpProps {
   value: number;
@@ -12,16 +13,6 @@ interface CircularProgressCountUpProps {
   trackColor?: string;
   progressColor?: string;
   textSize?: string;
-}
-
-// Define the correct type for the onUpdate callback argument from react-countup
-// This matches how the library actually works
-interface CountUpOnUpdateArgs {
-  frameVal: number;
-  reset: () => void;
-  pauseResume: () => void;
-  start: (newEndVal?: number) => void;
-  update: (newEndVal: number) => void;
 }
 
 const CircularProgressCountUp = ({
@@ -37,9 +28,10 @@ const CircularProgressCountUp = ({
 }: CircularProgressCountUpProps) => {
   // Force value to be a number and never NaN
   const safeValue = typeof value === 'number' && !isNaN(value) ? Math.min(Math.max(value, 0), 100) : 0;
-  const [progress, setProgress] = useState(0); // Initialize with 0 to ensure animation
+  // Initialize with the actual value to ensure immediate display
+  const [progress, setProgress] = useState(safeValue);
   const countUpRef = useRef<HTMLSpanElement>(null);
-  const prevValueRef = useRef(0);
+  const prevValueRef = useRef(safeValue);
   const updateRequested = useRef(false);
   
   console.log("CircularProgressCountUp rendering with value:", value, "safeValue:", safeValue);
@@ -50,20 +42,13 @@ const CircularProgressCountUp = ({
     end: safeValue,
     duration: 1.5,
     decimals: 0,
-    onUpdate: (args: number | CountUpOnUpdateArgs) => {
-      // Handle the expected type from CountUp library with proper type checking
-      if (typeof args === 'number') {
-        console.log("CountUp onUpdate called with number value:", args);
-        setProgress(args);
-      } else if (args && typeof args === 'object' && 'frameVal' in args) {
-        // Now TypeScript knows this is the CountUpOnUpdateArgs type with frameVal
-        console.log("CountUp onUpdate called with object value, frameVal:", args.frameVal);
-        setProgress(args.frameVal);
-      } else {
-        // Fallback for unexpected values - use 0 to avoid NaN
-        console.log("CountUp onUpdate called with unknown value type:", args);
-        setProgress(0);
-      }
+    // Use a simpler callback that only cares about number values
+    onUpdate: (value) => {
+      console.log("CountUp onUpdate called with value:", value);
+      // Parse the value as a number, defaulting to 0 if it's not a valid number
+      const numericValue = parseFloat(String(value));
+      const validValue = !isNaN(numericValue) ? numericValue : 0;
+      setProgress(validValue);
     },
     onReset: () => {
       console.log("CountUp onReset called");
@@ -199,6 +184,19 @@ const CircularProgressCountUp = ({
             {`${Math.round(safeProgress)}%`}
           </span>
         </div>
+      )}
+
+      {/* Force-reset button for testing - can be removed in production */}
+      {false && (
+        <button
+          className="absolute top-0 left-0 text-xs bg-red-500 text-white px-1 rounded"
+          onClick={() => {
+            reset();
+            update(safeValue);
+          }}
+        >
+          Reset
+        </button>
       )}
     </div>
   );
