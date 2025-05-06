@@ -1,3 +1,4 @@
+
 import React, { useMemo } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BarChart3 } from "lucide-react";
@@ -53,7 +54,7 @@ const DashboardDetectionActivityChart = ({
     [detectionData]
   );
 
-  // Format readable dates for x-axis with improved compact formatting
+  // Format readable dates for x-axis with improved compact formatting for weekly data
   const categories = useMemo(() => {
     return detectionData.map((item) => {
       try {
@@ -87,11 +88,11 @@ const DashboardDetectionActivityChart = ({
         }
 
         if (timeframe === "monthly") {
-          // Format monthly data (YYYY-MM) to "MMM yyyy"
+          // Format monthly data (YYYY-MM) to "MMM"
           if (/^\d{4}-\d{2}$/.test(item.name)) {
             const date = parse(item.name + "-01", "yyyy-MM-dd", new Date());
             if (isValid(date)) {
-              return format(date, "MMM yyyy");
+              return format(date, "MMM");
             }
           }
           return item.name;
@@ -212,6 +213,10 @@ const DashboardDetectionActivityChart = ({
           return seriesName;
         },
       },
+      // Increase right padding to extend the graph to the right
+      padding: {
+        right: 30
+      }
     }),
     [categories, colors]
   );

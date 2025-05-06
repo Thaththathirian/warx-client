@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Globe } from "lucide-react";
@@ -81,7 +82,7 @@ const DetectionTimelineChart = ({
     return () => clearTimeout(timer);
   }, [detectionData, timeframe]);
 
-  // Format X-axis labels based on timeframe
+  // Format X-axis labels based on timeframe - simplified for weekly option
   const formatXAxis = (value: string) => {
     try {
       if (timeframe === "daily") {
@@ -89,6 +90,26 @@ const DetectionTimelineChart = ({
           month: "short",
           day: "numeric",
         });
+      } else if (timeframe === "weekly") {
+        // Extract and return only the start date for a week
+        if (/^\d{4}-W\d{2}$/.test(value)) {
+          const year = parseInt(value.substring(0, 4), 10);
+          const weekNum = parseInt(value.substring(6), 10);
+
+          const firstDayOfYear = new Date(year, 0, 1);
+          const daysToFirstMonday = (8 - firstDayOfYear.getDay()) % 7;
+          const firstMonday = new Date(year, 0, 1 + daysToFirstMonday);
+
+          const startDate = new Date(firstMonday);
+          startDate.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
+
+          // Only show start date in "MMM dd" format
+          return startDate.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          });
+        }
+        return value;
       } else if (timeframe === "monthly") {
         if (value.includes('-01')) {
           return new Date(value).toLocaleDateString("en-US", { 
@@ -259,6 +280,10 @@ const DetectionTimelineChart = ({
                     wrapperStyle={{ 
                       fontSize: isSmallScreen ? '10px' : '12px',
                       paddingTop: 20 
+                    }}
+                    // Fix for mobile screen to prevent legend items from overlapping
+                    formatter={(value, entry) => {
+                      return <span className={isSmallScreen ? 'text-[8px] md:text-xs' : 'text-xs'}>{value}</span>
                     }}
                   />
                 </AreaChart>

@@ -24,7 +24,8 @@ const AssetPreview = ({ imageSrc, assetName, className = '', fullHeight = false 
         <div className="w-full h-full bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden flex items-center justify-center p-2">
           {imageSrc ? (
             <div className="w-full h-full flex items-center justify-center relative">
-              <div className="absolute inset-0 w-full h-full bg-black opacity-60"></div>
+              {/* Slightly darker overlay for better text contrast */}
+              <div className="absolute inset-0 w-full h-full bg-black opacity-70"></div>
               <img 
                 src={imageSrc} 
                 alt={assetName}

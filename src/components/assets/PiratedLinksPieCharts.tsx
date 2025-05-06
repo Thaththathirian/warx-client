@@ -57,6 +57,7 @@ const PiratedLinksPieCharts = () => {
 
   // Enhanced gradient colors
   const chartColors = ['#6366f1', '#10b981', '#f43f5e'];
+  const gradientToColors = ['#8b5cf6', '#059669', '#be123c'];
 
   const commonChartConfig: Partial<ApexOptions> = {
     chart: {
@@ -108,7 +109,7 @@ const PiratedLinksPieCharts = () => {
         shade: 'light',
         type: 'horizontal',
         shadeIntensity: 0.5,
-        gradientToColors: ['#8b5cf6', '#059669', '#be123c'],
+        gradientToColors: gradientToColors,
         inverseColors: true,
         opacityFrom: 1,
         opacityTo: 1,
@@ -136,6 +137,10 @@ const PiratedLinksPieCharts = () => {
           legend: {
             position: 'bottom',
             fontSize: '10px',
+            itemMargin: {
+              horizontal: 6,
+              vertical: 0
+            },
           }
         }
       }
@@ -206,9 +211,12 @@ const PiratedLinksPieCharts = () => {
             <div className="flex items-center justify-center h-[300px] w-full">
               <div className="space-y-2 w-3/4">
                 <div className="text-center text-sm text-muted-foreground mb-4">No data for {getTimeframeTitle().today}</div>
-                <Skeleton className="h-[40px] w-full rounded-full bg-gray-200 dark:bg-gray-700" />
-                <Skeleton className="h-[40px] w-3/4 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
-                <Skeleton className="h-[40px] w-1/2 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
+                <div className="flex flex-col items-center">
+                  <div className="w-40 h-40 rounded-full bg-gray-200 dark:bg-gray-700 opacity-30 mb-4"></div>
+                  <Skeleton className="h-[20px] w-4/5 rounded-full bg-gray-200 dark:bg-gray-700" />
+                  <Skeleton className="h-[16px] w-3/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
+                  <Skeleton className="h-[16px] w-2/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
+                </div>
               </div>
             </div>
           )}
@@ -238,9 +246,12 @@ const PiratedLinksPieCharts = () => {
             <div className="flex items-center justify-center h-[300px] w-full">
               <div className="space-y-2 w-3/4">
                 <div className="text-center text-sm text-muted-foreground mb-4">No data for {getTimeframeTitle().week}</div>
-                <Skeleton className="h-[40px] w-full rounded-full bg-gray-200 dark:bg-gray-700" />
-                <Skeleton className="h-[40px] w-3/4 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
-                <Skeleton className="h-[40px] w-1/2 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
+                <div className="flex flex-col items-center">
+                  <div className="w-40 h-40 rounded-full bg-gray-200 dark:bg-gray-700 opacity-30 mb-4"></div>
+                  <Skeleton className="h-[20px] w-4/5 rounded-full bg-gray-200 dark:bg-gray-700" />
+                  <Skeleton className="h-[16px] w-3/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
+                  <Skeleton className="h-[16px] w-2/5 rounded-full bg-gray-200 dark:bg-gray-700 mt-2" />
+                </div>
               </div>
             </div>
           )}
