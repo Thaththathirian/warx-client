@@ -157,7 +157,7 @@ export function AssetHeader({
 
                   {/* Project details with increased spacing */}
                   <div className="mt-4 space-y-4">
-                    {projectDetails}
+                    {/* {projectDetails} */}
 
                     {/* Progress Bar */}
                     <div className="w-full pt-2">

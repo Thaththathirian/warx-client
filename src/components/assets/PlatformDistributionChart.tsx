@@ -245,7 +245,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       }
     ],
     tooltip: {
-      enabled: true,
+      enabled: false,
       y: {
         formatter: function(value) {
           return value.toString();
@@ -289,7 +289,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
 
   return (
     <div ref={containerRef} className="w-full h-full flex flex-col justify-center">
-      <div className="pb-2 pt-6"> {/* Added more space above the chart */}
+      <div className="pb-1"> {/* Added more space above the chart */}
         <ReactApexChart 
           options={chartOptions}
           series={series}
