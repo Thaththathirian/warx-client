@@ -23,11 +23,12 @@ const AssetPreview = ({ imageSrc, assetName, className = '', fullHeight = false 
       <CardContent>
         <div className="w-full h-full bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden flex items-center justify-center p-2">
           {imageSrc ? (
-            <div className="w-full h-full flex items-center justify-center">
+            <div className="w-full h-full flex items-center justify-center relative">
+              <div className="absolute inset-0 w-full h-full bg-black opacity-60"></div>
               <img 
                 src={imageSrc} 
                 alt={assetName}
-                className="w-full h-full max-h-[500px] object-contain rounded-lg bg-white dark:bg-gray-900 transition-all duration-200"
+                className="w-full h-full max-h-[500px] object-contain rounded-lg z-10"
                 loading="lazy"
               />
             </div>

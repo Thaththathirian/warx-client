@@ -33,11 +33,8 @@ const LinksTabContent: React.FC<LinksTabContentProps> = ({
   setTimeframe,
   colors 
 }) => {
-  // Create a local timeframe state for the timeline chart only
-  const [localTimeframe, setLocalTimeframe] = useState(timeframe);
-  
-  // Use the main timeframe only for the DetectionTimelineChart
-  // PiratedLinksComparisonChart will not be affected by timeframe changes
+  // Local timeframe state for the timeline chart only
+  const [localTimeframe, setLocalTimeframe] = useState<"daily" | "weekly" | "monthly">(timeframe);
   
   if (!assetDetail) return null;
 
@@ -60,14 +57,7 @@ const LinksTabContent: React.FC<LinksTabContentProps> = ({
   // Prepare platform data for the chart
   const platformData = assetDetail.links?.platform_stats || [];
 
-  // Update local timeframe when parent timeframe changes
-  React.useEffect(() => {
-    setLocalTimeframe(timeframe);
-  }, [timeframe]);
-
-  // Pass localTimeframe to DetectionTimelineChart, but continue to call the parent's setTimeframe
-  // This ensures the parent component knows about timeframe changes, but PiratedLinksComparisonChart
-  // doesn't get affected
+  // Handle timeframe change for the DetectionTimelineChart only
   const handleTimeframeChange = (newTimeframe: "daily" | "weekly" | "monthly") => {
     setLocalTimeframe(newTimeframe);
     setTimeframe(newTimeframe); // Notify parent component
@@ -90,15 +80,20 @@ const LinksTabContent: React.FC<LinksTabContentProps> = ({
         </Card>
       </div>
 
+      {/* PiratedLinksComparisonChart is independent of timeframe changes */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
+        <PiratedLinksComparisonChart />
         <TopPiratedPlatformsDonutChart />
-        <PlatformDistributionChart platformData={platformData} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
+        <PlatformDistributionChart platformData={platformData} />
         <div className="h-[350px]">
           <CountryDistributionChart countryData={countryData} />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
         <div className="h-[350px]">
           <GeoLinksMap />
         </div>

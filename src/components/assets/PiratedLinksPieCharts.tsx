@@ -6,6 +6,7 @@ import { ApexOptions } from 'apexcharts';
 import { useAssetStore } from '@/store/assetStore';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Skeleton } from '@/components/ui/skeleton';
 
 const PiratedLinksPieCharts = () => {
   const { assetDetail } = useAssetStore();
@@ -43,12 +44,19 @@ const PiratedLinksPieCharts = () => {
     ? [thisWeekDetected, thisWeekEnforced, thisWeekRemoved]
     : [lastWeekDetected, lastWeekEnforced, lastWeekRemoved];
 
+  // Check if we have any data to display
+  const hasTodayData = todaySeries.some(value => value > 0);
+  const hasWeekData = weekSeries.some(value => value > 0);
+
   const getTimeframeTitle = () => {
     return {
       today: timeframeToday === 'today' ? 'Today' : 'Yesterday',
       week: timeframeWeek === 'this_week' ? 'This Week' : 'Last Week'
     };
   };
+
+  // Enhanced gradient colors
+  const chartColors = ['#6366f1', '#10b981', '#f43f5e'];
 
   const commonChartConfig: Partial<ApexOptions> = {
     chart: {
@@ -95,7 +103,17 @@ const PiratedLinksPieCharts = () => {
     },
     fill: {
       opacity: 1,
-      type: 'solid',
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: 'horizontal',
+        shadeIntensity: 0.5,
+        gradientToColors: ['#8b5cf6', '#059669', '#be123c'],
+        inverseColors: true,
+        opacityFrom: 1,
+        opacityTo: 1,
+        stops: [0, 100]
+      }
     },
     grid: {
       padding: {
@@ -127,7 +145,7 @@ const PiratedLinksPieCharts = () => {
   const todayOptions: ApexOptions = {
     ...commonChartConfig,
     labels: ['Detected', 'Enforced', 'Removed'],
-    colors: ['#8b5cf6', '#10b981', '#f43f5e'],
+    colors: chartColors,
     title: {
       text: getTimeframeTitle().today,
       align: 'center',
@@ -141,7 +159,7 @@ const PiratedLinksPieCharts = () => {
   const weekOptions: ApexOptions = {
     ...commonChartConfig,
     labels: ['Detected', 'Enforced', 'Removed'],
-    colors: ['#8b5cf6', '#10b981', '#f43f5e'],
+    colors: chartColors,
     title: {
       text: getTimeframeTitle().week,
       align: 'center',
@@ -177,12 +195,23 @@ const PiratedLinksPieCharts = () => {
               <ToggleGroupItem value="yesterday" size="sm">Yesterday</ToggleGroupItem>
             </ToggleGroup>
           </div>
-          <ReactApexChart 
-            options={todayOptions} 
-            series={todaySeries} 
-            type="donut" 
-            height={chartHeight} 
-          />
+          {hasTodayData ? (
+            <ReactApexChart 
+              options={todayOptions} 
+              series={todaySeries} 
+              type="donut" 
+              height={chartHeight} 
+            />
+          ) : (
+            <div className="flex items-center justify-center h-[300px] w-full">
+              <div className="space-y-2 w-3/4">
+                <div className="text-center text-sm text-muted-foreground mb-4">No data for {getTimeframeTitle().today}</div>
+                <Skeleton className="h-[40px] w-full rounded-full bg-gray-200 dark:bg-gray-700" />
+                <Skeleton className="h-[40px] w-3/4 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
+                <Skeleton className="h-[40px] w-1/2 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
+              </div>
+            </div>
+          )}
         </div>
         <div>
           <div className="flex justify-center mb-4">
@@ -198,12 +227,23 @@ const PiratedLinksPieCharts = () => {
               <ToggleGroupItem value="last_week" size="sm">Last Week</ToggleGroupItem>
             </ToggleGroup>
           </div>
-          <ReactApexChart 
-            options={weekOptions} 
-            series={weekSeries} 
-            type="donut" 
-            height={chartHeight} 
-          />
+          {hasWeekData ? (
+            <ReactApexChart 
+              options={weekOptions} 
+              series={weekSeries} 
+              type="donut" 
+              height={chartHeight} 
+            />
+          ) : (
+            <div className="flex items-center justify-center h-[300px] w-full">
+              <div className="space-y-2 w-3/4">
+                <div className="text-center text-sm text-muted-foreground mb-4">No data for {getTimeframeTitle().week}</div>
+                <Skeleton className="h-[40px] w-full rounded-full bg-gray-200 dark:bg-gray-700" />
+                <Skeleton className="h-[40px] w-3/4 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
+                <Skeleton className="h-[40px] w-1/2 mx-auto rounded-full bg-gray-200 dark:bg-gray-700" />
+              </div>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
