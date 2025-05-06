@@ -5,46 +5,88 @@ import ReactApexChart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
 import { useAssetStore } from '@/store/assetStore';
 import { useResizeObserver } from '@/hooks/useResizeObserver';
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const PiratedLinksPieCharts = () => {
   const { assetDetail } = useAssetStore();
   const [containerRef, dimensions] = useResizeObserver();
+  const [timeframeToday, setTimeframeToday] = useState<'today' | 'yesterday'>('today');
+  const [timeframeWeek, setTimeframeWeek] = useState<'this_week' | 'last_week'>('this_week');
 
   if (!assetDetail) {
     return <div>Loading...</div>;
   }
 
   // Safely extract period data, using 0 as default for all values
-  const todayCount = assetDetail.statistics?.daily_stats?.slice(-1)[0]?.count?.detected || 0;
-  const yesterdayCount = assetDetail.statistics?.daily_stats?.slice(-2)[0]?.count?.detected || 0;
+  const todayDetected = assetDetail.statistics?.today?.detected || 0;
+  const todayEnforced = assetDetail.statistics?.today?.enforced || 0;
+  const todayRemoved = assetDetail.statistics?.today?.removed || 0;
   
-  const thisWeekCount = assetDetail.statistics?.weekly_stats?.slice(-1)[0]?.count?.detected || 0;
-  const lastWeekCount = assetDetail.statistics?.weekly_stats?.slice(-2)[0]?.count?.detected || 0;
+  const yesterdayDetected = assetDetail.statistics?.yesterday?.detected || 0;
+  const yesterdayEnforced = assetDetail.statistics?.yesterday?.enforced || 0;
+  const yesterdayRemoved = assetDetail.statistics?.yesterday?.removed || 0;
+  
+  const thisWeekDetected = assetDetail.statistics?.this_week?.detected || 0;
+  const thisWeekEnforced = assetDetail.statistics?.this_week?.enforced || 0;
+  const thisWeekRemoved = assetDetail.statistics?.this_week?.removed || 0;
+  
+  const lastWeekDetected = assetDetail.statistics?.last_week?.detected || 0;
+  const lastWeekEnforced = assetDetail.statistics?.last_week?.enforced || 0;
+  const lastWeekRemoved = assetDetail.statistics?.last_week?.removed || 0;
 
-  // Ensure we have numeric values
-  const todaySeries = [todayCount || 0, yesterdayCount || 0];
-  const weekSeries = [thisWeekCount || 0, lastWeekCount || 0];
+  // Prepare the series data based on selected timeframe
+  const todaySeries = timeframeToday === 'today' 
+    ? [todayDetected, todayEnforced, todayRemoved]
+    : [yesterdayDetected, yesterdayEnforced, yesterdayRemoved];
+  
+  const weekSeries = timeframeWeek === 'this_week'
+    ? [thisWeekDetected, thisWeekEnforced, thisWeekRemoved]
+    : [lastWeekDetected, lastWeekEnforced, lastWeekRemoved];
 
-  const chartConfig: Partial<ApexOptions> = {
+  const getTimeframeTitle = () => {
+    return {
+      today: timeframeToday === 'today' ? 'Today' : 'Yesterday',
+      week: timeframeWeek === 'this_week' ? 'This Week' : 'Last Week'
+    };
+  };
+
+  const commonChartConfig: Partial<ApexOptions> = {
     chart: {
-      type: 'donut' as const, // Fix: Use 'as const' to specify literal type
+      type: 'donut',
       fontFamily: 'inherit',
     },
     plotOptions: {
       pie: {
+        startAngle: -90,
+        endAngle: 90,
+        offsetY: 10,
         donut: {
-          size: '60%',
+          size: '65%',
           labels: {
             show: true,
+            name: {
+              show: true
+            },
+            value: {
+              show: true,
+              formatter: (val) => val.toString()
+            },
             total: {
               show: true,
               label: 'Total',
-              formatter: function(val) {
-                // Sum of the series values
-                return val.globals.seriesTotals.reduce((a, b) => a + b, 0).toString();
+              formatter: function(w) {
+                return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toString();
               }
             }
           }
+        }
+      }
+    },
+    states: {
+      hover: {
+        filter: {
+          type: 'darken',
+          value: 0.85
         }
       }
     },
@@ -53,7 +95,12 @@ const PiratedLinksPieCharts = () => {
     },
     fill: {
       opacity: 1,
-      type: 'gradient',
+      type: 'solid',
+    },
+    grid: {
+      padding: {
+        bottom: -120
+      }
     },
     legend: {
       position: 'bottom',
@@ -78,11 +125,11 @@ const PiratedLinksPieCharts = () => {
   };
 
   const todayOptions: ApexOptions = {
-    ...chartConfig,
-    labels: ['Today', 'Yesterday'],
-    colors: ['#8b5cf6', '#c4b5fd'],
+    ...commonChartConfig,
+    labels: ['Detected', 'Enforced', 'Removed'],
+    colors: ['#8b5cf6', '#10b981', '#f43f5e'],
     title: {
-      text: 'Today vs Yesterday',
+      text: getTimeframeTitle().today,
       align: 'center',
       style: {
         fontSize: '16px',
@@ -92,11 +139,11 @@ const PiratedLinksPieCharts = () => {
   };
 
   const weekOptions: ApexOptions = {
-    ...chartConfig,
-    labels: ['This Week', 'Last Week'],
-    colors: ['#10b981', '#a7f3d0'],
+    ...commonChartConfig,
+    labels: ['Detected', 'Enforced', 'Removed'],
+    colors: ['#8b5cf6', '#10b981', '#f43f5e'],
     title: {
-      text: 'This Week vs Last Week',
+      text: getTimeframeTitle().week,
       align: 'center',
       style: {
         fontSize: '16px',
@@ -117,6 +164,19 @@ const PiratedLinksPieCharts = () => {
       </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
+          <div className="flex justify-center mb-4">
+            <ToggleGroup
+              type="single"
+              defaultValue={timeframeToday}
+              value={timeframeToday}
+              onValueChange={(value) => {
+                if (value) setTimeframeToday(value as 'today' | 'yesterday');
+              }}
+            >
+              <ToggleGroupItem value="today" size="sm">Today</ToggleGroupItem>
+              <ToggleGroupItem value="yesterday" size="sm">Yesterday</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
           <ReactApexChart 
             options={todayOptions} 
             series={todaySeries} 
@@ -125,6 +185,19 @@ const PiratedLinksPieCharts = () => {
           />
         </div>
         <div>
+          <div className="flex justify-center mb-4">
+            <ToggleGroup
+              type="single"
+              defaultValue={timeframeWeek}
+              value={timeframeWeek}
+              onValueChange={(value) => {
+                if (value) setTimeframeWeek(value as 'this_week' | 'last_week');
+              }}
+            >
+              <ToggleGroupItem value="this_week" size="sm">This Week</ToggleGroupItem>
+              <ToggleGroupItem value="last_week" size="sm">Last Week</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
           <ReactApexChart 
             options={weekOptions} 
             series={weekSeries} 

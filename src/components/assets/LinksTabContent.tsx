@@ -33,7 +33,11 @@ const LinksTabContent: React.FC<LinksTabContentProps> = ({
   setTimeframe,
   colors 
 }) => {
+  // Create a local timeframe state for the timeline chart only
   const [localTimeframe, setLocalTimeframe] = useState(timeframe);
+  
+  // Use the main timeframe only for the DetectionTimelineChart
+  // PiratedLinksComparisonChart will not be affected by timeframe changes
   
   if (!assetDetail) return null;
 
@@ -56,13 +60,26 @@ const LinksTabContent: React.FC<LinksTabContentProps> = ({
   // Prepare platform data for the chart
   const platformData = assetDetail.links?.platform_stats || [];
 
+  // Update local timeframe when parent timeframe changes
+  React.useEffect(() => {
+    setLocalTimeframe(timeframe);
+  }, [timeframe]);
+
+  // Pass localTimeframe to DetectionTimelineChart, but continue to call the parent's setTimeframe
+  // This ensures the parent component knows about timeframe changes, but PiratedLinksComparisonChart
+  // doesn't get affected
+  const handleTimeframeChange = (newTimeframe: "daily" | "weekly" | "monthly") => {
+    setLocalTimeframe(newTimeframe);
+    setTimeframe(newTimeframe); // Notify parent component
+  };
+
   return (
     <TabsContent value="links" className="space-y-6 mt-6">
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <DetectionTimelineChart
           detectionData={detectionData}
           timeframe={localTimeframe}
-          setTimeframe={setLocalTimeframe}
+          setTimeframe={handleTimeframeChange}
           colors={colors}
         />
         <Card className="flex items-center justify-center">

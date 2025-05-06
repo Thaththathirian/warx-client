@@ -1,4 +1,3 @@
-
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useAssetStore, Asset } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -215,12 +214,12 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               >
                 Torrent Data
               </TabsTrigger>
-              {/* <TabsTrigger 
+              <TabsTrigger 
                 value="links" 
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
               >
                 Links
-              </TabsTrigger> */}
+              </TabsTrigger>
             </TabsList>
             
             <OverviewTabContent 

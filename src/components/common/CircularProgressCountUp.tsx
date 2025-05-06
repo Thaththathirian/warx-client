@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import CountUp, { CountUpProps } from 'react-countup';
 
@@ -43,25 +42,10 @@ const CircularProgressCountUp: React.FC<CircularProgressCountUpProps> = ({
   };
 
   // Handle the CountUp onUpdate
-  const handleUpdate = (args: number | OnUpdateArgs) => {
-    let newValue: number;
-    
-    if (typeof args === 'number') {
-      // Direct number value
-      newValue = args;
-    } else if (typeof args === 'object' && args !== null) {
-      // Object with frameVal property (OnUpdateArgs)
-      if ('frameVal' in args) {
-        newValue = args.frameVal;
-      } else {
-        // If frameVal is not available and we can't determine value, exit
-        return; 
-      }
-    } else {
-      return; // Invalid args type, exit
-    }
-
-    // Update state with the numeric value
+  const handleUpdate = (args: any) => {
+    // Extract the value from args - this works whether args is a number or an object
+    const newValue = typeof args === 'number' ? args : args?.value || 0;
+    // Then use this value to update the state
     setProgress(Number(newValue));
   };
 

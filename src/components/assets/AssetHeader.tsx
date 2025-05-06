@@ -59,14 +59,14 @@ export function AssetHeader({
       <div className="space-y-3 mb-3 sm:mb-0">
         <div className="text-sm grid gap-3">
           <div>
-            <span className="text-muted-foreground font-medium mr-2">Start Date:</span>
-            <span>
+            <span className="text-gray-300 font-medium mr-2">Start Date:</span>
+            <span className="text-white">
               {new Date(assetDetail.asset.start_date).toLocaleDateString()}
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground font-medium mr-2">End Date:</span>
-            <span>
+            <span className="text-gray-300 font-medium mr-2">End Date:</span>
+            <span className="text-white">
               {new Date(assetDetail.asset.end_date).toLocaleDateString()}
             </span>
           </div>
@@ -127,7 +127,7 @@ export function AssetHeader({
 
       <Card className="mb-6 overflow-hidden">
         <CardContent className="p-0 relative">
-          {/* Background image layer */}
+          {/* Background image layer with darker overlay */}
           <div className="absolute inset-0 w-full h-full opacity-30 bg-black">
             {imageSrc ? (
               <img 
@@ -138,8 +138,8 @@ export function AssetHeader({
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900"></div>
             )}
-            {/* Darken overlay */}
-            <div className="absolute inset-0 bg-black opacity-60"></div>
+            {/* Darker overlay for better text visibility */}
+            <div className="absolute inset-0 bg-black opacity-75"></div>
           </div>
 
           {/* Content layer */}
@@ -148,16 +148,16 @@ export function AssetHeader({
               {/* Asset details section */}
               <div className="flex flex-col">
                 <div className="flex-1 text-white">
-                  <h2 className="text-xl font-semibold mb-3">
+                  <h2 className="text-xl font-semibold mb-3 text-white">
                     {assetDetail.asset.name}
                   </h2>
-                  <p className="mt-2 mb-4 text-gray-100">
+                  <p className="mt-2 mb-4 text-white">
                     {assetDetail.asset.description}
                   </p>
 
                   {/* Project details with increased spacing */}
                   <div className="mt-4 space-y-4">
-                    {/* {projectDetails} */}
+                    {projectDetails}
 
                     {/* Progress Bar */}
                     <div className="w-full pt-2">
