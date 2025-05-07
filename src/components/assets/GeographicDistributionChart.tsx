@@ -72,7 +72,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
         },
         legend: {
           position: 'bottom',
-          fontSize: '11px'
+          fontSize: '12px'
         }
       }
     }, {
@@ -120,7 +120,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
             horizontal: 6,
             vertical: 2
           },
-          offsetY: 0 // Reduced to remove extra bottom space
+          offsetY: 10 // Reduced to remove extra bottom space
         },
         xaxis: {
           labels: {
@@ -205,7 +205,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
     },
     legend: {
       position: 'bottom',
-      offsetY: 0, // Reduced from 10 to remove extra bottom space
+      offsetY: 10, // Reduced from 10 to remove extra bottom space
       fontSize: isMobile ? '10px' : '13px',
       labels: {
         colors: 'var(--chart-legend-color, #333)'
@@ -229,7 +229,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
     },
     colors: ['#22c55e', '#f97316'], // Green for seeders, Orange for leechers
     title: {
-      text: 'Seeders and Leechers by Country',
+      // text: 'Seeders and Leechers by Country',
       align: 'center',
       style: {
         fontSize: '16px',
@@ -271,7 +271,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
   }
 
   return (
-    <div className="h-[340px] w-full overflow-hidden">
+    <div className="h-320px md:h-[350px] w-full overflow-hidden">
       <ReactApexChart 
         options={options} 
         series={series} 
