@@ -1,7 +1,7 @@
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { motion } from "framer-motion";
 import * as THREE from "three";
@@ -27,9 +27,15 @@ const Cube = ({
       mesh.current.rotation.y += delta * 0.25;
       
       if (hovering) {
-        mesh.current.scale.setScalar(1.05 + Math.sin(state.clock.elapsedTime * 2) * 0.05);
+        // Use a more compatible way to set scale
+        const scaleValue = 1.05 + Math.sin(state.clock.elapsedTime * 2) * 0.05;
+        mesh.current.scale.x = scaleValue;
+        mesh.current.scale.y = scaleValue;
+        mesh.current.scale.z = scaleValue;
       } else {
-        mesh.current.scale.setScalar(1);
+        mesh.current.scale.x = 1;
+        mesh.current.scale.y = 1;
+        mesh.current.scale.z = 1;
       }
     }
   });
@@ -121,5 +127,8 @@ const ThreeJsStatCard: React.FC<ThreeJsStatCardProps> = ({
     </motion.div>
   );
 };
+
+// Need to add this import at the top to fix the useFrame error
+import { useFrame } from '@react-three/fiber';
 
 export default ThreeJsStatCard;
