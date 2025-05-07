@@ -33,6 +33,9 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
           enabled: true,
           speed: 350
         }
+      },
+      toolbar: {
+        show: false // Remove download option
       }
     },
     labels: [`Seeders (${seederPercentage}%)`, `Leechers (${leecherPercentage}%)`],
@@ -132,12 +135,12 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
   };
 
   return (
-    <div className="h-[350px] flex items-center justify-center">
+    <div className="h-[320px] flex items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={series} 
         type="donut" 
-        height={350} 
+        height={320} 
       />
     </div>
   );

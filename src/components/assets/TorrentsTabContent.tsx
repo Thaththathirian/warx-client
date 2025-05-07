@@ -42,7 +42,7 @@ const TorrentsTabContent = () => {
         </Card>
       ) : (
         <>
-          {/* Stat Cards */}
+          {/* Stat Cards with reduced height */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <ThreeJsStatCard
               title="Total Peers"
@@ -89,7 +89,7 @@ const TorrentsTabContent = () => {
               </CardContent>
             </Card>
 
-            {/* ISP Distribution Chart */}
+            {/* ISP Distribution Chart - now using Polar Area */}
             <Card>
               <CardContent className="p-6">
                 <h3 className="text-lg font-medium mb-4">ISP Distribution</h3>
@@ -98,7 +98,7 @@ const TorrentsTabContent = () => {
             </Card>
           </div>
 
-          {/* Geographic Distribution Chart */}
+          {/* Geographic Distribution Chart - with updated styling */}
           <Card>
             <CardContent className="p-6">
               <h3 className="text-lg font-medium mb-4">Geographic Distribution</h3>

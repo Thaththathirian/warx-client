@@ -50,7 +50,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
   const options: ApexOptions = {
     chart: {
       type: 'bar',
-      height: 430,
+      height: 380,
       stacked: false,
       animations: {
         enabled: true,
@@ -64,6 +64,9 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
           enabled: true,
           speed: 350
         }
+      },
+      toolbar: {
+        show: false // Remove download option
       }
     },
     colors: ['#10b981', '#f43f5e'],
@@ -133,19 +136,19 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
   // Show message when no data is available
   if (chartData.seeders.length === 0) {
     return (
-      <div className="h-[430px] flex items-center justify-center">
+      <div className="h-[380px] flex items-center justify-center">
         <p className="text-muted-foreground">No geographic data available</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[430px] overflow-hidden">
+    <div className="h-[380px] overflow-hidden">
       <ReactApexChart 
         options={options} 
         series={series} 
         type="bar" 
-        height={430} 
+        height={380} 
       />
     </div>
   );

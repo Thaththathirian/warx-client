@@ -42,8 +42,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
 
   const options: ApexOptions = {
     chart: {
-      width: 380,
-      type: 'donut',
+      type: 'polarArea',
       animations: {
         enabled: true,
         easing: 'easeinout',
@@ -56,43 +55,37 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
           enabled: true,
           speed: 350
         }
+      },
+      toolbar: {
+        show: false // Remove download options
       }
     },
     labels: chartData.labels,
-    plotOptions: {
-      pie: {
-        startAngle: -90,
-        endAngle: 270,
-        donut: {
-          size: '65%',
-        }
-      }
-    },
-    dataLabels: {
-      enabled: false
+    stroke: {
+      colors: ['#fff']
     },
     fill: {
+      opacity: 0.8,
       type: 'gradient',
       gradient: {
         shade: 'dark',
-        type: 'horizontal',
+        type: 'vertical',
         shadeIntensity: 0.5,
         gradientToColors: undefined,
         inverseColors: true,
-        opacityFrom: 1,
-        opacityTo: 1,
-        stops: [0, 50, 100],
+        opacityFrom: 0.8,
+        opacityTo: 0.7,
       }
     },
+    colors: ['#8b5cf6', '#6366f1', '#3b82f6', '#10b981', '#f97316'],
     legend: {
       formatter: function(val, opts) {
         return val + " - " + opts.w.globals.series[opts.seriesIndex]
       },
       position: 'bottom',
     },
-    colors: ['#8b5cf6', '#6366f1', '#3b82f6', '#10b981', '#f97316'],
     title: {
-      text: 'Top ISP Distribution',
+      text: 'ISP Distribution',
       align: 'center',
       style: {
         fontSize: '16px',
@@ -114,19 +107,19 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
   // Show message when no data is available
   if (chartData.series.length === 0) {
     return (
-      <div className="h-[380px] flex items-center justify-center">
+      <div className="h-[320px] flex items-center justify-center">
         <p className="text-muted-foreground">No ISP data available</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[350px] flex items-center justify-center">
+    <div className="h-[320px] flex items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={chartData.series} 
-        type="donut" 
-        height={350} 
+        type="polarArea" 
+        height={320} 
       />
     </div>
   );
