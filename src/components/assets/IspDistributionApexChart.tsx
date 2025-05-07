@@ -42,7 +42,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
 
   const options: ApexOptions = {
     chart: {
-      type: 'polarArea',
+      type: 'donut',
       animations: {
         enabled: true,
         easing: 'easeinout',
@@ -61,11 +61,19 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       }
     },
     labels: chartData.labels,
-    stroke: {
-      colors: ['#fff']
+    plotOptions: {
+      pie: {
+        startAngle: -90,
+        endAngle: 270,
+        donut: {
+          size: '70%'
+        }
+      }
+    },
+    dataLabels: {
+      enabled: false
     },
     fill: {
-      opacity: 0.8,
       type: 'gradient',
       gradient: {
         shade: 'dark',
@@ -95,10 +103,12 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       breakpoint: 480,
       options: {
         chart: {
-          width: '100%'
+          width: '100%',
+          height: 300
         },
         legend: {
-          position: 'bottom'
+          position: 'bottom',
+          fontSize: '10px'
         }
       }
     }]
@@ -114,12 +124,13 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
   }
 
   return (
-    <div className="h-[320px] flex items-center justify-center">
+    <div className="h-[320px] w-full flex items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={chartData.series} 
-        type="polarArea" 
-        height={320} 
+        type="donut" 
+        height={320}
+        width="100%" 
       />
     </div>
   );

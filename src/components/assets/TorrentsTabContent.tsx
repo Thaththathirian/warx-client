@@ -89,7 +89,7 @@ const TorrentsTabContent = () => {
               </CardContent>
             </Card>
 
-            {/* ISP Distribution Chart - now using Polar Area */}
+            {/* ISP Distribution Chart - now using Donut Chart */}
             <Card>
               <CardContent className="p-6">
                 <h3 className="text-lg font-medium mb-4">ISP Distribution</h3>
@@ -98,7 +98,7 @@ const TorrentsTabContent = () => {
             </Card>
           </div>
 
-          {/* Geographic Distribution Chart - with updated styling */}
+          {/* Geographic Distribution Chart - now using bar chart */}
           <Card>
             <CardContent className="p-6">
               <h3 className="text-lg font-medium mb-4">Geographic Distribution</h3>

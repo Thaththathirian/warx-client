@@ -29,7 +29,7 @@ const ThreeJsStatCard: React.FC<ThreeJsStatCardProps> = ({
       transition={{ delay: delay * 0.3, duration: 0.5 }}
     >
       <Card 
-        className="overflow-hidden relative h-[140px] cursor-pointer"
+        className="overflow-hidden relative h-[120px] cursor-pointer"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
