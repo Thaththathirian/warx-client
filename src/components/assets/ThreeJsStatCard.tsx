@@ -1,8 +1,8 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Canvas, useFrame, ThreeElements } from "@react-three/fiber";
-import { Text, OrbitControls, PerspectiveCamera } from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { motion } from "framer-motion";
 import * as THREE from "three";
 
@@ -35,7 +35,7 @@ const Cube = ({
   });
 
   return (
-    <mesh ref={mesh} position={position} scale={scale}>
+    <mesh ref={mesh} position={position as any} scale={scale as any}>
       <boxGeometry args={[1, 1, 1]} />
       <meshStandardMaterial color={color} />
     </mesh>
