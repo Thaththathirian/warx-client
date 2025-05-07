@@ -42,29 +42,30 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
     colors: ['#10b981', '#f43f5e'],
     plotOptions: {
       pie: {
-        offsetY: 10,
+        offsetY: 0,
         donut: {
           size: '65%',
           labels: {
             show: true,
             name: {
               show: true,
-              fontSize: '16px',
-              offsetY: -10
+              fontSize: '14px',
+              offsetY: -10,
+              color: 'var(--chart-label-color, #333)'
             },
             value: {
               show: true,
-              fontSize: '24px',
+              fontSize: '22px',
               fontWeight: 'bold',
-              color: undefined,
+              color: 'var(--chart-value-color, #333)',
               offsetY: 5
             },
             total: {
               show: true,
               label: 'Total',
-              fontSize: '16px',
+              fontSize: '14px',
               fontWeight: 'bold',
-              color: '#888'
+              color: 'var(--chart-total-color, #888)'
             }
           }
         }
@@ -73,7 +74,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
     dataLabels: {
       enabled: true,
       style: {
-        fontSize: '14px',
+        fontSize: '12px',
         fontWeight: 'bold',
         colors: ['#fff']
       },
@@ -99,10 +100,13 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       show: true,
       position: 'bottom',
       horizontalAlign: 'center',
-      fontSize: '14px',
+      fontSize: '12px',
+      labels: {
+        colors: 'var(--chart-legend-color, #333)'
+      },
       itemMargin: {
         horizontal: 8,
-        vertical: 8
+        vertical: 6
       }
     },
     stroke: {
@@ -111,7 +115,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
     tooltip: {
       enabled: true,
       style: {
-        fontSize: '14px'
+        fontSize: '12px'
       },
       y: {
         formatter: function(val) {
@@ -124,7 +128,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       options: {
         chart: {
           width: '100%',
-          height: 320
+          height: 280
         },
         legend: {
           position: 'bottom',
@@ -135,12 +139,12 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
   };
 
   return (
-    <div className="h-[320px] flex items-center justify-center">
+    <div className="h-[280px] flex items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={series} 
         type="donut" 
-        height={320} 
+        height={280}
       />
     </div>
   );

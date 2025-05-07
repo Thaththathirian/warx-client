@@ -42,6 +42,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
 
   const options: ApexOptions = {
     chart: {
+      width: 380,
       type: 'donut',
       animations: {
         enabled: true,
@@ -66,7 +67,27 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         startAngle: -90,
         endAngle: 270,
         donut: {
-          size: '70%'
+          size: '65%',
+          labels: {
+            show: true,
+            name: {
+              show: true,
+              fontSize: '14px',
+              offsetY: -10,
+              color: 'var(--chart-label-color, #333)'
+            },
+            value: {
+              show: true,
+              fontSize: '18px',
+              color: 'var(--chart-value-color, #333)'
+            },
+            total: {
+              show: true,
+              label: 'Total',
+              fontSize: '14px',
+              color: 'var(--chart-total-color, #888)'
+            }
+          }
         }
       }
     },
@@ -91,12 +112,20 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         return val + " - " + opts.w.globals.series[opts.seriesIndex]
       },
       position: 'bottom',
+      labels: {
+        colors: 'var(--chart-legend-color, #333)'
+      },
+      itemMargin: {
+        horizontal: 8,
+        vertical: 6
+      }
     },
     title: {
       text: 'ISP Distribution',
       align: 'center',
       style: {
         fontSize: '16px',
+        color: 'var(--chart-title-color, #333)'
       }
     },
     responsive: [{
@@ -104,7 +133,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       options: {
         chart: {
           width: '100%',
-          height: 300
+          height: 280
         },
         legend: {
           position: 'bottom',
@@ -117,19 +146,19 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
   // Show message when no data is available
   if (chartData.series.length === 0) {
     return (
-      <div className="h-[320px] flex items-center justify-center">
+      <div className="h-[280px] flex items-center justify-center">
         <p className="text-muted-foreground">No ISP data available</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[320px] w-full flex items-center justify-center">
+    <div className="h-[280px] w-full flex items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={chartData.series} 
         type="donut" 
-        height={320}
+        height={280}
         width="100%" 
       />
     </div>

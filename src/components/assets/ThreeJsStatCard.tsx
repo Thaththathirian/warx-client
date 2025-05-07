@@ -29,13 +29,13 @@ const ThreeJsStatCard: React.FC<ThreeJsStatCardProps> = ({
       transition={{ delay: delay * 0.3, duration: 0.5 }}
     >
       <Card 
-        className="overflow-hidden relative h-[120px] cursor-pointer"
+        className="overflow-hidden relative h-[100px] cursor-pointer"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
-        <CardContent className="p-6 flex flex-col h-full">
-          <h3 className="text-sm font-medium z-10">{title}</h3>
-          <div className="mt-2 text-2xl font-bold z-10">{value}</div>
+        <CardContent className="p-5 flex flex-col h-full">
+          <h3 className="text-xs font-medium z-10">{title}</h3>
+          <div className="mt-1 text-xl font-bold z-10">{value}</div>
           
           {/* Card background with gradient */}
           <div 
@@ -50,7 +50,7 @@ const ThreeJsStatCard: React.FC<ThreeJsStatCardProps> = ({
           
           {/* Icon */}
           <div 
-            className={`absolute top-6 right-6 transform transition-transform duration-300 ${
+            className={`absolute top-5 right-5 transform transition-transform duration-300 ${
               hovering ? 'scale-110' : 'scale-100'
             }`}
             style={{

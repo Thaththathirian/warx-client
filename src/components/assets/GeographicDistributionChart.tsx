@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface CountryStats {
   country: string;
@@ -27,6 +28,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
     leechers: { name: 'Leechers', data: [] },
     categories: [],
   });
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (countryStats && countryStats.length > 0) {
@@ -60,11 +62,80 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
       }
     },
     responsive: [{
-      breakpoint: 480,
+      breakpoint: 1280,
       options: {
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            borderRadius: 6
+          }
+        },
         legend: {
           position: 'bottom',
-          offsetY: 0
+          fontSize: '11px'
+        }
+      }
+    }, {
+      breakpoint: 768,
+      options: {
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            borderRadius: 4
+          }
+        },
+        legend: {
+          position: 'bottom',
+          fontSize: '10px',
+          itemMargin: {
+            horizontal: 8,
+            vertical: 2
+          }
+        },
+        xaxis: {
+          labels: {
+            rotate: -45,
+            style: {
+              fontSize: '9px'
+            }
+          }
+        }
+      }
+    }, {
+      breakpoint: 480,
+      options: {
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            borderRadius: 4
+          }
+        },
+        chart: {
+          height: 300
+        },
+        legend: {
+          position: 'bottom',
+          fontSize: '9px',
+          itemMargin: {
+            horizontal: 6,
+            vertical: 2
+          }
+        },
+        xaxis: {
+          labels: {
+            rotate: -45,
+            trim: true,
+            style: {
+              fontSize: '8px'
+            }
+          }
+        },
+        yaxis: {
+          labels: {
+            style: {
+              fontSize: '9px'
+            }
+          }
         }
       }
     }],
@@ -74,12 +145,17 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
         borderRadius: 8,
         borderRadiusApplication: 'end',
         borderRadiusWhenStacked: 'last',
+        columnWidth: '80%',
         dataLabels: {
           total: {
             enabled: true,
             style: {
               fontSize: '13px',
-              fontWeight: 700
+              fontWeight: 700,
+              color: 'var(--chart-datalabels-color, #333)'
+            },
+            formatter: function(val) {
+              return isMobile ? val.toFixed(0) : val.toString();
             }
           }
         }
@@ -88,25 +164,53 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
     xaxis: {
       categories: formattedData.categories,
       labels: {
+        trim: true,
+        hideOverlappingLabels: true,
         style: {
-          fontSize: '12px'
+          fontSize: isMobile ? '10px' : '12px',
+          colors: 'var(--chart-axis-color, #333)'
+        }
+      },
+      title: {
+        text: 'Countries',
+        style: {
+          color: 'var(--chart-axis-title-color, #555)',
+          fontSize: '13px'
         }
       }
     },
     yaxis: {
       title: {
-        text: 'Peer Count'
+        text: 'Peer Count',
+        style: {
+          color: 'var(--chart-axis-title-color, #555)', 
+          fontSize: '13px'
+        }
       },
       labels: {
         style: {
-          fontSize: '12px'
+          fontSize: isMobile ? '10px' : '12px',
+          colors: 'var(--chart-axis-color, #333)'
+        },
+        formatter: function(val) {
+          if (isMobile) {
+            return val.toFixed(0);
+          }
+          return val.toString();
         }
       }
     },
     legend: {
       position: 'bottom',
       offsetY: 10,
-      fontSize: '13px'
+      fontSize: isMobile ? '10px' : '13px',
+      labels: {
+        colors: 'var(--chart-legend-color, #333)'
+      },
+      itemMargin: {
+        horizontal: 10,
+        vertical: 5
+      }
     },
     fill: {
       opacity: 1,
@@ -125,7 +229,22 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
       text: 'Seeders and Leechers by Country',
       align: 'center',
       style: {
-        fontSize: '16px'
+        fontSize: '16px',
+        color: 'var(--chart-title-color, #333)'
+      }
+    },
+    tooltip: {
+      enabled: true,
+      shared: true,
+      intersect: false,
+      y: {
+        formatter: function(val, opts) {
+          const dataPointIndex = opts.dataPointIndex;
+          const seriesIndex = opts.seriesIndex;
+          const seriesName = opts.w.globals.seriesNames[seriesIndex];
+          
+          return `${seriesName}: ${val}`;
+        }
       }
     }
   };
@@ -138,19 +257,19 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
   // Show message when no data is available
   if (formattedData.categories.length === 0) {
     return (
-      <div className="h-[380px] flex items-center justify-center">
+      <div className="h-[350px] flex items-center justify-center">
         <p className="text-muted-foreground">No geographic data available</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[380px] w-full overflow-hidden">
+    <div className="h-[350px] w-full overflow-hidden">
       <ReactApexChart 
         options={options} 
         series={series} 
         type="bar" 
-        height={380}
+        height={350}
         width="100%" 
       />
     </div>

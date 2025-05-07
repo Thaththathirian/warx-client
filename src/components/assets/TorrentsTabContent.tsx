@@ -79,7 +79,7 @@ const TorrentsTabContent = () => {
             {/* Seeder/Leecher Chart */}
             <Card>
               <CardContent className="p-6">
-                <h3 className="text-lg font-medium mb-4">
+                <h3 className="text-lg font-medium mb-2">
                   Seeder/Leecher Distribution
                 </h3>
                 <SeederLeecher3DChart
@@ -89,19 +89,19 @@ const TorrentsTabContent = () => {
               </CardContent>
             </Card>
 
-            {/* ISP Distribution Chart - now using Donut Chart */}
+            {/* ISP Distribution Chart */}
             <Card>
               <CardContent className="p-6">
-                <h3 className="text-lg font-medium mb-4">ISP Distribution</h3>
+                <h3 className="text-lg font-medium mb-2">ISP Distribution</h3>
                 <IspDistributionApexChart ispData={assetDetail.torrent?.isp_stats || []} />
               </CardContent>
             </Card>
           </div>
 
-          {/* Geographic Distribution Chart - now using bar chart */}
+          {/* Geographic Distribution Chart */}
           <Card>
             <CardContent className="p-6">
-              <h3 className="text-lg font-medium mb-4">Geographic Distribution</h3>
+              <h3 className="text-lg font-medium mb-2">Geographic Distribution</h3>
               <GeographicDistributionChart
                 countryStats={assetDetail.torrent?.country_stats || []}
               />
