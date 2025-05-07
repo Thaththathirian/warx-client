@@ -1,47 +1,53 @@
-
-import React from 'react';
+import React from "react";
 import { TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, Network, Database } from 'lucide-react';
-import StatCard from '@/components/dashboard/StatCard';
-import AssetMap from './AssetMap';
-import TorrentClientBarChart from './TorrentClientBarChart';
-import IspDistributionChart from './IspDistributionChart';
-import TorrentClientChart from './TorrentClientChart';
-import PaginatedLatestPeersTable from './PaginatedLatestPeersTable';
-import { useAssetStore } from '@/store/assetStore';
-import RadialProgressChart from './RadialProgressChart';
+import { Users, Network, Database } from "lucide-react";
+import StatCard from "@/components/dashboard/StatCard";
+// import AssetMap from './AssetMap';
+import TorrentClientBarChart from "./TorrentClientBarChart";
+import IspDistributionChart from "./IspDistributionChart";
+import TorrentClientChart from "./TorrentClientChart";
+// import PaginatedLatestPeersTable from './PaginatedLatestPeersTable';
+import { useAssetStore } from "@/store/assetStore";
+import RadialProgressChart from "./RadialProgressChart";
+import LatestPeersTable from "./LatestPeersTable";
 
 const TorrentsTabContent = () => {
   const { assetDetail } = useAssetStore();
-  
+
   if (!assetDetail) return null;
 
-  const hasTorrentData = !!assetDetail.torrent && Object.keys(assetDetail.torrent).length > 0;
-  
+  const hasTorrentData =
+    !!assetDetail.torrent && Object.keys(assetDetail.torrent).length > 0;
+
   // Prepare ISP data
   const ispData = assetDetail.torrent?.isp_stats
-    ? assetDetail.torrent.isp_stats
-        .slice(0, 5)
-        .map(item => ({
-          name: item.isp,
-          value: item.count,
-        }))
+    ? assetDetail.torrent.isp_stats.slice(0, 5).map((item) => ({
+        name: item.isp,
+        value: item.total,
+      }))
     : [];
 
   // Calculate seeder percentage for the progress chart
-  const seederPercentage = 
-    assetDetail.torrent?.stats?.peer_count && assetDetail.torrent.stats.peer_count > 0
-      ? Math.round((assetDetail.torrent.stats.seeder_count / assetDetail.torrent.stats.peer_count) * 100)
+  const seederPercentage =
+    assetDetail.torrent?.stats?.peer_count &&
+    assetDetail.torrent.stats.peer_count > 0
+      ? Math.round(
+          (assetDetail.torrent.stats.seeder_count /
+            assetDetail.torrent.stats.peer_count) *
+            100
+        )
       : 0;
-  
+
   return (
     <TabsContent value="torrents" className="space-y-6 mt-6">
       {!hasTorrentData ? (
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center justify-center h-40">
-              <p className="text-muted-foreground">No torrent data available for this asset.</p>
+              <p className="text-muted-foreground">
+                No torrent data available for this asset.
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -56,28 +62,31 @@ const TorrentsTabContent = () => {
             />
             <StatCard
               title="Unique IPs"
-              value={(assetDetail.torrent?.stats?.unique_ip_count || 0).toString()}
+              value={(
+                assetDetail.torrent?.stats?.unique_ip_count || 0
+              ).toString()}
               icon={<Network className="h-4 w-4" />}
               delay={1}
             />
             <StatCard
-              title="Torrent Count"
-              value={(assetDetail.torrent?.stats?.torrent_count || 0).toString()}
+              title="Torrents"
+              value={(
+                assetDetail.torrent?.stats?.torrent_count || 0
+              ).toString()}
               icon={<Database className="h-4 w-4" />}
               delay={2}
             />
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
-            <div className="h-[350px]">
-              <AssetMap />
-            </div>
             <Card className="flex items-center justify-center">
               <CardContent className="w-full p-6">
-                <h3 className="text-lg font-medium text-center mb-4">Seeder Distribution</h3>
-                <RadialProgressChart 
-                  progress={seederPercentage} 
-                  label="Seeders" 
+                <h3 className="text-lg font-medium text-center mb-4">
+                  Seeder Distribution
+                </h3>
+                <RadialProgressChart
+                  progress={seederPercentage}
+                  label="Seeders"
                 />
               </CardContent>
             </Card>
@@ -93,7 +102,8 @@ const TorrentsTabContent = () => {
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-1">
-            <PaginatedLatestPeersTable />
+            {/* <PaginatedLatestPeersTable /> */}
+            <LatestPeersTable />
           </div>
         </>
       )}

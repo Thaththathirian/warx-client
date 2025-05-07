@@ -13,7 +13,7 @@ const PaginatedLatestPeersTable = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-end gap-2">
+      {/* <div className="flex items-center justify-end gap-2">
         <Label htmlFor="rows-per-page">Rows per page:</Label>
         <Select
           value={rowsPerPage.toString()}
@@ -29,7 +29,7 @@ const PaginatedLatestPeersTable = () => {
             <SelectItem value="100">100</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </div> */}
       <LatestPeersTable />
     </div>
   );

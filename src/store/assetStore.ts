@@ -74,7 +74,7 @@ interface CountryStats {
 }
 
 interface IspStats {
-  count: number;
+  total: number;
   isp: string;
 }
 

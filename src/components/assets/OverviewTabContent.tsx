@@ -5,7 +5,7 @@ import { useAssetStore } from "@/store/assetStore";
 import PlatformDistributionBoxes from "./PlatformDistributionBoxes";
 import TorrentActivityChart from "./TorrentActivityChart";
 import TopPiratedPlatformsDonutChart from "./TopPiratedPlatformsDonutChart";
-import AssetGeoPeerChart from "./AssetMap";
+// import AssetGeoPeerChart from "./AssetMap";
 import PiratedLinksPieCharts from "./PiratedLinksPieCharts";
 import PiratedLinksBarChart from "./PiratedLinksBarChart";
 import DetectionTimelineChart from "./DetectionTimelineChart";

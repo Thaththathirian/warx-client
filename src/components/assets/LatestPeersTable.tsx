@@ -1,30 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { useAssetStore } from '@/store/assetStore';
-import { Globe, Users } from 'lucide-react';
-import PaginatedTable from './PaginatedTable';
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { useAssetStore } from "@/store/assetStore";
+import { Globe, Users } from "lucide-react";
+import PaginatedTable from "./PaginatedTable";
 
-const rowOptions = [
-  { label: '10', value: '10' },
-  { label: '25', value: '25' },
-  { label: '50', value: '50' },
-  { label: '100', value: '100' }
-];
+// const rowOptions = [
+//   { label: '10', value: '10' },
+//   { label: '25', value: '25' },
+//   { label: '50', value: '50' },
+//   { label: '100', value: '100' }
+// ];
 
 const LatestPeersTable = () => {
-  const [rowsPerPage, setRowsPerPage] = useState('10');
+  const [rowsPerPage, setRowsPerPage] = useState("10");
   const { assetDetail } = useAssetStore();
-  
-  if (!assetDetail?.torrent?.latest_peers || assetDetail.torrent.latest_peers.length === 0) {
+
+  if (
+    !assetDetail?.torrent?.latest_peers ||
+    assetDetail.torrent.latest_peers.length === 0
+  ) {
     return (
       <Card>
         <CardHeader>
@@ -61,31 +71,39 @@ const LatestPeersTable = () => {
                 <div className="flex items-center">
                   <div className="mr-2 flex h-5 w-5 items-center justify-center">
                     {peer.country_code ? (
-                      <img 
-                        src={`https://flagcdn.com/w20/${peer.country_code.toLowerCase()}.png`} 
-                        alt={peer.country} 
-                        className="h-3" 
+                      <img
+                        src={`https://flagcdn.com/w20/${peer.country_code.toLowerCase()}.png`}
+                        alt={peer.country}
+                        className="h-3"
                       />
                     ) : (
                       <Globe className="h-3 w-3 text-muted-foreground" />
                     )}
                   </div>
                   <div>
-                    <span className="block">{peer.city || 'Unknown City'}</span>
-                    <span className="text-xs text-muted-foreground">{peer.country}</span>
+                    <span className="block">{peer.city || "Unknown City"}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {peer.country}
+                    </span>
                   </div>
                 </div>
               </TableCell>
               <TableCell>
-                <span className="text-sm">{peer.isp || 'Unknown ISP'}</span>
+                <span className="text-sm">{peer.isp || "Unknown ISP"}</span>
               </TableCell>
               <TableCell>
                 {peer.seeder ? (
-                  <Badge variant="outline" className="bg-green-500/10 text-green-500">
+                  <Badge
+                    variant="outline"
+                    className="bg-green-500/10 text-green-500"
+                  >
                     Seeder
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="bg-orange-500/10 text-orange-500">
+                  <Badge
+                    variant="outline"
+                    className="bg-orange-500/10 text-orange-500"
+                  >
                     Leecher
                   </Badge>
                 )}
@@ -93,10 +111,10 @@ const LatestPeersTable = () => {
               <TableCell>
                 <span className="text-sm whitespace-nowrap">
                   {lastSeen.toLocaleString(undefined, {
-                    month: 'short', 
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
                   })}
                 </span>
               </TableCell>
@@ -114,7 +132,7 @@ const LatestPeersTable = () => {
           <Users className="h-5 w-5 mr-2" />
           Latest Peers
         </CardTitle>
-        <Select
+        {/* <Select
           defaultValue={rowsPerPage}
           onValueChange={setRowsPerPage}
         >
@@ -128,10 +146,10 @@ const LatestPeersTable = () => {
               </SelectItem>
             ))}
           </SelectContent>
-        </Select>
+        </Select> */}
       </CardHeader>
       <CardContent>
-        <PaginatedTable 
+        <PaginatedTable
           data={assetDetail.torrent.latest_peers}
           itemsPerPage={parseInt(rowsPerPage)}
           renderTable={renderTable}

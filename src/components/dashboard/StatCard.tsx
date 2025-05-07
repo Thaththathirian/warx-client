@@ -22,7 +22,7 @@ const StatCard = ({
   description,
   icon,
   trend,
-  className,
+  className,  
   delay = 0,
 }: StatCardProps) => {
   return (
