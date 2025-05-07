@@ -100,8 +100,9 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       horizontalAlign: 'center',
       fontSize: '14px',
       markers: {
-        width: 12,
-        height: 12,
+        // Removed the 'width' property which was causing the TypeScript error
+        // Using only the properties allowed by ApexMarkers type
+        size: 12,
         radius: 12
       },
       itemMargin: {
@@ -156,3 +157,4 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
 };
 
 export default SeederLeecher3DChart;
+
