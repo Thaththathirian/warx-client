@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
@@ -155,7 +154,8 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
               color: 'var(--chart-datalabels-color, #333)'
             },
             formatter: function(val) {
-              return isMobile ? val.toFixed(0) : val.toString();
+              // Fix: Convert val to number explicitly before using toFixed
+              return isMobile ? Number(val).toFixed(0) : val.toString();
             }
           }
         }
@@ -193,8 +193,9 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
           colors: 'var(--chart-axis-color, #333)'
         },
         formatter: function(val) {
+          // Fix: Convert val to number explicitly before using toFixed
           if (isMobile) {
-            return val.toFixed(0);
+            return Number(val).toFixed(0);
           }
           return val.toString();
         }
