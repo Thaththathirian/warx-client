@@ -1,43 +1,32 @@
-import React from "react";
+
+import React, { useState, useEffect, useRef } from "react";
 import { TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, Network, Database } from "lucide-react";
-import StatCard from "@/components/dashboard/StatCard";
-// import AssetMap from './AssetMap';
-import TorrentClientBarChart from "./TorrentClientBarChart";
-import IspDistributionChart from "./IspDistributionChart";
-import TorrentClientChart from "./TorrentClientChart";
-// import PaginatedLatestPeersTable from './PaginatedLatestPeersTable';
 import { useAssetStore } from "@/store/assetStore";
-import RadialProgressChart from "./RadialProgressChart";
 import LatestPeersTable from "./LatestPeersTable";
+import ThreeJsStatCard from "./ThreeJsStatCard";
+import SeederLeecher3DChart from "./SeederLeecher3DChart";
+import IspDistributionApexChart from "./IspDistributionApexChart";
+import GeographicDistributionChart from "./GeographicDistributionChart";
 
 const TorrentsTabContent = () => {
   const { assetDetail } = useAssetStore();
+  const [animateIn, setAnimateIn] = useState(false);
+
+  useEffect(() => {
+    // Trigger animations after component mounts
+    const timer = setTimeout(() => {
+      setAnimateIn(true);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   if (!assetDetail) return null;
 
   const hasTorrentData =
     !!assetDetail.torrent && Object.keys(assetDetail.torrent).length > 0;
-
-  // Prepare ISP data
-  const ispData = assetDetail.torrent?.isp_stats
-    ? assetDetail.torrent.isp_stats.slice(0, 5).map((item) => ({
-        name: item.isp,
-        value: item.total,
-      }))
-    : [];
-
-  // Calculate seeder percentage for the progress chart
-  const seederPercentage =
-    assetDetail.torrent?.stats?.peer_count &&
-    assetDetail.torrent.stats.peer_count > 0
-      ? Math.round(
-          (assetDetail.torrent.stats.seeder_count /
-            assetDetail.torrent.stats.peer_count) *
-            100
-        )
-      : 0;
 
   return (
     <TabsContent value="torrents" className="space-y-6 mt-6">
@@ -53,56 +42,74 @@ const TorrentsTabContent = () => {
         </Card>
       ) : (
         <>
+          {/* 3D Interactive Stat Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <StatCard
+            <ThreeJsStatCard
               title="Total Peers"
               value={(assetDetail.torrent?.stats?.peer_count || 0).toString()}
               icon={<Users className="h-4 w-4" />}
+              iconColor="#8b5cf6"
+              animate={animateIn}
               delay={0}
             />
-            <StatCard
+            <ThreeJsStatCard
               title="Unique IPs"
               value={(
                 assetDetail.torrent?.stats?.unique_ip_count || 0
               ).toString()}
               icon={<Network className="h-4 w-4" />}
-              delay={1}
+              iconColor="#0ea5e9"
+              animate={animateIn}
+              delay={0.5}
             />
-            <StatCard
+            <ThreeJsStatCard
               title="Torrents"
               value={(
                 assetDetail.torrent?.stats?.torrent_count || 0
               ).toString()}
               icon={<Database className="h-4 w-4" />}
-              delay={2}
+              iconColor="#f97316"
+              animate={animateIn}
+              delay={1}
             />
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
-            <Card className="flex items-center justify-center">
-              <CardContent className="w-full p-6">
-                <h3 className="text-lg font-medium text-center mb-4">
-                  Seeder Distribution
+          {/* New Charts Layout */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {/* Seeder/Leecher Chart */}
+            <Card>
+              <CardContent className="p-6">
+                <h3 className="text-lg font-medium mb-4">
+                  Seeder/Leecher Distribution
                 </h3>
-                <RadialProgressChart
-                  progress={seederPercentage}
-                  label="Seeders"
+                <SeederLeecher3DChart
+                  seederCount={assetDetail.torrent?.stats?.seeder_count || 0}
+                  leecherCount={assetDetail.torrent?.stats?.leecher_count || 0}
                 />
+              </CardContent>
+            </Card>
+
+            {/* ISP Distribution Chart */}
+            <Card>
+              <CardContent className="p-6">
+                <h3 className="text-lg font-medium mb-4">ISP Distribution</h3>
+                <IspDistributionApexChart ispData={assetDetail.torrent?.isp_stats || []} />
               </CardContent>
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:min-h-[350px]">
-            <div className="h-[350px]">
-              <IspDistributionChart ispData={ispData} />
-            </div>
-            <div className="h-[350px]">
-              <TorrentClientChart />
-            </div>
-          </div>
+          {/* Geographic Distribution Chart */}
+          <Card>
+            <CardContent className="p-6">
+              <h3 className="text-lg font-medium mb-4">Geographic Distribution</h3>
+              <GeographicDistributionChart
+                countryStats={assetDetail.torrent?.country_stats || []}
+              />
+            </CardContent>
+          </Card>
 
+          {/* Latest Peers Table */}
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-1">
-            {/* <PaginatedLatestPeersTable /> */}
             <LatestPeersTable />
           </div>
         </>
