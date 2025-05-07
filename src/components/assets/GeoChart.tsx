@@ -76,7 +76,7 @@ const GeoChart: React.FC<GeoChartProps> = ({ countryData, width = '100%', height
           textStyle: {
             fontSize: 14,
             bold: true,
-            color: isDarkMode ? '#fff' : '#111'
+            color: isDarkMode ? '#000' : '#111' // Always black text for better contrast
           },
           showColorCode: true
         },
@@ -85,18 +85,28 @@ const GeoChart: React.FC<GeoChartProps> = ({ countryData, width = '100%', height
 
       const chart = new window.google.visualization.GeoChart(chartRef.current);
       
-      // Add custom tooltip styling
+      // Add custom tooltip styling with improved mobile support
       const cssStyles = `
         .google-visualization-tooltip {
           background-color: ${isDarkMode ? '#374151' : '#fff'} !important;
-          color: ${isDarkMode ? '#fff' : '#333'} !important;
+          color: #000 !important; /* Always black text for contrast */
           border: 1px solid ${isDarkMode ? '#4b5563' : '#ddd'} !important;
           border-radius: 8px !important;
-          padding: 8px 12px !important;
-          font-size: 13px !important;
+          padding: 6px 10px !important;
+          font-size: 12px !important;
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
           box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
           z-index: 1000 !important;
+          max-width: 200px !important;
+          white-space: normal !important;
+        }
+        
+        @media (max-width: 640px) {
+          .google-visualization-tooltip {
+            font-size: 11px !important;
+            padding: 4px 8px !important;
+            max-width: 160px !important;
+          }
         }
       `;
       

@@ -50,6 +50,13 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       },
       toolbar: {
         show: false // Remove download options
+      },
+      events: {
+        // Enable tooltip on click for mobile
+        dataPointSelection: function(event, chartContext, config) {
+          // This creates a click-to-show behavior on mobile devices
+          return true;
+        }
       }
     },
     labels: chartData.labels,
@@ -60,6 +67,9 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
     },
     dataLabels: {
       enabled: true,
+      formatter: function(val, opts) {
+        return `${val.toFixed(1)}%`;
+      },
       style: {
         fontSize: '12px',
         fontWeight: 'bold',
@@ -69,6 +79,19 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         enabled: true,
         blur: 3,
         opacity: 0.4
+      },
+      // Move labels outside with connecting lines
+      distributed: false,
+      position: 'outside',
+      offset: 10,
+      textAnchor: 'middle'
+    },
+    plotOptions: {
+      pie: {
+        expandOnClick: true,
+        donut: {
+          size: '0%'
+        }
       }
     },
     fill: {
@@ -82,16 +105,27 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       },
       itemMargin: {
         horizontal: 8,
-        vertical: 3 // Reduced spacing
+        vertical: 3
       },
-      offsetY: 0 // Removed extra bottom space
+      formatter: function(seriesName, opts) {
+        return [seriesName, ': ', opts.w.globals.series[opts.seriesIndex]].join('');
+      },
+      offsetY: 0
     },
     tooltip: {
       style: {
         fontSize: '12px'
       },
-      y: {
-        formatter: (val) => val.toString()
+      custom: function({ series, seriesIndex, dataPointIndex, w }) {
+        const value = series[seriesIndex];
+        const percent = ((value / series.reduce((a, b) => a + b, 0)) * 100).toFixed(1);
+        const label = w.globals.labels[seriesIndex];
+        return `
+          <div class="custom-tooltip dark:bg-gray-800 bg-white p-2 text-xs rounded-md shadow-md border dark:border-gray-700 border-gray-200">
+            <span class="font-medium">${label}</span><br>
+            <span class="text-violet-500 dark:text-violet-400 font-semibold">${value} (${percent}%)</span>
+          </div>
+        `;
       }
     },
     responsive: [{
@@ -105,6 +139,10 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
           position: 'bottom',
           fontSize: '10px',
           offsetY: 0
+        },
+        dataLabels: {
+          fontSize: '10px',
+          offset: 5
         }
       }
     }]

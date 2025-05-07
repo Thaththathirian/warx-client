@@ -41,9 +41,9 @@ const ModernTooltip = ({
   // Single value (geo/country/peer) tooltip
   const mainLabelValue = payload[0];
   return (
-    <div className="bg-white rounded-lg border shadow-lg px-3 py-2 min-w-[80px] max-w-[180px] text-xs text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-700 z-50">
-      <div className="font-medium mb-0.5">{mainLabelValue?.payload?.name || label}</div>
-      <span className="font-semibold">
+    <div className="bg-white rounded-lg border shadow-lg px-3 py-2 min-w-[80px] max-w-[180px] text-xs text-gray-900 dark:bg-gray-800 dark:text-black dark:border-gray-700 z-50">
+      <div className="font-medium mb-0.5 dark:text-white">{mainLabelValue?.payload?.name || label}</div>
+      <span className="font-semibold dark:text-white">
         {formatLabel
           ? formatLabel(mainLabelValue.value)
           : `${(dataKey && mainLabelValue[dataKey]) || mainLabelValue.value}`}

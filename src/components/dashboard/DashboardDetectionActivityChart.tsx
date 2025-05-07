@@ -120,6 +120,12 @@ const DashboardDetectionActivityChart = ({
           speed: 800,
         },
         fontFamily: "inherit",
+        events: {
+          // Enable tooltip on click for mobile
+          click: function(event, chartContext, config) {
+            return true;
+          }
+        }
       },
       colors: [colors.detected, colors.enforced, colors.removed],
       dataLabels: {
@@ -149,6 +155,7 @@ const DashboardDetectionActivityChart = ({
           rotate: 0,
           style: {
             fontSize: "10px", // Reduced font size for x-axis labels
+            colors: 'var(--chart-axis-color, #333)'
           },
           hideOverlappingLabels: true,
         },
@@ -157,13 +164,16 @@ const DashboardDetectionActivityChart = ({
         },
         axisTicks: {
           show: false,
-        },
+        }
       },
       yaxis: {
         labels: {
           formatter: function (val) {
             return val.toFixed(0);
           },
+          style: {
+            colors: 'var(--chart-axis-color, #333)'
+          }
         },
         min: 0, // Ensure the chart doesn't go below zero
       },
@@ -177,9 +187,15 @@ const DashboardDetectionActivityChart = ({
           },
         },
         theme: "light",
+        style: {
+          fontSize: '11px' // Smaller tooltip text
+        },
+        marker: {
+          show: true,
+        }
       },
       grid: {
-        borderColor: "#f1f1f1",
+        borderColor: "var(--chart-grid-color, #f1f1f1)",
         xaxis: {
           lines: {
             show: false,
@@ -192,10 +208,10 @@ const DashboardDetectionActivityChart = ({
         },
       },
       legend: {
-        position: "top",
-        horizontalAlign: "center", // Center alignment for all screens
-        fontSize: "10px", // Reduced font size for legend
-        offsetY: 5,
+        position: 'top',
+        horizontalAlign: 'center', // Center alignment for all screens
+        fontSize: '10px', // Reduced font size for legend
+        offsetY: -5, // Move legends up to use the empty space
         itemMargin: {
           horizontal: 8, // Reduced spacing between legend items
           vertical: 0, // No vertical spacing to keep in one line
@@ -212,6 +228,9 @@ const DashboardDetectionActivityChart = ({
           // Return just the name for more compact display
           return seriesName;
         },
+        labels: {
+          colors: 'var(--chart-legend-color, #fff)' // Make legend text white in dark mode
+        }
       },
       // Increase right padding to extend the graph to the right
       padding: {

@@ -1,23 +1,62 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Image } from 'lucide-react';
+import { Image, Calendar } from 'lucide-react';
 import NoImageFallback from '@/components/common/NoImageFallback';
+import { format } from 'date-fns';
 
 interface AssetPreviewProps {
   imageSrc: string;
   assetName: string;
   className?: string;
   fullHeight?: boolean;
+  startDate?: string | Date;
+  endDate?: string | Date;
 }
 
-const AssetPreview = ({ imageSrc, assetName, className = '', fullHeight = false }: AssetPreviewProps) => {
+const AssetPreview = ({ 
+  imageSrc, 
+  assetName, 
+  className = '', 
+  fullHeight = false,
+  startDate,
+  endDate
+}: AssetPreviewProps) => {
+  
+  // Format dates to the required format
+  const formattedStartDate = startDate ? 
+    format(new Date(startDate), '[dd MMM yyyy]') : 
+    null;
+    
+  const formattedEndDate = endDate ? 
+    format(new Date(endDate), '[dd MMM yyyy]') : 
+    null;
+    
   return (
     <Card className={`overflow-hidden ${fullHeight ? 'h-full' : ''} ${className}`}>
       <CardHeader className="pb-2">
-        <div className="flex items-center">
-          <Image className="mr-2 h-5 w-5" />
-          <h3 className="text-lg font-semibold">Asset Preview</h3>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <Image className="mr-2 h-5 w-5" />
+            <h3 className="text-lg font-semibold">Asset Preview</h3>
+          </div>
+          
+          {(formattedStartDate || formattedEndDate) && (
+            <div className="flex items-center text-xs text-muted-foreground">
+              <Calendar className="mr-1 h-3.5 w-3.5" />
+              <span>
+                {formattedStartDate && (
+                  <span>{formattedStartDate}</span>
+                )}
+                {formattedStartDate && formattedEndDate && (
+                  <span> - </span>
+                )}
+                {formattedEndDate && (
+                  <span>{formattedEndDate}</span>
+                )}
+              </span>
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent>

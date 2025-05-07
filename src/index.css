@@ -53,6 +53,13 @@
     --chart-axis-color: #444;
     --chart-axis-title-color: #333;
     --chart-datalabels-color: #222;
+    --chart-stroke-color: #fff;
+    --chart-grid-color: #f1f1f1;
+    
+    /* Tooltip specific colors */
+    --chart-tooltip-bg: #fff;
+    --chart-tooltip-color: #111;
+    --chart-tooltip-border: #ddd;
   }
 
   .dark {
@@ -98,10 +105,17 @@
     --chart-label-color: #ddd;
     --chart-value-color: #fff;
     --chart-total-color: #bbb;
-    --chart-legend-color: #e0e0e0;
+    --chart-legend-color: #fff; /* Updated to white for dark mode */
     --chart-axis-color: #ccc;
     --chart-axis-title-color: #ddd;
     --chart-datalabels-color: #eee;
+    --chart-stroke-color: #1f1f1f;
+    --chart-grid-color: #282828;
+    
+    /* Tooltip specific colors */
+    --chart-tooltip-bg: #374151;
+    --chart-tooltip-color: #000; /* Always black for contrast */
+    --chart-tooltip-border: #4b5563;
   }
 }
 
@@ -156,6 +170,11 @@
   .card-modern {
     @apply bg-white dark:bg-gray-800 rounded-xl shadow-soft border border-gray-100 dark:border-gray-700 transition-all duration-200 hover:shadow-medium;
   }
+  
+  /* Custom tooltip styles for charts */
+  .custom-tooltip {
+    @apply px-3 py-2 rounded-lg shadow-lg border;
+  }
 }
 
 /* Map styles for dark mode */
@@ -173,3 +192,29 @@
 .leaflet-popup-tip {
   background-color: #1f2937;
 }
+
+/* Chart tooltip enhancements */
+.apexcharts-tooltip {
+  background-color: var(--chart-tooltip-bg) !important;
+  color: var(--chart-tooltip-color) !important;
+  border-color: var(--chart-tooltip-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* For better tooltip readability on mobile */
+@media screen and (max-width: 480px) {
+  .apexcharts-tooltip {
+    font-size: 10px !important;
+    padding: 4px 6px !important;
+  }
+  
+  .apexcharts-legend-text {
+    font-size: 10px !important;
+  }
+  
+  .apexcharts-legend-marker {
+    width: 8px !important;
+    height: 8px !important;
+  }
+}
+

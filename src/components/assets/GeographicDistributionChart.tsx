@@ -59,6 +59,13 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
       },
       zoom: {
         enabled: false
+      },
+      events: {
+        // Enable tooltip on click for mobile
+        click: function(event, chartContext, config) {
+          // This provides better mobile experience
+          return true;
+        }
       }
     },
     responsive: [{
@@ -120,7 +127,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
             horizontal: 6,
             vertical: 2
           },
-          offsetY: 10 // Reduced to remove extra bottom space
+          offsetY: 5 // Reduced to remove extra bottom space
         },
         xaxis: {
           labels: {
@@ -136,6 +143,11 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
             style: {
               fontSize: '9px'
             }
+          }
+        },
+        tooltip: {
+          style: {
+            fontSize: '10px' // Smaller font for tooltip on mobile
           }
         }
       }
@@ -205,7 +217,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
     },
     legend: {
       position: 'bottom',
-      offsetY: 10, // Reduced from 10 to remove extra bottom space
+      offsetY: 5, // Reduced from 10 to remove extra bottom space
       fontSize: isMobile ? '10px' : '13px',
       labels: {
         colors: 'var(--chart-legend-color, #333)'
@@ -229,7 +241,6 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
     },
     colors: ['#22c55e', '#f97316'], // Green for seeders, Orange for leechers
     title: {
-      // text: 'Seeders and Leechers by Country',
       align: 'center',
       style: {
         fontSize: '16px',
@@ -242,8 +253,10 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
       shared: true,
       intersect: false,
       style: {
-        fontSize: '11px' // Reduced tooltip font size
+        fontSize: isMobile ? '10px' : '11px' // Reduced tooltip font size
       },
+      theme: 'light', // Always use light theme for tooltip for better contrast
+      custom: undefined,
       y: {
         formatter: function(val, opts) {
           const dataPointIndex = opts.dataPointIndex;

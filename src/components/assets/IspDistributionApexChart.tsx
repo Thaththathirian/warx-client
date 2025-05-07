@@ -43,7 +43,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
   const options: ApexOptions = {
     chart: {
       width: 380,
-      type: 'donut',
+      type: 'pie',
       animations: {
         enabled: true,
         easing: 'easeinout',
@@ -59,41 +59,45 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       },
       toolbar: {
         show: false // Remove download options
+      },
+      events: {
+        // Enable tooltip on click for mobile
+        dataPointSelection: function(event, chartContext, config) {
+          // This creates a click-to-show behavior on mobile devices
+          return true;
+        }
       }
     },
     labels: chartData.labels,
     plotOptions: {
       pie: {
-        startAngle: -90,
-        endAngle: 270,
-        donut: {
-          size: '65%',
-          labels: {
-            show: true,
-            name: {
-              show: true,
-              fontSize: '14px',
-              offsetY: -10,
-              color: 'var(--chart-label-color, #333)'
-            },
-            value: {
-              show: true,
-              fontSize: '16px', // Reduced from 18px
-              color: 'var(--chart-value-color, #333)'
-            },
-            total: {
-              show: true,
-              label: 'Total',
-              fontSize: '13px',
-              color: 'var(--chart-total-color, #888)'
-            }
-          }
+        expandOnClick: true,
+        dataLabels: {
+          offset: 10, // Move labels outside
+          minAngleToShowLabel: 10 // Only show labels for segments with enough space
         }
       }
     },
     dataLabels: {
-      enabled: false
+      enabled: true,
+      formatter: function(val, opts) {
+        return `${val.toFixed(1)}%`;
+      },
+      style: {
+        fontSize: '12px',
+        colors: ['#fff'],
+        fontWeight: 'bold'
+      },
+      dropShadow: {
+        enabled: true,
+        blur: 3,
+        opacity: 0.4
+      },
+      distributed: false,
+      position: 'outside',
+      textAnchor: 'middle'
     },
+    colors: ['#8b5cf6', '#6366f1', '#3b82f6', '#10b981', '#f97316'],
     fill: {
       type: 'gradient',
       gradient: {
@@ -106,7 +110,6 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         opacityTo: 0.7,
       }
     },
-    colors: ['#8b5cf6', '#6366f1', '#3b82f6', '#10b981', '#f97316'],
     legend: {
       formatter: function(val, opts) {
         return val + " - " + opts.w.globals.series[opts.seriesIndex]
@@ -139,9 +142,31 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
           position: 'bottom',
           fontSize: '10px',
           offsetY: 0 // Reduced spacing
+        },
+        dataLabels: {
+          textAnchor: 'middle',
+          position: 'outside',
+          offset: 5,
+          style: {
+            fontSize: '10px'
+          }
         }
       }
-    }]
+    }],
+    tooltip: {
+      enabled: true,
+      custom: function({ series, seriesIndex, dataPointIndex, w }) {
+        const value = series[seriesIndex];
+        const percent = ((value / series.reduce((a, b) => a + b, 0)) * 100).toFixed(1);
+        const label = w.globals.labels[seriesIndex];
+        return `
+          <div class="custom-tooltip dark:bg-gray-800 bg-white p-2 text-xs rounded-md shadow-md border dark:border-gray-700 border-gray-200">
+            <span class="font-medium dark:text-white">${label}</span><br>
+            <span class="text-violet-500 dark:text-violet-400 font-semibold">${value} (${percent}%)</span>
+          </div>
+        `;
+      }
+    }
   };
 
   // Show message when no data is available
@@ -158,7 +183,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       <ReactApexChart 
         options={options} 
         series={chartData.series} 
-        type="donut" 
+        type="pie" 
         height={300} // Increased from 280
         width="100%" 
       />
