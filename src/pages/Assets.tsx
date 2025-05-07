@@ -15,11 +15,12 @@ const Assets = () => {
     if (!user) {
       navigate('/login');
     } else {
+      // Use a single efficient call to get assets
       getAssets();
       // Clear any selected asset when viewing the assets page
       selectAsset(null);
     }
-  }, [user, navigate, getAssets, selectAsset]);
+  }, [user, navigate]);
 
   if (!user) return null;
 

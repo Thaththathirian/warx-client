@@ -25,6 +25,7 @@ const Dashboard = () => {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [detailsLoaded, setDetailsLoaded] = useState(false);
+  const [assetDetailsRequested, setAssetDetailsRequested] = useState(false);
 
   // Used for detection activity chart
   const colors = {
@@ -33,6 +34,7 @@ const Dashboard = () => {
     removed: "#FF6B6B",
   };
 
+  // Load initial assets
   useEffect(() => {
     if (!user) {
       navigate("/login");
@@ -56,16 +58,18 @@ const Dashboard = () => {
     loadData();
   }, [user, navigate, getAssets]);
 
-  // Load asset details in parallel for all assets
+  // Load asset details in parallel, but only once
   useEffect(() => {
     const loadAllAssetDetails = async () => {
-      if (!assets || assets.length === 0 || detailsLoaded) return;
+      if (!assets || assets.length === 0 || assetDetailsRequested) return;
 
       try {
         setIsLoading(true);
+        setAssetDetailsRequested(true); // Mark that we've started the requests
 
-        // Create an array of promises to load all asset details in parallel
-        const detailPromises = assets.map((asset) => getAssetDetail(asset.id));
+        // Create an array of promises to load all asset details - but limit to first 5 to avoid excessive requests
+        const assetsToLoad = assets.slice(0, 5);
+        const detailPromises = assetsToLoad.map((asset) => getAssetDetail(asset.id));
 
         // Wait for all details to be loaded
         await Promise.all(detailPromises);
@@ -78,7 +82,7 @@ const Dashboard = () => {
     };
 
     loadAllAssetDetails();
-  }, [assets, getAssetDetail, detailsLoaded]);
+  }, [assets, getAssetDetail, assetDetailsRequested]);
 
   // Calculate summary stats using memoization to prevent recalculations
   const { summaryStats, detectionData } = useMemo(() => {

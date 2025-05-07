@@ -156,6 +156,7 @@ interface AssetState {
   currentPage: number;
   totalPages: number;
   detailsLoaded: Record<number, boolean>; // Track which asset details are loaded
+  pendingRequests: Record<string, boolean>; // Track ongoing requests to prevent duplicates
   getAssets: (page?: number, limit?: number) => Promise<void>;
   selectAsset: (asset: Asset | null) => void;
   getAssetDetail: (id: number) => Promise<AssetDetail | null>;
@@ -176,9 +177,22 @@ export const useAssetStore = create<AssetState>()(
     currentPage: 1,
     totalPages: 1,
     detailsLoaded: {},
+    pendingRequests: {}, // Track ongoing requests
 
     getAssets: async (page = 1, limit = 10) => {
-      set({ isLoading: true, error: null });
+      const requestKey = `assets_${page}_${limit}`;
+      
+      // If this exact request is already in progress, don't duplicate it
+      if (get().pendingRequests[requestKey]) {
+        return;
+      }
+      
+      set(state => ({ 
+        pendingRequests: { ...state.pendingRequests, [requestKey]: true },
+        isLoading: true, 
+        error: null 
+      }));
+      
       try {
         const response = await axios.get(`${API_BASE_URL}/company/get_assets`, {
           params: { page, limit },
@@ -187,21 +201,27 @@ export const useAssetStore = create<AssetState>()(
         
         if (response.status === 200) {
           const data = response.data;
-          set({
+          set(state => ({
             assets: data.assets,
             totalAssets: data.total,
             currentPage: data.page,
             totalPages: data.total_pages,
-            isLoading: false
-          });
+            isLoading: false,
+            pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+          }));
         } else {
-          set({ isLoading: false, error: 'Failed to fetch assets' });
+          set(state => ({ 
+            isLoading: false, 
+            error: 'Failed to fetch assets',
+            pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+          }));
         }
       } catch (error: any) {
-        set({
+        set(state => ({
           isLoading: false,
-          error: error.response?.data?.message || 'Failed to fetch assets'
-        });
+          error: error.response?.data?.message || 'Failed to fetch assets',
+          pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+        }));
         toast.error(error.response?.data?.message || 'Failed to fetch assets');
       }
     },
@@ -215,8 +235,30 @@ export const useAssetStore = create<AssetState>()(
     },
 
     getAssetDetail: async (id: number) => {
-      // Force fresh fetch every time to ensure we have the latest data
-      set({ isLoadingDetail: true, error: null });
+      const requestKey = `asset_detail_${id}`;
+      
+      // If this exact request is already in progress, don't duplicate it
+      if (get().pendingRequests[requestKey]) {
+        console.log(`Request for asset ${id} already in progress, skipping duplicate`);
+        return get().assetDetail;
+      }
+      
+      // If we already have the details loaded and cached in the asset, return that
+      const existingAssets = get().assets;
+      const targetAsset = existingAssets.find(asset => asset.id === id);
+      
+      if (targetAsset?._detail && get().detailsLoaded[id]) {
+        // We already have this asset's details cached
+        set({ assetDetail: targetAsset._detail });
+        return targetAsset._detail;
+      }
+      
+      // Otherwise, fetch the details
+      set(state => ({ 
+        pendingRequests: { ...state.pendingRequests, [requestKey]: true },
+        isLoadingDetail: true, 
+        error: null 
+      }));
       
       try {        
         const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
@@ -237,27 +279,33 @@ export const useAssetStore = create<AssetState>()(
             asset.id === id ? { ...asset, _detail: detailData } : asset
           );
           
-          set({
+          set(state => ({
             assetDetail: detailData,
             assets: updatedAssets,
             isLoadingDetail: false,
             // Mark this asset as having its details loaded
             detailsLoaded: {
-              ...get().detailsLoaded,
+              ...state.detailsLoaded,
               [id]: true
-            }
-          });
+            },
+            pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+          }));
           
           return detailData;
         } else {
-          set({ isLoadingDetail: false, error: 'Failed to fetch asset details' });
+          set(state => ({ 
+            isLoadingDetail: false, 
+            error: 'Failed to fetch asset details',
+            pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+          }));
           return null;
         }
       } catch (error: any) {
-        set({
+        set(state => ({
           isLoadingDetail: false,
-          error: error.response?.data?.message || 'Failed to fetch asset details'
-        });
+          error: error.response?.data?.message || 'Failed to fetch asset details',
+          pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+        }));
         toast.error(error.response?.data?.message || 'Failed to fetch asset details');
         return null;
       }

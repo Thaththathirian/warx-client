@@ -1,3 +1,4 @@
+
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/chart';
@@ -9,6 +10,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  Legend,
 } from 'recharts';
 import { BarChartIcon } from 'lucide-react';
 import { useAssetStore } from '@/store/assetStore';
@@ -67,7 +69,7 @@ const PiratedLinksComparisonChart = () => {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={comparisonData}
-                margin={{ top: 10, right: 10, left: 10, bottom: 20 }}
+                margin={{ top: 20, right: 10, left: 10, bottom: 20 }}
               >
                 <defs>
                   <linearGradient id="comparisonCurrentGradient" x1="0" y1="0" x2="0" y2="1">
@@ -83,10 +85,23 @@ const PiratedLinksComparisonChart = () => {
                   dataKey="name"
                   fontSize={13}
                   tickMargin={12}
+                  stroke="var(--chart-axis-color, #777)"
                 />
-                <YAxis fontSize={12} />
+                <YAxis 
+                  fontSize={12} 
+                  stroke="var(--chart-axis-color, #777)"
+                />
                 <CartesianGrid strokeDasharray="3 3" />
                 <Tooltip content={(props) => <ModernTooltip {...props} multi={true} />} />
+                <Legend 
+                  wrapperStyle={{ 
+                    position: 'absolute', 
+                    top: -5, 
+                    left: 20, 
+                    fontSize: '12px',
+                    color: 'var(--chart-legend-color, #333)'
+                  }}
+                />
                 <Area
                   type="monotone"
                   dataKey="Current"

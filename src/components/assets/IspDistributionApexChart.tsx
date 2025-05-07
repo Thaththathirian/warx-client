@@ -73,8 +73,9 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       pie: {
         expandOnClick: true,
         dataLabels: {
-          offset: 10, // Move labels outside
-          minAngleToShowLabel: 10 // Only show labels for segments with enough space
+          offset: 20, // Move labels further out
+          minAngleToShowLabel: 10, // Only show labels for segments with enough space
+          position: 'outside' // Place labels outside with connector lines
         }
       }
     },
@@ -85,7 +86,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       },
       style: {
         fontSize: '12px',
-        colors: ['#fff'],
+        colors: ['var(--chart-dataLabel-color, #333)'],
         fontWeight: 'bold'
       },
       dropShadow: {
@@ -95,7 +96,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       },
       distributed: false,
       offsetX: 0,
-      offsetY: 10
+      offsetY: 0
     },
     colors: ['#8b5cf6', '#6366f1', '#3b82f6', '#10b981', '#f97316'],
     fill: {
@@ -145,9 +146,9 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         },
         dataLabels: {
           offsetX: 0,
-          offsetY: 5,
+          offsetY: 0,
           style: {
-            fontSize: '10px'
+            fontSize: '9px'
           }
         }
       }
@@ -160,7 +161,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         const label = w.globals.labels[seriesIndex];
         return `
           <div class="custom-tooltip dark:bg-gray-800 bg-white p-2 text-xs rounded-md shadow-md border dark:border-gray-700 border-gray-200">
-            <span class="font-medium dark:text-black">${label}</span><br>
+            <span class="font-medium dark:text-gray-200">${label}</span><br>
             <span class="text-violet-500 dark:text-violet-400 font-semibold">${value} (${percent}%)</span>
           </div>
         `;

@@ -73,7 +73,7 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       style: {
         fontSize: '12px',
         fontWeight: 'bold',
-        colors: ['#fff']
+        colors: ['var(--chart-dataLabel-color, #333)']
       },
       dropShadow: {
         enabled: true,
@@ -83,7 +83,7 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       // Move labels outside with connecting lines
       distributed: false,
       offsetX: 0,
-      offsetY: 10
+      offsetY: 0
     },
     plotOptions: {
       pie: {
@@ -92,8 +92,9 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
           size: '0%'
         },
         dataLabels: {
-          offset: 10,
-          minAngleToShowLabel: 10
+          offset: 20,
+          minAngleToShowLabel: 10,
+          position: 'outside'
         }
       }
     },
@@ -125,7 +126,7 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         const label = w.globals.labels[seriesIndex];
         return `
           <div class="custom-tooltip dark:bg-gray-800 bg-white p-2 text-xs rounded-md shadow-md border dark:border-gray-700 border-gray-200">
-            <span class="font-medium dark:text-black">${label}</span><br>
+            <span class="font-medium dark:text-gray-200">${label}</span><br>
             <span class="text-violet-500 dark:text-violet-400 font-semibold">${value} (${percent}%)</span>
           </div>
         `;
@@ -144,8 +145,8 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
           offsetY: 0
         },
         dataLabels: {
-          fontSize: '10px',
-          offset: 5
+          fontSize: '9px',
+          offset: 12
         }
       }
     }]
