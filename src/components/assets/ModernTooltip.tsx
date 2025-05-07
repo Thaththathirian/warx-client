@@ -22,7 +22,7 @@ const ModernTooltip = ({
   if (multi) {
     // Multi-series tooltip style
     return (
-      <div className="bg-white rounded-lg border shadow-lg px-3 py-2 min-w-[100px] max-w-[180px] text-xs text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-700">
+      <div className="bg-white rounded-lg border shadow-lg px-3 py-2 min-w-[100px] max-w-[200px] text-xs text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-700 z-50">
         <div className="font-medium mb-0.5">{label}</div>
         {payload.map((entry, i) => (
           <div key={i} className="flex items-center gap-1 mb-0.5">
@@ -41,7 +41,7 @@ const ModernTooltip = ({
   // Single value (geo/country/peer) tooltip
   const mainLabelValue = payload[0];
   return (
-    <div className="bg-white rounded-lg border shadow-lg px-3 py-2 min-w-[80px] max-w-[160px] text-xs text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-700">
+    <div className="bg-white rounded-lg border shadow-lg px-3 py-2 min-w-[80px] max-w-[180px] text-xs text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-700 z-50">
       <div className="font-medium mb-0.5">{mainLabelValue?.payload?.name || label}</div>
       <span className="font-semibold">
         {formatLabel

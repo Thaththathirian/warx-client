@@ -13,6 +13,7 @@ import StatCard from "@/components/dashboard/StatCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import PlatformDistributionChart from "@/components/assets/PlatformDistributionChart";
+import DashboardTorrentSummary from "@/components/dashboard/DashboardTorrentSummary";
 
 const Dashboard = () => {
   const { user } = useAuthStore();
@@ -468,7 +469,12 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* Platform Analytics - now without the donut chart */}
+          {/* Torrent Summary */}
+          {!isLoading && detailsLoaded && (
+            <DashboardTorrentSummary />
+          )}
+
+          {/* Platform Analytics */}
           {!isLoading && (
             <Card className="overflow-hidden">
               <CardHeader className="pb-2">

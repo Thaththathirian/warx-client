@@ -7,7 +7,7 @@ import { useAssetStore } from "@/store/assetStore";
 import LatestPeersTable from "./LatestPeersTable";
 import ThreeJsStatCard from "./ThreeJsStatCard";
 import SeederLeecher3DChart from "./SeederLeecher3DChart";
-import IspDistributionApexChart from "./IspDistributionApexChart";
+import IspDistributionPieChart from "./IspDistributionPieChart";
 import GeographicDistributionChart from "./GeographicDistributionChart";
 
 const TorrentsTabContent = () => {
@@ -89,11 +89,11 @@ const TorrentsTabContent = () => {
               </CardContent>
             </Card>
 
-            {/* ISP Distribution Chart */}
+            {/* ISP Distribution Chart - using the new Pie chart */}
             <Card>
               <CardContent className="p-6">
                 <h3 className="text-lg font-medium mb-2">ISP Distribution</h3>
-                <IspDistributionApexChart ispData={assetDetail.torrent?.isp_stats || []} />
+                <IspDistributionPieChart ispData={assetDetail.torrent?.isp_stats || []} />
               </CardContent>
             </Card>
           </div>

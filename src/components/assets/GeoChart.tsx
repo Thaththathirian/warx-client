@@ -64,21 +64,61 @@ const GeoChart: React.FC<GeoChartProps> = ({ countryData, width = '100%', height
       
       data.addRows(rows);
 
+      const isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      
       const options = {
         colorAxis: {colors: ['#7EB9F5', '#2962FF']},
-        backgroundColor: '#f7f7f7',
-        datalessRegionColor: '#f0f0f0',
-        defaultColor: '#f5f5f5',
-        tooltip: { isHtml: true }
+        backgroundColor: isDarkMode ? '#1f2937' : '#f7f7f7',
+        datalessRegionColor: isDarkMode ? '#374151' : '#f0f0f0',
+        defaultColor: isDarkMode ? '#4b5563' : '#f5f5f5',
+        tooltip: { 
+          isHtml: true,
+          textStyle: {
+            fontSize: 14,
+            bold: true,
+            color: isDarkMode ? '#fff' : '#111'
+          },
+          showColorCode: true
+        },
+        legend: { textStyle: { color: isDarkMode ? '#fff' : '#333' } }
       };
 
       const chart = new window.google.visualization.GeoChart(chartRef.current);
+      
+      // Add custom tooltip styling
+      const cssStyles = `
+        .google-visualization-tooltip {
+          background-color: ${isDarkMode ? '#374151' : '#fff'} !important;
+          color: ${isDarkMode ? '#fff' : '#333'} !important;
+          border: 1px solid ${isDarkMode ? '#4b5563' : '#ddd'} !important;
+          border-radius: 8px !important;
+          padding: 8px 12px !important;
+          font-size: 13px !important;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+          z-index: 1000 !important;
+        }
+      `;
+      
+      // Inject CSS for custom tooltip styling
+      if (!document.getElementById('geochart-tooltip-styles')) {
+        const styleElement = document.createElement('style');
+        styleElement.id = 'geochart-tooltip-styles';
+        styleElement.innerHTML = cssStyles;
+        document.head.appendChild(styleElement);
+      }
+      
       chart.draw(data, options);
+      
+      // Add event listener for theme changes
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        drawChart();
+      });
     }
 
     // Cleanup function
     return () => {
-      // If necessary, perform any cleanup here
+      window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', () => {});
     };
   }, [countryData]);
 

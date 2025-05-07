@@ -50,15 +50,15 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
             name: {
               show: true,
               fontSize: '14px',
-              offsetY: -10,
+              offsetY: -5,
               color: 'var(--chart-label-color, #333)'
             },
             value: {
               show: true,
-              fontSize: '20px', // Reduced from 22px
+              fontSize: '18px',
               fontWeight: 'bold',
               color: 'var(--chart-value-color, #333)',
-              offsetY: 5
+              offsetY: 0
             },
             total: {
               show: true,
@@ -72,17 +72,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       }
     },
     dataLabels: {
-      enabled: true,
-      style: {
-        fontSize: '12px',
-        fontWeight: 'bold',
-        colors: ['#fff']
-      },
-      dropShadow: {
-        enabled: true,
-        blur: 3,
-        opacity: 0.4
-      }
+      enabled: false // Disabling outer labels for cleaner look
     },
     fill: {
       type: 'gradient',
@@ -106,9 +96,9 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       },
       itemMargin: {
         horizontal: 8,
-        vertical: 3 // Reduced from 6
+        vertical: 2 // Reduced from 3
       },
-      offsetY: 0 // Reduced to remove extra bottom space
+      offsetY: -5 // Negative value to reduce space
     },
     stroke: {
       width: 2
@@ -129,23 +119,23 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       options: {
         chart: {
           width: '100%',
-          height: 280
+          height: 260
         },
         legend: {
           position: 'bottom',
-          offsetY: 0 // Reduced to remove extra bottom space
+          offsetY: -5
         }
       }
     }]
   };
 
   return (
-    <div className="h-[280px] flex items-center justify-center">
+    <div className="h-[260px] flex items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={series} 
         type="donut" 
-        height={280}
+        height={260}
       />
     </div>
   );
