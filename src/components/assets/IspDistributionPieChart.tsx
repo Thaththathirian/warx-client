@@ -67,7 +67,7 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
     },
     dataLabels: {
       enabled: true,
-      formatter: function(val, opts) {
+      formatter: function(val: number) {
         return `${val.toFixed(1)}%`;
       },
       style: {
@@ -82,15 +82,18 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       },
       // Move labels outside with connecting lines
       distributed: false,
-      position: 'outside',
-      offset: 10,
-      textAnchor: 'middle'
+      offsetX: 0,
+      offsetY: 10
     },
     plotOptions: {
       pie: {
         expandOnClick: true,
         donut: {
           size: '0%'
+        },
+        dataLabels: {
+          offset: 10,
+          minAngleToShowLabel: 10
         }
       }
     },
@@ -122,7 +125,7 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         const label = w.globals.labels[seriesIndex];
         return `
           <div class="custom-tooltip dark:bg-gray-800 bg-white p-2 text-xs rounded-md shadow-md border dark:border-gray-700 border-gray-200">
-            <span class="font-medium">${label}</span><br>
+            <span class="font-medium dark:text-black">${label}</span><br>
             <span class="text-violet-500 dark:text-violet-400 font-semibold">${value} (${percent}%)</span>
           </div>
         `;

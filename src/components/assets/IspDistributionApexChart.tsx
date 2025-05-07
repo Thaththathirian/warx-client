@@ -80,7 +80,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
     },
     dataLabels: {
       enabled: true,
-      formatter: function(val, opts) {
+      formatter: function(val: number) {
         return `${val.toFixed(1)}%`;
       },
       style: {
@@ -94,8 +94,8 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         opacity: 0.4
       },
       distributed: false,
-      position: 'outside',
-      textAnchor: 'middle'
+      offsetX: 0,
+      offsetY: 10
     },
     colors: ['#8b5cf6', '#6366f1', '#3b82f6', '#10b981', '#f97316'],
     fill: {
@@ -144,9 +144,8 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
           offsetY: 0 // Reduced spacing
         },
         dataLabels: {
-          textAnchor: 'middle',
-          position: 'outside',
-          offset: 5,
+          offsetX: 0,
+          offsetY: 5,
           style: {
             fontSize: '10px'
           }
@@ -161,7 +160,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         const label = w.globals.labels[seriesIndex];
         return `
           <div class="custom-tooltip dark:bg-gray-800 bg-white p-2 text-xs rounded-md shadow-md border dark:border-gray-700 border-gray-200">
-            <span class="font-medium dark:text-white">${label}</span><br>
+            <span class="font-medium dark:text-black">${label}</span><br>
             <span class="text-violet-500 dark:text-violet-400 font-semibold">${value} (${percent}%)</span>
           </div>
         `;
