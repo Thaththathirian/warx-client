@@ -74,13 +74,13 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
         expandOnClick: true,
         dataLabels: {
           offset: 20, // Move labels further out
-          minAngleToShowLabel: 10, // Only show labels for segments with enough space
-          position: 'outside' // Place labels outside with connector lines
+          minAngleToShowLabel: 10 // Only show labels for segments with enough space
         }
       }
     },
     dataLabels: {
       enabled: true,
+      position: 'outside', // Place labels outside with connector lines (correct location)
       formatter: function(val: number) {
         return `${val.toFixed(1)}%`;
       },

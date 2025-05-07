@@ -93,8 +93,7 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         },
         dataLabels: {
           offset: 20,
-          minAngleToShowLabel: 10,
-          position: 'outside' // Put position here in the correct location
+          minAngleToShowLabel: 10
         }
       }
     },
@@ -146,7 +145,8 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         },
         dataLabels: {
           fontSize: '9px',
-          offset: 12
+          offset: 12,
+          position: 'outside' // Place labels outside the chart (this is the correct location)
         }
       }
     }]
