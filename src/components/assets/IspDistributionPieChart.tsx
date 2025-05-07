@@ -83,7 +83,8 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       // Move labels outside with connecting lines
       distributed: false,
       offsetX: 0,
-      offsetY: 0
+      offsetY: 0,
+      position: 'outside' // Move this to the correct location
     },
     plotOptions: {
       pie: {
@@ -93,8 +94,8 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         },
         dataLabels: {
           offset: 20,
-          minAngleToShowLabel: 10,
-          position: 'outside'
+          minAngleToShowLabel: 10
+          // Remove position from here
         }
       }
     },
