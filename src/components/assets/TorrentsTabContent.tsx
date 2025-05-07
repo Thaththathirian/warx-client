@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, Network, Database } from "lucide-react";
@@ -42,7 +42,7 @@ const TorrentsTabContent = () => {
         </Card>
       ) : (
         <>
-          {/* 3D Interactive Stat Cards */}
+          {/* Stat Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <ThreeJsStatCard
               title="Total Peers"
@@ -74,7 +74,7 @@ const TorrentsTabContent = () => {
             />
           </div>
 
-          {/* New Charts Layout */}
+          {/* Charts Layout */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {/* Seeder/Leecher Chart */}
             <Card>

@@ -39,8 +39,6 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
     colors: ['#10b981', '#f43f5e'],
     plotOptions: {
       pie: {
-        startAngle: -90,
-        endAngle: 90,
         offsetY: 10,
         donut: {
           size: '65%',
@@ -99,13 +97,6 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       position: 'bottom',
       horizontalAlign: 'center',
       fontSize: '14px',
-      markers: {
-        // Removed both 'width' and 'radius' properties which caused TypeScript errors
-        // Using only the properties allowed by ApexMarkers type
-        size: 12,
-        // Using shape instead of radius to control the marker appearance
-        shape: 'circle'
-      },
       itemMargin: {
         horizontal: 8,
         vertical: 8
@@ -137,12 +128,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
           offsetY: 5
         }
       }
-    }],
-    grid: {
-      padding: {
-        bottom: -100
-      }
-    }
+    }]
   };
 
   return (
