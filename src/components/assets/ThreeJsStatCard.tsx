@@ -1,7 +1,7 @@
 
 import React, { useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { motion } from "framer-motion";
 import * as THREE from "three";
@@ -127,8 +127,5 @@ const ThreeJsStatCard: React.FC<ThreeJsStatCardProps> = ({
     </motion.div>
   );
 };
-
-// Need to add this import at the top to fix the useFrame error
-import { useFrame } from '@react-three/fiber';
 
 export default ThreeJsStatCard;
