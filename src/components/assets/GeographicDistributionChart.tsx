@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
@@ -118,7 +119,8 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
           itemMargin: {
             horizontal: 6,
             vertical: 2
-          }
+          },
+          offsetY: 0 // Reduced to remove extra bottom space
         },
         xaxis: {
           labels: {
@@ -149,7 +151,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
           total: {
             enabled: true,
             style: {
-              fontSize: '13px',
+              fontSize: '12px', // Reduced from 13px
               fontWeight: 700,
               color: 'var(--chart-datalabels-color, #333)'
             },
@@ -203,14 +205,14 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
     },
     legend: {
       position: 'bottom',
-      offsetY: 10,
+      offsetY: 0, // Reduced from 10 to remove extra bottom space
       fontSize: isMobile ? '10px' : '13px',
       labels: {
         colors: 'var(--chart-legend-color, #333)'
       },
       itemMargin: {
         horizontal: 10,
-        vertical: 5
+        vertical: 3 // Reduced from 5
       }
     },
     fill: {
@@ -232,12 +234,16 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
       style: {
         fontSize: '16px',
         color: 'var(--chart-title-color, #333)'
-      }
+      },
+      margin: 0, // Reduced margin
     },
     tooltip: {
       enabled: true,
       shared: true,
       intersect: false,
+      style: {
+        fontSize: '11px' // Reduced tooltip font size
+      },
       y: {
         formatter: function(val, opts) {
           const dataPointIndex = opts.dataPointIndex;
@@ -258,19 +264,19 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
   // Show message when no data is available
   if (formattedData.categories.length === 0) {
     return (
-      <div className="h-[350px] flex items-center justify-center">
+      <div className="h-[340px] flex items-center justify-center">
         <p className="text-muted-foreground">No geographic data available</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[350px] w-full overflow-hidden">
+    <div className="h-[340px] w-full overflow-hidden">
       <ReactApexChart 
         options={options} 
         series={series} 
         type="bar" 
-        height={350}
+        height={340} // Reduced from 350
         width="100%" 
       />
     </div>

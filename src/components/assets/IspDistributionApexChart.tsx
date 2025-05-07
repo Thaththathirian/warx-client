@@ -78,13 +78,13 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
             },
             value: {
               show: true,
-              fontSize: '18px',
+              fontSize: '16px', // Reduced from 18px
               color: 'var(--chart-value-color, #333)'
             },
             total: {
               show: true,
               label: 'Total',
-              fontSize: '14px',
+              fontSize: '13px',
               color: 'var(--chart-total-color, #888)'
             }
           }
@@ -117,7 +117,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       },
       itemMargin: {
         horizontal: 8,
-        vertical: 6
+        vertical: 3 // Reduced from 6
       }
     },
     title: {
@@ -133,11 +133,12 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       options: {
         chart: {
           width: '100%',
-          height: 280
+          height: 300 // Increased from 280
         },
         legend: {
           position: 'bottom',
-          fontSize: '10px'
+          fontSize: '10px',
+          offsetY: 0 // Reduced spacing
         }
       }
     }]
@@ -146,19 +147,19 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
   // Show message when no data is available
   if (chartData.series.length === 0) {
     return (
-      <div className="h-[280px] flex items-center justify-center">
+      <div className="h-[300px] flex items-center justify-center">
         <p className="text-muted-foreground">No ISP data available</p>
       </div>
     );
   }
 
   return (
-    <div className="h-[280px] w-full flex items-center justify-center">
+    <div className="h-[300px] w-full flex items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={chartData.series} 
         type="donut" 
-        height={280}
+        height={300} // Increased from 280
         width="100%" 
       />
     </div>

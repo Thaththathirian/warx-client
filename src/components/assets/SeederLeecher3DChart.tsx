@@ -55,7 +55,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
             },
             value: {
               show: true,
-              fontSize: '22px',
+              fontSize: '20px', // Reduced from 22px
               fontWeight: 'bold',
               color: 'var(--chart-value-color, #333)',
               offsetY: 5
@@ -106,8 +106,9 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       },
       itemMargin: {
         horizontal: 8,
-        vertical: 6
-      }
+        vertical: 3 // Reduced from 6
+      },
+      offsetY: 0 // Reduced to remove extra bottom space
     },
     stroke: {
       width: 2
@@ -132,7 +133,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
         },
         legend: {
           position: 'bottom',
-          offsetY: 5
+          offsetY: 0 // Reduced to remove extra bottom space
         }
       }
     }]
