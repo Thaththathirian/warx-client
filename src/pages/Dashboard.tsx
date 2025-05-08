@@ -473,11 +473,6 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* Torrent Summary */}
-          {!isLoading && detailsLoaded && (
-            <DashboardTorrentSummary />
-          )}
-
           {/* Platform Analytics */}
           {!isLoading && (
             <Card className="overflow-hidden">
@@ -489,6 +484,13 @@ const Dashboard = () => {
               </CardContent>
             </Card>
           )}
+
+          {/* Torrent Summary */}
+          {!isLoading && detailsLoaded && (
+            <DashboardTorrentSummary />
+          )}
+
+          
         </div>
       </div>
     </DashboardLayout>

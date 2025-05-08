@@ -42,7 +42,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
     colors: ['#10b981', '#f43f5e'],
     plotOptions: {
       pie: {
-        offsetY: 0,
+        offsetY: 10,
         donut: {
           size: '65%',
           labels: {
@@ -55,7 +55,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
             },
             value: {
               show: true,
-              fontSize: '18px',
+              fontSize: '16px',
               fontWeight: 'bold',
               color: 'var(--chart-value-color, #333)',
               offsetY: 0
@@ -98,7 +98,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
         horizontal: 8,
         vertical: 2 // Reduced from 3
       },
-      offsetY: -5 // Negative value to reduce space
+      offsetY: 15, // Negative value to reduce space
     },
     stroke: {
       width: 2
@@ -123,19 +123,21 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
         },
         legend: {
           position: 'bottom',
-          offsetY: -5
+          offsetY: 15
         }
       }
     }]
   };
 
   return (
-    <div className="h-[260px] flex items-center justify-center">
+    // <div className="h-[260px] flex items-center justify-center">
+    <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center">
       <ReactApexChart 
         options={options} 
         series={series} 
         type="donut" 
         height={260}
+        width="100%"
       />
     </div>
   );

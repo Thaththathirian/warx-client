@@ -147,7 +147,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
         },
         tooltip: {
           style: {
-            fontSize: '10px' // Smaller font for tooltip on mobile
+            fontSize: '10px', // Smaller font for tooltip on mobile
           }
         }
       }
@@ -186,7 +186,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
         }
       },
       title: {
-        text: 'Countries',
+        // text: 'Countries',
         style: {
           color: 'var(--chart-axis-title-color, #555)',
           fontSize: '13px'
@@ -253,7 +253,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
       shared: true,
       intersect: false,
       style: {
-        fontSize: isMobile ? '10px' : '11px' // Reduced tooltip font size
+        fontSize: isMobile ? '10px' : '11px', // Reduced tooltip font size
       },
       theme: 'light', // Always use light theme for tooltip for better contrast
       custom: undefined,

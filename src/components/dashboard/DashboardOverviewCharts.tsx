@@ -232,6 +232,7 @@ const DashboardOverviewCharts = () => {
         type: "bar",
         height: 300,
         fontFamily: "inherit",
+        foreColor: 'var(--chart-axis-color, #333)',
         stacked: false,
         toolbar: {
           show: false,

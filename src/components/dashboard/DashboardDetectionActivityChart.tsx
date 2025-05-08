@@ -188,7 +188,7 @@ const DashboardDetectionActivityChart = ({
         },
         theme: "light",
         style: {
-          fontSize: '11px' // Smaller tooltip text
+          fontSize: '11px', // Smaller tooltip text
         },
         marker: {
           show: true,
@@ -211,7 +211,7 @@ const DashboardDetectionActivityChart = ({
         position: 'top',
         horizontalAlign: 'center', // Center alignment for all screens
         fontSize: '10px', // Reduced font size for legend
-        offsetY: -5, // Move legends up to use the empty space
+        offsetY: 5, // Move legends up to use the empty space
         itemMargin: {
           horizontal: 8, // Reduced spacing between legend items
           vertical: 0, // No vertical spacing to keep in one line
@@ -273,7 +273,7 @@ const DashboardDetectionActivityChart = ({
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="h-[330px] w-full overflow-hidden">
+        <div className="h-[340px] w-full overflow-hidden">
           <ReactApexChart
             options={chartOptions}
             series={chartSeries}

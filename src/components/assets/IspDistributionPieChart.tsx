@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
@@ -49,12 +48,10 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         speed: 800
       },
       toolbar: {
-        show: false // Remove download options
+        show: false
       },
       events: {
-        // Enable tooltip on click for mobile
         dataPointSelection: function(event, chartContext, config) {
-          // This creates a click-to-show behavior on mobile devices
           return true;
         }
       }
@@ -73,17 +70,13 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       style: {
         fontSize: '12px',
         fontWeight: 'bold',
-        colors: ['var(--chart-dataLabel-color, #333)']
+        colors: ['var(--chart-legend-color, #333)']
       },
       dropShadow: {
-        enabled: true,
-        blur: 3,
-        opacity: 0.4
+        enabled: false // Removed the blur effect
       },
-      // Move labels outside with connecting lines
-      distributed: false,
-      offsetX: 0,
-      offsetY: 0
+      offsetX: 0, 
+      offsetY: 15 // Increased offset to prevent clipping
     },
     plotOptions: {
       pie: {
@@ -92,9 +85,10 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
           size: '0%'
         },
         dataLabels: {
-          offset: 20,
-          minAngleToShowLabel: 10
-        }
+          offset: 30, // Increased offset
+          minAngleToShowLabel: 10,
+        },
+        customScale: 0.9 // Scale down pie slightly to make room for labels
       }
     },
     fill: {
@@ -104,14 +98,16 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       position: 'bottom',
       fontSize: '12px',
       labels: {
-        colors: 'var(--chart-legend-color, #333)'
+        colors: 'var(--chart-legend-color, #333)',
+        useSeriesColors: false
       },
       itemMargin: {
         horizontal: 8,
         vertical: 3
       },
       formatter: function(seriesName, opts) {
-        return [seriesName, ': ', opts.w.globals.series[opts.seriesIndex]].join('');
+        // Made the count bold
+        return `${seriesName}: <strong>${opts.w.globals.series[opts.seriesIndex]}</strong>`;
       },
       offsetY: 0
     },
@@ -135,8 +131,7 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
       breakpoint: 480,
       options: {
         chart: {
-          width: '100%',
-          height: 300
+          width: '100%'
         },
         legend: {
           position: 'bottom',
@@ -145,14 +140,22 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
         },
         dataLabels: {
           fontSize: '9px',
-          offset: 12,
-          position: 'outside' // Place labels outside the chart (this is the correct location)
+          offset: 20,
+          style: {
+            fontSize: '9px'
+          }
+        },
+        plotOptions: {
+          pie: {
+            dataLabels: {
+              offset: 25
+            }
+          }
         }
       }
     }]
   };
 
-  // Show message when no data is available
   if (chartData.series.length === 0) {
     return (
       <div className="h-[300px] flex items-center justify-center">
@@ -161,13 +164,17 @@ const IspDistributionPieChart: React.FC<IspDistributionPieChartProps> = ({
     );
   }
 
+  // Calculate dynamic height based on number of items (5 items + buffer)
+  const legendItemsCount = chartData.labels.length;
+  const dynamicHeight = 300 + Math.max(0, legendItemsCount - 3) * 20;
+
   return (
-    <div className="h-[300px] w-full flex items-center justify-center">
+    <div className="w-full" style={{ paddingTop: '20px' }}> {/* Added padding top */}
       <ReactApexChart 
         options={options} 
         series={chartData.series} 
         type="pie" 
-        height={300}
+        height={dynamicHeight} // Dynamic height
         width="100%" 
       />
     </div>

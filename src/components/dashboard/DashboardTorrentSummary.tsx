@@ -187,7 +187,7 @@ const DashboardTorrentSummary = () => {
           <CardTitle className="text-lg">Geographic Distribution</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-[400px]">
+          <div className="">
             <GeographicDistributionChart
               countryStats={aggregatedTorrentData.countryStats}
             />

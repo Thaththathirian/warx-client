@@ -52,6 +52,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       type: 'donut',
       background: 'transparent',
       fontFamily: 'inherit',
+      foreColor: 'var(--chart-axis-color, #333)',
       height: chartHeight,
       offsetY: 0, // Reset any offset at base level
       animations: {
@@ -93,19 +94,22 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
               fontSize: '14px',
               fontWeight: 600,
               offsetY: -10,
+              // foreColor: 'var(--chart-axis-color, #333)'
             },
             value: {
               show: true,
-              fontSize: '18px',
+              fontSize: '16px',
               fontWeight: 700,
               offsetY: 0,
+              // foreColor: 'var(--chart-axis-color, #333)'
             },
             total: {
               show: true,
               label: 'Total',
-              fontSize: '15px',
+              fontSize: '17px',
               fontWeight: 700,
-              color: '#8b5cf6',
+              // color: '#8b5cf6',
+              // foreColor: 'var(--chart-axis-color, #333)',
               formatter: function() {
                 return total.toString();
               }
@@ -137,6 +141,9 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       fontSize: '12px',
       fontFamily: 'inherit',
       offsetY: 6, // Reduced space between chart and legends
+      labels: {
+        foreColor: 'var(--chart-axis-color, #333)'
+      },
       markers: {
         width: 12,
         height: 12,

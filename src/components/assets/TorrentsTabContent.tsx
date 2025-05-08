@@ -109,7 +109,7 @@ const TorrentsTabContent = () => {
           </Card>
 
           {/* Latest Peers Table */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-1">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md">
             <LatestPeersTable />
           </div>
         </>
