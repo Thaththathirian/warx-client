@@ -1,4 +1,3 @@
-
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import axios from 'axios';
@@ -19,6 +18,8 @@ interface AuthState {
   isLoading: boolean;
   isAuthenticated: boolean;
   error: string | null;
+  theme: 'light' | 'dark';
+  setTheme: (theme: 'light' | 'dark') => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   checkAuth: () => void;
@@ -29,11 +30,21 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 export const useAuthStore = create<AuthState>()(
   devtools(
     persist(
-      (set) => ({
+      (set, get) => ({
         user: null,
         isLoading: false,
         isAuthenticated: false,
         error: null,
+        theme: 'light', // Default theme
+        setTheme: (theme) => {
+          set({ theme });
+          // Apply theme to document
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        },
         login: async (email: string, password: string) => {
           set({ isLoading: true, error: null });
           try {
@@ -64,8 +75,11 @@ export const useAuthStore = create<AuthState>()(
           }
         },
         logout: () => {
-          set({ user: null, isAuthenticated: false });
+          // Clear user data but keep theme preference
+          const currentTheme = get().theme;
+          set({ user: null, isAuthenticated: false, theme: currentTheme });
           toast.info('Logged out successfully');
+          // Redirect handled in components that use this function
         },
         checkAuth: () => {
           // Reset auth state to ensure login is required
@@ -81,7 +95,8 @@ export const useAuthStore = create<AuthState>()(
         name: 'auth-storage',
         partialize: (state) => ({
           user: state.user,
-          isAuthenticated: state.isAuthenticated
+          isAuthenticated: state.isAuthenticated,
+          theme: state.theme // Also persist theme preference
         })
       }
     )

@@ -3,6 +3,7 @@ import { Search, Bell, HelpCircle, Settings, Menu, Moon, Sun } from "lucide-reac
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,15 +17,24 @@ import { useSidebar } from "@/hooks/use-sidebar";
 import { cn } from "@/lib/utils";
 
 export function Header() {
-  const { user, logout } = useAuthStore();
+  const { user, logout, theme, setTheme } = useAuthStore();
+  const navigate = useNavigate();
   const { isOpen, toggleSidebar } = useSidebar();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [scrolled, setScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // Only access theme state after component mounts to avoid hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+    // Apply the theme from storage on initial load
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
 
   useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    setTheme(isDark ? "dark" : "light");
-
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
@@ -36,7 +46,11 @@ export function Header() {
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
-    document.documentElement.classList.toggle("dark");
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login'); // Explicitly redirect to login page after logout
   };
 
   const getInitials = (name: string = "User") => {
@@ -92,12 +106,12 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <Button
-          onClick={toggleTheme}
-          variant="ghost"
-          size="icon"
-          className="text-muted-foreground hover:text-foreground rounded-full"
-          aria-label="Theme change">
-            {theme == 'light' ? <Sun/>: <Moon/>}
+            onClick={toggleTheme}
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground hover:text-foreground rounded-full"
+            aria-label="Theme change">
+            {mounted && theme === 'light' ? <Sun className="h-5 w-5"/> : <Moon className="h-5 w-5"/>}
           </Button>
           {/* <Button
             variant="ghost"
@@ -156,7 +170,7 @@ export function Header() {
               {/* <DropdownMenuItem>Profile</DropdownMenuItem>
               <DropdownMenuItem>Settings</DropdownMenuItem> */}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout} className="text-destructive">
+              <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>

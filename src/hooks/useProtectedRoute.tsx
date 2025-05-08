@@ -15,11 +15,10 @@ export const useProtectedRoute = () => {
 
   useEffect(() => {
     checkAuth();
-    // Correct auth redirect logic:
+    // Only redirect if not on login page and not authenticated
     if (!isLoading && !isAuthenticated && location.pathname !== '/login') {
       navigate('/login');
     }
-    // Do not redirect to dashboard if not authenticated
   }, [isAuthenticated, isLoading, navigate, location.pathname, checkAuth]);
 
   return { isLoading, isAuthenticated };

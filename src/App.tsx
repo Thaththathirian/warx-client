@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
@@ -19,17 +19,35 @@ import { useAuthStore } from "./store/authStore";
 const queryClient = new QueryClient();
 
 const AppRoutes = () => {
-  const { checkAuth } = useAuthStore();
+  const { checkAuth, isAuthenticated, theme } = useAuthStore();
+  const location = useLocation();
+  const navigate = useNavigate();
   
+  // Apply theme on first load and when changed
   useEffect(() => {
-    // Check authentication state on app load
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
+  
+  // Check authentication on app load or route change
+  useEffect(() => {
     checkAuth();
-  }, [checkAuth]);
+    
+    // Redirect to login if not authenticated and trying to access a protected route
+    if (!isAuthenticated && 
+        location.pathname !== '/login' && 
+        location.pathname !== '/') {
+      navigate('/login');
+    }
+  }, [checkAuth, isAuthenticated, location.pathname, navigate]);
   
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/dashboard/:page" element={<Dashboard />} />
       <Route path="/users" element={<Users />} />

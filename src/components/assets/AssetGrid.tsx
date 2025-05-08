@@ -1,3 +1,4 @@
+
 import { useAssetStore, Asset } from "@/store/assetStore";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +81,7 @@ export function AssetGrid({ onAssetClick }: AssetGridProps) {
         return (
           <Card
             key={asset.id}
-            className="overflow-hidden hover:shadow-md transition-shadow duration-200"
+            className="overflow-hidden hover:shadow-md transition-shadow duration-200 flex flex-col h-full" // Added flex and h-full for proper stretching
           >
             <div className="h-40 bg-gray-100 relative flex items-center justify-center overflow-hidden">
               {asset.image ? (
@@ -120,7 +121,7 @@ export function AssetGrid({ onAssetClick }: AssetGridProps) {
                 </Badge>
               </div>
             </div>
-            <CardContent className="p-4">
+            <CardContent className="p-4 flex-grow"> {/* flex-grow to push button to bottom */}
               <h3 className="text-lg font-semibold mb-1 line-clamp-1">
                 {asset.name}
               </h3>
@@ -135,7 +136,7 @@ export function AssetGrid({ onAssetClick }: AssetGridProps) {
                 </span>
               </div>
             </CardContent>
-            <CardFooter className="px-4 pb-4 pt-0">
+            <CardFooter className="px-4 pb-4 pt-0 mt-auto"> {/* mt-auto to push to bottom */}
               <Button
                 variant="outline"
                 size="sm"

@@ -13,8 +13,17 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const { login, isLoading, isAuthenticated, error } = useAuthStore();
+  const { login, isLoading, isAuthenticated, error, theme } = useAuthStore();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    // Apply theme on login page
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
 
   useEffect(() => {
     // Only redirect if actually authenticated
