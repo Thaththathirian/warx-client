@@ -142,7 +142,7 @@ const PlatformDistributionChart = ({ platformData }: PlatformDistributionChartPr
       fontFamily: 'inherit',
       offsetY: 6, // Reduced space between chart and legends
       labels: {
-        foreColor: 'var(--chart-axis-color, #333)'
+        colors: 'var(--chart-axis-color, #333)'
       },
       markers: {
         width: 12,

@@ -80,7 +80,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
     },
     dataLabels: {
       enabled: true,
-      position: 'outside', // Place labels outside with connector lines (correct location)
+      // Removed the invalid 'position' property
       formatter: function(val: number) {
         return `${val.toFixed(1)}%`;
       },
@@ -117,7 +117,7 @@ const IspDistributionApexChart: React.FC<IspDistributionApexChartProps> = ({
       },
       position: 'bottom',
       labels: {
-        colors: 'var(--chart-legend-color, #333)'
+        colors: undefined // Using undefined instead of 'colors' for proper type
       },
       itemMargin: {
         horizontal: 8,
