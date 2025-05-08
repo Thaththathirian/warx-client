@@ -133,7 +133,7 @@ const PiratedLinksBarChart = () => {
                   <span className="font-medium">{item.shortName}: </span>
                   <span className="ml-1 truncate" title={item.name}>
                     {item.name} ({getPlatformTotal(item)})
-                  </span>
+                  </span>                     
                 </div>
               ))}
             </div>

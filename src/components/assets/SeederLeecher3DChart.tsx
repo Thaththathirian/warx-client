@@ -17,6 +17,9 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
   
   const seederPercentage = total > 0 ? Math.round((seederCount / total) * 100) : 0;
   const leecherPercentage = total > 0 ? Math.round((leecherCount / total) * 100) : 0;
+
+  const chartLabelColor =
+  getComputedStyle(document.documentElement).getPropertyValue('--chart-label-color')?.trim() || '#333';
   
   const options: ApexOptions = {
     chart: {
@@ -98,6 +101,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
         horizontal: 8,
         vertical: 2 // Reduced from 3
       },
+
       offsetY: 15, // Negative value to reduce space
     },
     stroke: {

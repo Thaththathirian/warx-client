@@ -259,8 +259,12 @@ const DetectionTimelineChart = ({
                     align="center"
                     height={isSmallScreen ? 24 : 36}
                     iconType="circle"
+                    iconSize={isSmallScreen ? 12 : 14}
                     wrapperStyle={{ 
                       fontSize: isSmallScreen ? '10px' : '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       paddingTop: 20 
                     }}
                     // Fix for mobile screen to prevent legend items from overlapping

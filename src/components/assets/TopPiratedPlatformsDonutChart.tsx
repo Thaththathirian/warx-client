@@ -208,6 +208,10 @@ const TopPiratedPlatformsDonutChart = () => {
       onItemHover: {
         highlightDataSeries: true,
       },
+      labels: {
+        colors: 'var(--chart-title-color, #333)',
+        useSeriesColors: false
+      }
     },
     responsive: [
       {
