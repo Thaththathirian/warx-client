@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
@@ -5,7 +6,7 @@ import { useAssetStore } from '@/store/assetStore';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import AssetDetailSkeleton from '@/components/assets/AssetDetailSkeleton';
 
-// Import component for the Asset Detail - created in another file to keep this one focused
+// Import component for the Asset Detail - using named export
 import { AssetDetail as AssetDetailContent } from '@/components/assets/AssetDetail';
 
 const AssetDetail = () => {

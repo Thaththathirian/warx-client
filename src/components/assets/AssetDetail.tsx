@@ -156,17 +156,38 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     return '';
   };
 
-  // Safely get the current asset from either the prop or assetDetail
-  const currentAsset = asset || (assetDetail?.asset ? { 
+  // Safely get the current asset from either the prop or assetDetail,
+  // ensuring it has all required fields by providing defaults
+  const currentAsset: Asset = asset || (assetDetail?.asset ? {
     id: assetDetail.asset.id,
     name: assetDetail.asset.name,
-    status: assetDetail.asset.status || 'unknown'
-  } : undefined);
+    description: assetDetail.asset.description || '',
+    image: assetDetail.asset.image || '',
+    torrent_id: assetDetail.asset.torrent_id || null,
+    start_date: assetDetail.asset.start_date || '',
+    end_date: assetDetail.asset.end_date || '',
+    status: assetDetail.asset.status || 'unknown',
+    project_id: assetDetail.asset.project_id || 0,
+    created_at: assetDetail.asset.created_at || '',
+    updated_at: assetDetail.asset.updated_at || '',
+  } : {
+    id: 0,
+    name: 'Unknown Asset',
+    description: '',
+    image: '',
+    torrent_id: null,
+    start_date: '',
+    end_date: '',
+    status: 'unknown',
+    project_id: 0,
+    created_at: '',
+    updated_at: '',
+  });
 
   return (
     <div className="space-y-6">
       <AssetHeader 
-        asset={currentAsset!} 
+        asset={currentAsset} 
         assetDetail={assetDetail}
         calculateProgress={calculateProgress}
         onBack={onBack}
