@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
@@ -22,10 +23,10 @@ const Dashboard = () => {
   const { user } = useAuthStore();
   const { assets, getAssets, getAssetDetail, isInitialLoad, isLoading } = useAssetStore();
   const navigate = useNavigate();
+  
+  // Move all useState declarations to the top level to maintain consistent hook order
   const [content, setContent] = useState<string | null>(null);
-  const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">(
-    "weekly"
-  );
+  const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("weekly");
   const [detailsLoaded, setDetailsLoaded] = useState(false);
   const [loadingFinished, setLoadingFinished] = useState(false);
   const [assetDetailsRequested, setAssetDetailsRequested] = useState(false);
@@ -88,6 +89,7 @@ const Dashboard = () => {
   }, [assets, getAssetDetail, assetDetailsRequested]);
 
   // Calculate summary stats using memoization to prevent recalculations
+  // Make sure hooks are always called in the same order - move useMemo outside of conditionals
   const { summaryStats, detectionData } = useMemo(() => {
     // Initialize with default values
     const stats = {
@@ -231,6 +233,57 @@ const Dashboard = () => {
     };
   }, [assets, timeframe]);
 
+  // Always call platformChartData useMemo regardless of conditions - fixed the extra hook issue
+  const platformChartData = useMemo(() => {
+    // Start with empty data
+    const platformData: Array<{
+      name: string;
+      value: number;
+      color: string;
+      icon: string;
+    }> = [];
+
+    // Only process if we have loaded assets with details
+    if (assets && assets.length > 0 && detailsLoaded) {
+      // Process each asset that has details loaded
+      const assetsWithDetails = assets.filter((asset) => asset._detail);
+
+      // Platform counts
+      const platformCounts: Record<string, { count: number; color: string }> = {};
+
+      // Process all assets
+      assetsWithDetails.forEach((asset) => {
+        if (!asset._detail?.count?.detected) return;
+
+        const topPlatforms = asset._detail.count.detected.slice(0, 8);
+        topPlatforms.forEach((platform) => {
+          if (!platformCounts[platform.name]) {
+            platformCounts[platform.name] = {
+              count: 0,
+              color: platform.color_code || "#8b5cf6",
+            };
+          }
+          platformCounts[platform.name].count += platform.link_count;
+        });
+      });
+
+      // Convert to array and format for the chart
+      Object.entries(platformCounts).forEach(([name, data]) => {
+        platformData.push({
+          name,
+          value: data.count,
+          color: data.color,
+          icon: name.toLowerCase(),
+        });
+      });
+
+      // Sort by count descending and return top 8
+      return platformData.sort((a, b) => b.value - a.value).slice(0, 8);
+    }
+
+    return platformData;
+  }, [assets, detailsLoaded]);
+
   if (!user) {
     return null;
   }
@@ -270,57 +323,6 @@ const Dashboard = () => {
 
   const totalActions =
     summaryStats.detected + summaryStats.enforced + summaryStats.removed;
-
-  // Prepare platform data for the distribution chart
-  const platformChartData = useMemo(() => {
-    // Start with empty data
-    const platformData: Array<{
-      name: string;
-      value: number;
-      color: string;
-      icon: string;
-    }> = [];
-
-    // Return empty data if assets aren't loaded
-    if (!assets || assets.length === 0 || !detailsLoaded) {
-      return platformData;
-    }
-
-    // Process each asset that has details loaded
-    const assetsWithDetails = assets.filter((asset) => asset._detail);
-
-    // Platform counts
-    const platformCounts: Record<string, { count: number; color: string }> = {};
-
-    // Process all assets
-    assetsWithDetails.forEach((asset) => {
-      if (!asset._detail?.count?.detected) return;
-
-      const topPlatforms = asset._detail.count.detected.slice(0, 8);
-      topPlatforms.forEach((platform) => {
-        if (!platformCounts[platform.name]) {
-          platformCounts[platform.name] = {
-            count: 0,
-            color: platform.color_code || "#8b5cf6",
-          };
-        }
-        platformCounts[platform.name].count += platform.link_count;
-      });
-    });
-
-    // Convert to array and format for the chart
-    Object.entries(platformCounts).forEach(([name, data]) => {
-      platformData.push({
-        name,
-        value: data.count,
-        color: data.color,
-        icon: name.toLowerCase(),
-      });
-    });
-
-    // Sort by count descending and return top 8
-    return platformData.sort((a, b) => b.value - a.value).slice(0, 8);
-  }, [assets, detailsLoaded]);
 
   return (
     <DashboardLayout>
