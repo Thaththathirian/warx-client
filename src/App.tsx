@@ -40,7 +40,7 @@ const AppRoutes = () => {
     if (!isAuthenticated && 
         location.pathname !== '/login' && 
         location.pathname !== '/') {
-      navigate('/login');
+      navigate('/login', { replace: true });
     }
   }, [checkAuth, isAuthenticated, location.pathname, navigate]);
   

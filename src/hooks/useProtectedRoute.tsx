@@ -18,6 +18,7 @@ export const useProtectedRoute = () => {
     // Only redirect if not on login page and not authenticated
     if (!isLoading && !isAuthenticated && location.pathname !== '/login') {
       navigate('/login');
+      navigate('/login', { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate, location.pathname, checkAuth]);
 
