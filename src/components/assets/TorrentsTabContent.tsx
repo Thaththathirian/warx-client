@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect } from "react";
 import { TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, Network, Database } from "lucide-react";
+import { Users, Network, Database,  ExternalLink } from "lucide-react";
 import { useAssetStore } from "@/store/assetStore";
 import LatestPeersTable from "./LatestPeersTable";
 import ThreeJsStatCard from "./ThreeJsStatCard";
@@ -28,6 +27,8 @@ const TorrentsTabContent = () => {
   const hasTorrentData =
     !!assetDetail.torrent && Object.keys(assetDetail.torrent).length > 0;
 
+    const torrentId = assetDetail.torrent?.project?.id?.toString() || '';
+
   return (
     <TabsContent value="torrents" className="space-y-6 mt-6">
       {!hasTorrentData ? (
@@ -42,6 +43,20 @@ const TorrentsTabContent = () => {
         </Card>
       ) : (
         <>
+          {/* View More Link */}
+          {torrentId && (
+            <div className="flex justify-end mb-2">
+              <a
+                href={`https://nettrace.warx.in/project/${torrentId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center text-theme-green-600 hover:text-theme-green-700 text-sm font-medium"
+              >
+                View details <ExternalLink className="h-4 w-4 ml-1" />
+              </a>
+            </div>
+          )}
+
           {/* Stat Cards with reduced height */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <ThreeJsStatCard
@@ -93,7 +108,9 @@ const TorrentsTabContent = () => {
             <Card>
               <CardContent className="p-6">
                 <h3 className="text-lg font-medium mb-2">ISP Distribution</h3>
-                <IspDistributionPieChart ispData={assetDetail.torrent?.isp_stats || []} />
+                <IspDistributionPieChart
+                  ispData={assetDetail.torrent?.isp_stats || []}
+                />
               </CardContent>
             </Card>
           </div>
@@ -101,7 +118,9 @@ const TorrentsTabContent = () => {
           {/* Geographic Distribution Chart */}
           <Card>
             <CardContent className="p-6">
-              <h3 className="text-lg font-medium mb-2">Geographic Distribution</h3>
+              <h3 className="text-lg font-medium mb-2">
+                Geographic Distribution
+              </h3>
               <GeographicDistributionChart
                 countryStats={assetDetail.torrent?.country_stats || []}
               />
