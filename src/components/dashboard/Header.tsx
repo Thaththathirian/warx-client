@@ -170,7 +170,7 @@ export function Header() {
               {/* <DropdownMenuItem>Profile</DropdownMenuItem>
               <DropdownMenuItem>Settings</DropdownMenuItem> */}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="text-destructive">
+              <DropdownMenuItem onClick={handleLogout} className="text-destructive dark:text-[#f85353]">
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>

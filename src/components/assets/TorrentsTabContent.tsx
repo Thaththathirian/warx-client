@@ -75,7 +75,7 @@ const TorrentsTabContent = () => {
           </div>
 
           {/* Charts Layout */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Seeder/Leecher Chart */}
             <Card>
               <CardContent className="p-6">

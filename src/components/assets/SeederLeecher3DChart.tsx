@@ -1,4 +1,3 @@
-
 import React from "react";
 import ReactApexChart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
@@ -17,9 +16,6 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
   
   const seederPercentage = total > 0 ? Math.round((seederCount / total) * 100) : 0;
   const leecherPercentage = total > 0 ? Math.round((leecherCount / total) * 100) : 0;
-
-  const chartLabelColor =
-  getComputedStyle(document.documentElement).getPropertyValue('--chart-label-color')?.trim() || '#333';
   
   const options: ApexOptions = {
     chart: {
@@ -38,14 +34,15 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
         }
       },
       toolbar: {
-        show: false // Remove download option
+        show: false
       }
     },
     labels: [`Seeders (${seederPercentage}%)`, `Leechers (${leecherPercentage}%)`],
     colors: ['#10b981', '#f43f5e'],
     plotOptions: {
       pie: {
-        offsetY: 10,
+        customScale: 0.9, // Scale down pie slightly to make room for labels
+        offsetY: 0, // Center the chart vertically
         donut: {
           size: '65%',
           labels: {
@@ -75,7 +72,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       }
     },
     dataLabels: {
-      enabled: false // Disabling outer labels for cleaner look
+      enabled: false
     },
     fill: {
       type: 'gradient',
@@ -95,27 +92,38 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       horizontalAlign: 'center',
       fontSize: '12px',
       labels: {
-        colors: 'var(--chart-legend-color, #333)'
+        colors: 'var(--chart-legend-color, #333)',
+        useSeriesColors: false
       },
       itemMargin: {
         horizontal: 8,
-        vertical: 2 // Reduced from 3
+        vertical: 3
       },
-
-      offsetY: 15, // Negative value to reduce space
+      formatter: function(seriesName, opts) {
+        // Made the count bold, similar to IspDistributionPieChart
+        return `${seriesName.split(' ')[0]}: <strong>${opts.w.globals.series[opts.seriesIndex]}</strong>`;
+      },
+      offsetY: 0
     },
     stroke: {
-      width: 2
+      width: 2,
+      colors: ['var(--chart-stroke-color, #fff)']
     },
     tooltip: {
       enabled: true,
       style: {
         fontSize: '12px'
       },
-      y: {
-        formatter: function(val) {
-          return val.toString();
-        }
+      custom: function({ series, seriesIndex, dataPointIndex, w }) {
+        const value = series[seriesIndex];
+        const percent = ((value / series.reduce((a, b) => a + b, 0)) * 100).toFixed(1);
+        const label = w.globals.labels[seriesIndex].split(' ')[0];
+        return `
+          <div class="custom-tooltip dark:bg-gray-800 bg-white p-2 text-xs rounded-md shadow-md border dark:border-gray-700 border-gray-200">
+            <span class="font-medium dark:text-gray-200">${label}</span><br>
+            <span class="text-${seriesIndex === 0 ? 'green' : 'red'}-500 dark:text-${seriesIndex === 0 ? 'green' : 'red'}-400 font-semibold">${value} (${percent}%)</span>
+          </div>
+        `;
       }
     },
     responsive: [{
@@ -127,21 +135,34 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
         },
         legend: {
           position: 'bottom',
-          offsetY: 15
+          offsetY: 0,
+          fontSize: '10px'
+        },
+        plotOptions: {
+          pie: {
+            customScale: 0.85
+          }
         }
       }
     }]
   };
 
+  if (seederCount === 0 && leecherCount === 0) {
+    return (
+      <div className="h-[300px] flex items-center justify-center">
+        <p className="text-muted-foreground">No seeder/leecher data available</p>
+      </div>
+    );
+  }
+
   return (
-    // <div className="h-[260px] flex items-center justify-center">
-    <div className="w-full h-full min-h-[260px] flex flex-col items-center justify-center">
+    <div className="w-full" style={{ paddingTop: '20px' }}>
       <ReactApexChart 
         options={options} 
         series={series} 
         type="donut" 
-        height={260}
-        width="100%"
+        height={300}
+        width="100%" 
       />
     </div>
   );
