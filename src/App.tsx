@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,13 +14,52 @@ import { SidebarProvider } from "@/hooks/use-sidebar";
 import React, { useEffect } from 'react';
 import { useAuthStore } from "./store/authStore";
 
-// Create the query client outside of the component
-const queryClient = new QueryClient();
+// Create the query client with custom config for caching
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes before data is considered stale
+      cacheTime: 1000 * 60 * 30, // 30 minutes before cache is garbage collected
+      refetchOnWindowFocus: false, // Don't refetch when window regains focus
+      retry: 1, // Only retry failed requests once
+    },
+  },
+});
 
-const AppRoutes = () => {
-  const { checkAuth, isAuthenticated, theme } = useAuthStore();
+// Protected route component
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const { isAuthenticated, checkAuth, isLoading } = useAuthStore();
   const location = useLocation();
   const navigate = useNavigate();
+  
+  useEffect(() => {
+    // Check authentication on mount
+    checkAuth();
+    
+    // Redirect to login if not authenticated and trying to access a protected route
+    if (!isLoading && !isAuthenticated && 
+        location.pathname !== '/login' && 
+        location.pathname !== '/') {
+      navigate('/login', { replace: true });
+    }
+  }, [checkAuth, isAuthenticated, isLoading, location.pathname, navigate]);
+  
+  // Show nothing while checking authentication
+  if (isLoading) {
+    return null;
+  }
+  
+  // If authenticated, render children
+  if (isAuthenticated) {
+    return <>{children}</>;
+  }
+  
+  // Otherwise, redirect to login
+  return <Navigate to="/login" replace />;
+};
+
+const AppRoutes = () => {
+  const { isAuthenticated, theme } = useAuthStore();
   
   // Apply theme on first load and when changed
   useEffect(() => {
@@ -32,28 +70,16 @@ const AppRoutes = () => {
     }
   }, [theme]);
   
-  // Check authentication on app load or route change
-  useEffect(() => {
-    checkAuth();
-    
-    // Redirect to login if not authenticated and trying to access a protected route
-    if (!isAuthenticated && 
-        location.pathname !== '/login' && 
-        location.pathname !== '/') {
-      navigate('/login', { replace: true });
-    }
-  }, [checkAuth, isAuthenticated, location.pathname, navigate]);
-  
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/dashboard/:page" element={<Dashboard />} />
-      <Route path="/users" element={<Users />} />
-      <Route path="/reports" element={<Reports />} />
-      <Route path="/assets" element={<Assets />} />
-      <Route path="/assets/:id" element={<AssetDetail />} />
+      <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/dashboard/:page" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
+      <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+      <Route path="/assets" element={<ProtectedRoute><Assets /></ProtectedRoute>} />
+      <Route path="/assets/:id" element={<ProtectedRoute><AssetDetail /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

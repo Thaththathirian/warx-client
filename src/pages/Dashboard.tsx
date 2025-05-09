@@ -10,21 +10,24 @@ import { Ban } from "lucide-react";
 import DashboardOverviewCharts from "@/components/dashboard/DashboardOverviewCharts";
 import DashboardDetectionActivityChart from "@/components/dashboard/DashboardDetectionActivityChart";
 import StatCard from "@/components/dashboard/StatCard";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import PlatformDistributionChart from "@/components/assets/PlatformDistributionChart";
 import DashboardTorrentSummary from "@/components/dashboard/DashboardTorrentSummary";
+import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
+import { useProtectedRoute } from "@/hooks/useProtectedRoute";
+import AnimatedCounter from "@/components/common/AnimatedCounter";
 
 const Dashboard = () => {
+  const { isLoading: isAuthLoading } = useProtectedRoute();
   const { user } = useAuthStore();
-  const { assets, getAssets, getAssetDetail } = useAssetStore();
+  const { assets, getAssets, getAssetDetail, isInitialLoad, isLoading } = useAssetStore();
   const navigate = useNavigate();
   const [content, setContent] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">(
     "weekly"
   );
-  const [isLoading, setIsLoading] = useState(true);
   const [detailsLoaded, setDetailsLoaded] = useState(false);
+  const [loadingFinished, setLoadingFinished] = useState(false);
   const [assetDetailsRequested, setAssetDetailsRequested] = useState(false);
 
   // Used for detection activity chart
@@ -37,12 +40,10 @@ const Dashboard = () => {
   // Load initial assets
   useEffect(() => {
     if (!user) {
-      navigate("/login");
       return;
     }
 
     const loadData = async () => {
-      setIsLoading(true);
       try {
         // Get assets with a smaller batch size to prevent browser freezes
         await getAssets(1, 20);
@@ -50,8 +51,6 @@ const Dashboard = () => {
       } catch (error) {
         console.error("Error loading dashboard data:", error);
         toast.error("Failed to load dashboard data");
-      } finally {
-        setIsLoading(false);
       }
     };
 
@@ -64,7 +63,6 @@ const Dashboard = () => {
       if (!assets || assets.length === 0 || assetDetailsRequested) return;
 
       try {
-        setIsLoading(true);
         setAssetDetailsRequested(true); // Mark that we've started the requests
 
         // Create an array of promises to load all asset details - but limit to first 5 to avoid excessive requests
@@ -74,10 +72,15 @@ const Dashboard = () => {
         // Wait for all details to be loaded
         await Promise.all(detailPromises);
         setDetailsLoaded(true);
-        setIsLoading(false);
+        
+        // Add a small delay before showing content to allow for animations
+        setTimeout(() => {
+          setLoadingFinished(true);
+        }, 300);
       } catch (error) {
         console.error("Error loading asset details:", error);
-        setIsLoading(false);
+        // Still mark as finished even if there's an error
+        setLoadingFinished(true);
       }
     };
 
@@ -232,6 +235,18 @@ const Dashboard = () => {
     return null;
   }
 
+  // Show skeleton while loading
+  if (isAuthLoading || isLoading || isInitialLoad || !loadingFinished) {
+    return (
+      <DashboardLayout>
+        <div className="container mx-auto p-4 overflow-x-hidden">
+          <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
+          <DashboardSkeleton />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   const getGradientClass = (type: "detected" | "enforced" | "removed") => {
     if (type === "detected")
       return "bg-gradient-to-r from-blue-400 to-blue-600";
@@ -332,165 +347,144 @@ const Dashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {isLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="p-4 rounded-lg border">
-                      <Skeleton className="h-6 w-24 mb-2" />
-                      <Skeleton className="h-8 w-12" />
-                    </div>
-                  ))}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div
+                  className={`p-4 rounded-lg ${getGradientClass(
+                    "detected"
+                  )} text-white relative`}
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-medium">Detected</h3>
+                    <Shield className="h-5 w-5 opacity-70" />
+                  </div>
+                  <p className="text-2xl font-bold">
+                    <AnimatedCounter end={summaryStats.detected} />
+                  </p>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div
-                    className={`p-4 rounded-lg ${getGradientClass(
-                      "detected"
-                    )} text-white relative`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-medium">Detected</h3>
-                      <Shield className="h-5 w-5 opacity-70" />
-                    </div>
-                    <p className="text-2xl font-bold">
-                      {summaryStats.detected}
-                    </p>
-                  </div>
 
-                  <div
-                    className={`p-4 rounded-lg ${getGradientClass(
-                      "enforced"
-                    )} text-white relative`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-medium">Enforced</h3>
-                      <Check className="h-5 w-5 opacity-70" />
-                    </div>
-                    <p className="text-2xl font-bold">
-                      {summaryStats.enforced}
-                    </p>
+                <div
+                  className={`p-4 rounded-lg ${getGradientClass(
+                    "enforced"
+                  )} text-white relative`}
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-medium">Enforced</h3>
+                    <Check className="h-5 w-5 opacity-70" />
                   </div>
-
-                  <div
-                    className={`p-4 rounded-lg ${getGradientClass(
-                      "removed"
-                    )} text-white relative`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-medium">Removed</h3>
-                      <Ban className="h-5 w-5 opacity-70" />
-                    </div>
-                    <p className="text-2xl font-bold">{summaryStats.removed}</p>
-                  </div>
+                  <p className="text-2xl font-bold">
+                    <AnimatedCounter end={summaryStats.enforced} />
+                  </p>
                 </div>
-              )}
+
+                <div
+                  className={`p-4 rounded-lg ${getGradientClass(
+                    "removed"
+                  )} text-white relative`}
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-medium">Removed</h3>
+                    <Ban className="h-5 w-5 opacity-70" />
+                  </div>
+                  <p className="text-2xl font-bold">
+                    <AnimatedCounter end={summaryStats.removed} />
+                  </p>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
           {/* Key metrics cards */}
-          {!isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard
-                title="Enforcement Rate"
-                value={`${enforcementRate}%`}
-                description="of detected content enforced"
-                trend={
-                  enforcementRate > 60
-                    ? { value: 5.2, isPositive: true }
-                    : { value: 3.1, isPositive: false }
-                }
-                delay={0}
-              />
-              <StatCard
-                title="Removal Rate"
-                value={`${removalRate}%`}
-                description="of enforced content removed"
-                trend={
-                  removalRate > 50
-                    ? { value: 2.5, isPositive: true }
-                    : { value: 1.8, isPositive: false }
-                }
-                delay={1}
-              />
-              <StatCard
-                title="Protection Coverage"
-                value={`${assets?.length || 0}`}
-                description="assets under protection"
-                trend={{ value: 0, isPositive: true }}
-                delay={2}
-              />
-              <StatCard
-                title="Total Actions"
-                value={`${totalActions}`}
-                description="across all assets"
-                trend={{
-                  value: totalActions > 100 ? 12.5 : 0,
-                  isPositive: totalActions > 100,
-                }}
-                delay={3}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard
+              title="Enforcement Rate"
+              value={`${enforcementRate}%`}
+              description="of detected content enforced"
+              trend={
+                enforcementRate > 60
+                  ? { value: 5.2, isPositive: true }
+                  : { value: 3.1, isPositive: false }
+              }
+              delay={0}
+              animate={true}
+            />
+            <StatCard
+              title="Removal Rate"
+              value={`${removalRate}%`}
+              description="of enforced content removed"
+              trend={
+                removalRate > 50
+                  ? { value: 2.5, isPositive: true }
+                  : { value: 1.8, isPositive: false }
+              }
+              delay={1}
+              animate={true}
+            />
+            <StatCard
+              title="Protection Coverage"
+              value={`${assets?.length || 0}`}
+              description="assets under protection"
+              trend={{ value: 0, isPositive: true }}
+              delay={2}
+              animate={true}
+            />
+            <StatCard
+              title="Total Actions"
+              value={`${totalActions}`}
+              description="across all assets"
+              trend={{
+                value: totalActions > 100 ? 12.5 : 0,
+                isPositive: totalActions > 100,
+              }}
+              delay={3}
+              animate={true}
+            />
+          </div>
+
+          {/* Detection activity chart */}
+          <div className="overflow-hidden">
+            <div className="pt-4">
+              <DashboardDetectionActivityChart
+                timeframe={timeframe}
+                setTimeframe={setTimeframe}
+                detectionData={detectionData}
+                colors={colors}
               />
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-32 w-full rounded-lg" />
-              ))}
-            </div>
-          )}
+          </div>
 
-          {/* Only render detection activity chart once data is loaded */}
-          {!isLoading && (
-            <div className="overflow-hidden">
-              <div className="pt-4">
-                <DashboardDetectionActivityChart
-                  timeframe={timeframe}
-                  setTimeframe={setTimeframe}
-                  detectionData={detectionData}
-                  colors={colors}
-                />
-              </div>
-            </div>
-          )}
-
-          {!isLoading && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Platform Distribution Chart - upgraded with better sizing */}
-              <Card className="overflow-hidden h-full flex flex-col">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-xl">
-                    Platform Distribution
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="flex-1 flex items-center justify-center py-4">
-                  <div className="w-full h-full flex items-center justify-center">
-                    <PlatformDistributionChart platformData={platformChartData} />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Overview Charts */}
-              <DashboardOverviewCharts />
-            </div>
-          )}
-
-          {/* Platform Analytics */}
-          {!isLoading && (
-            <Card className="overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Platform Distribution Chart - upgraded with better sizing */}
+            <Card className="overflow-hidden h-full flex flex-col">
               <CardHeader className="pb-2">
-                <CardTitle className="text-xl">Platform Analytics</CardTitle>
+                <CardTitle className="text-xl">
+                  Platform Distribution
+                </CardTitle>
               </CardHeader>
-              <CardContent>
-                <PlatformDistributionSummary />
+              <CardContent className="flex-1 flex items-center justify-center py-4">
+                <div className="w-full h-full flex items-center justify-center">
+                  <PlatformDistributionChart platformData={platformChartData} />
+                </div>
               </CardContent>
             </Card>
-          )}
+
+            {/* Overview Charts */}
+            <DashboardOverviewCharts />
+          </div>
+
+          {/* Platform Analytics */}
+          <Card className="overflow-hidden">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl">Platform Analytics</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PlatformDistributionSummary />
+            </CardContent>
+          </Card>
 
           {/* Torrent Summary */}
-          {!isLoading && detailsLoaded && (
+          {detailsLoaded && (
             <DashboardTorrentSummary />
           )}
-
-          
         </div>
       </div>
     </DashboardLayout>
