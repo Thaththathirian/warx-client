@@ -1,10 +1,10 @@
 
 import { create } from 'zustand';
-import { persist, createJSONStorage, PersistOptions } from 'zustand/middleware';
+import { persist, createJSONStorage, StateStorage } from 'zustand/middleware';
 
 // Custom storage that uses sessionStorage instead of localStorage
 // This ensures data is kept during navigation but cleared when browser is closed
-export const sessionStorage = {
+export const sessionStorage: StateStorage = {
   getItem: (name: string): string | null => {
     const str = window.sessionStorage.getItem(name);
     return str ?? null;
@@ -21,13 +21,13 @@ export const sessionStorage = {
 export function createPersistMiddleware<T extends object>(
   name: string, 
   blacklist?: (keyof T)[]
-): any {
-  return persist<T>(
-    (set, get, store) => store,
+) {
+  return (config: any) => persist(
+    config,
     {
       name,
       storage: createJSONStorage(() => sessionStorage),
-      partialize: (state) => 
+      partialize: (state: T) => 
         Object.fromEntries(
           Object.entries(state as Record<string, any>).filter(([key]) => {
             // Skip functions and specified blacklisted keys
