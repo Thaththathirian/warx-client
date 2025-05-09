@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowDown, ArrowUp } from 'lucide-react';
@@ -7,22 +8,26 @@ import CircularProgressCountUp from '@/components/common/CircularProgressCountUp
 interface StatCardProps {
   title: string;
   value: string;
-  description: string;
+  icon?: React.ReactNode;
+  description?: string;
   trend?: {
     value: number;
     isPositive: boolean;
   };
   delay?: number;
   animate?: boolean;
+  className?: string;
 }
 
 const StatCard = ({
   title,
   value,
-  description,
+  icon,
+  description = '',
   trend,
   delay = 0,
-  animate = false
+  animate = false,
+  className = ''
 }: StatCardProps) => {
   const [visible, setVisible] = useState(false);
 
@@ -39,13 +44,16 @@ const StatCard = ({
     <Card
       className={`overflow-hidden transition-all duration-500 ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-      }`}
+      } ${className}`}
     >
       <CardContent className="p-6">
         <div className="flex flex-col">
-          <p className="text-sm font-medium text-muted-foreground mb-1">
-            {title}
-          </p>
+          <div className="flex justify-between items-start mb-1">
+            <p className="text-sm font-medium text-muted-foreground">
+              {title}
+            </p>
+            {icon && <span className="text-muted-foreground">{icon}</span>}
+          </div>
           <div className="flex items-baseline mb-1">
             <h4 className="text-2xl font-bold">
               {animate ? (
@@ -90,7 +98,7 @@ const StatCard = ({
               </span>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">{description}</p>
+          {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
       </CardContent>
     </Card>

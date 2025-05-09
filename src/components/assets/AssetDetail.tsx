@@ -1,3 +1,4 @@
+
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useAssetStore, Asset } from '@/store/assetStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,15 +12,9 @@ import LinksTabContent from './LinksTabContent';
 import AssetDetailSkeleton from './AssetDetailSkeleton';
 
 interface AssetDetailProps {
-  asset: Asset;
+  asset?: Asset;
   onBack: () => void;
 }
-
-const COLORS = {
-  detected: '#8b5cf6',
-  enforced: '#10b981',
-  removed: '#f43f5e',
-};  
 
 export function AssetDetail({ asset, onBack }: AssetDetailProps) {
   const { assetDetail, isLoadingDetail, getAssetDetail } = useAssetStore();   
@@ -161,10 +156,17 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     return '';
   };
 
+  // Safely get the current asset from either the prop or assetDetail
+  const currentAsset = asset || (assetDetail?.asset ? { 
+    id: assetDetail.asset.id,
+    name: assetDetail.asset.name,
+    status: assetDetail.asset.status || 'unknown'
+  } : undefined);
+
   return (
     <div className="space-y-6">
       <AssetHeader 
-        asset={asset} 
+        asset={currentAsset!} 
         assetDetail={assetDetail}
         calculateProgress={calculateProgress}
         onBack={onBack}
@@ -242,3 +244,9 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
     </div>
   );
 }
+
+const COLORS = {
+  detected: '#8b5cf6',
+  enforced: '#10b981',
+  removed: '#f43f5e',
+};

@@ -6,7 +6,7 @@ import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import AssetDetailSkeleton from '@/components/assets/AssetDetailSkeleton';
 
 // Import component for the Asset Detail - created in another file to keep this one focused
-import AssetDetailContent from '@/components/assets/AssetDetail';
+import { AssetDetail as AssetDetailContent } from '@/components/assets/AssetDetail';
 
 const AssetDetail = () => {
   const { id } = useParams<{ id: string }>();

@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -19,7 +20,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes before data is considered stale
-      cacheTime: 1000 * 60 * 30, // 30 minutes before cache is garbage collected
+      gcTime: 1000 * 60 * 30, // 30 minutes before cache is garbage collected (formerly cacheTime)
       refetchOnWindowFocus: false, // Don't refetch when window regains focus
       retry: 1, // Only retry failed requests once
     },
