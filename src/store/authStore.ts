@@ -1,3 +1,4 @@
+
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import axios from 'axios';
@@ -22,7 +23,7 @@ interface AuthState {
   setTheme: (theme: 'light' | 'dark') => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
-  checkAuth: () => void;
+  checkAuth: () => Promise<boolean>;
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -75,20 +76,44 @@ export const useAuthStore = create<AuthState>()(
           }
         },
         logout: () => {
-          // Clear user data but keep theme preference
+          // Clear all session data
+          sessionStorage.clear();
+          
+          // Reset Axios defaults
+          axios.defaults.headers.common['Authorization'] = '';
+          
+          // Clear authentication state
           const currentTheme = get().theme;
-          set({ user: null, isAuthenticated: false, theme: currentTheme });
-          toast.info('Logged out successfully');
-          // Redirect handled in components that use this function
-        },
-        checkAuth: () => {
-          // Reset auth state to ensure login is required
-          set(state => {
-            if (!state.user) {
-              return { isAuthenticated: false };
-            }
-            return state;
+          set({ 
+            user: null, 
+            isAuthenticated: false, 
+            theme: currentTheme,
+            error: null
           });
+          
+          toast.info('Logged out successfully');
+        },
+        checkAuth: async () => {
+          set({ isLoading: true });
+          try {
+            // Check if we have user data and consider it valid
+            const userData = get().user;
+            const isValidSession = !!userData && !!userData.logged_in;
+            
+            set({ 
+              isAuthenticated: isValidSession, 
+              isLoading: false 
+            });
+            
+            return isValidSession;
+          } catch (error) {
+            set({ 
+              isAuthenticated: false, 
+              isLoading: false,
+              error: 'Authentication check failed'
+            });
+            return false;
+          }
         }
       }),
       {

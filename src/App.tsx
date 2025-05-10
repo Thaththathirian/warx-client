@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import { SidebarProvider } from "@/hooks/use-sidebar";
 import React, { useEffect } from 'react';
 import { useAuthStore } from "./store/authStore";
+import { useProtectedRoute } from "./hooks/useProtectedRoute";
 
 // Create the query client with custom config for caching
 const queryClient = new QueryClient({
@@ -27,35 +28,23 @@ const queryClient = new QueryClient({
   },
 });
 
-// Protected route component
+// Protected route component with enhanced security
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated, checkAuth, isLoading } = useAuthStore();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useProtectedRoute();
   
-  useEffect(() => {
-    // Check authentication on mount
-    checkAuth();
-    
-    // Redirect to login if not authenticated and trying to access a protected route
-    if (!isLoading && !isAuthenticated && 
-        location.pathname !== '/login' && 
-        location.pathname !== '/') {
-      navigate('/login', { replace: true });
-    }
-  }, [checkAuth, isAuthenticated, isLoading, location.pathname, navigate]);
-  
-  // Show nothing while checking authentication
+  // Show loading state while checking auth
   if (isLoading) {
-    return null;
+    return <div className="flex h-screen w-full items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+    </div>;
   }
   
-  // If authenticated, render children
+  // Only render children if authenticated
   if (isAuthenticated) {
     return <>{children}</>;
   }
   
-  // Otherwise, redirect to login
+  // This will not normally be reached due to the redirect in useProtectedRoute
   return <Navigate to="/login" replace />;
 };
 
