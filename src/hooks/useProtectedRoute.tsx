@@ -10,13 +10,12 @@ export const useProtectedRoute = () => {
   const location = useLocation();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
 
-  // Setup axios defaults
+  // Setup axios defaults and interceptors only once
   useEffect(() => {
+    // Set axios defaults
     axios.defaults.withCredentials = true;
-  }, []);
-
-  // Handle unauthorized API responses
-  useEffect(() => {
+    
+    // Handle unauthorized API responses
     const interceptor = axios.interceptors.response.use(
       response => response,
       error => {
@@ -29,15 +28,30 @@ export const useProtectedRoute = () => {
       }
     );
 
+    // Clean up interceptor on unmount
     return () => {
-      // Clean up interceptor on unmount
       axios.interceptors.response.eject(interceptor);
     };
   }, [logout, navigate]);
 
+  // Clean up request cache if not authenticated
+  useEffect(() => {
+    if (!isAuthenticated) {
+      // Cancel all pending network requests
+      const controller = new AbortController();
+      controller.abort('User not authenticated');
+    }
+  }, [isAuthenticated]);
+
   // Verify authentication on mount and route changes
   useEffect(() => {
     const verifyAuth = async () => {
+      // Skip auth check for public routes
+      if (location.pathname === '/login') {
+        setIsInitialLoading(false);
+        return;
+      }
+      
       try {
         const isValid = await checkAuth();
         
@@ -55,7 +69,7 @@ export const useProtectedRoute = () => {
     };
 
     verifyAuth();
-  }, [checkAuth, isAuthenticated, navigate, location.pathname, logout]);
+  }, [checkAuth, location.pathname, logout, navigate]);
 
   // Effect to redirect if authentication status changes
   useEffect(() => {

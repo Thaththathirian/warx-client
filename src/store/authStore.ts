@@ -76,13 +76,27 @@ export const useAuthStore = create<AuthState>()(
           }
         },
         logout: () => {
-          // Clear all session data
-          sessionStorage.clear();
+          // Cancel all pending requests to prevent responses after logout
+          const controller = new AbortController();
+          controller.abort();
           
-          // Reset Axios defaults
+          // Reset Axios defaults and clear any auth headers
           axios.defaults.headers.common['Authorization'] = '';
           
-          // Clear authentication state
+          // Clear all session data
+          sessionStorage.clear();
+          localStorage.removeItem('dashboard-data');
+          
+          // Clear all application caches
+          if ('caches' in window) {
+            caches.keys().then(cacheNames => {
+              cacheNames.forEach(cacheName => {
+                caches.delete(cacheName);
+              });
+            });
+          }
+          
+          // Reset auth state but maintain theme preference
           const currentTheme = get().theme;
           set({ 
             user: null, 

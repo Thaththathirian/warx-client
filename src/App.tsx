@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
@@ -31,6 +31,7 @@ const queryClient = new QueryClient({
 // Protected route component with enhanced security
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading } = useProtectedRoute();
+  const location = useLocation();
   
   // Show loading state while checking auth
   if (isLoading) {
@@ -44,8 +45,13 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return <>{children}</>;
   }
   
-  // This will not normally be reached due to the redirect in useProtectedRoute
-  return <Navigate to="/login" replace />;
+  // Force redirect to login if not authenticated
+  if (!isAuthenticated && location.pathname !== '/login') {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+  
+  // Should not normally reach here due to the redirect in useProtectedRoute
+  return null;
 };
 
 const AppRoutes = () => {
@@ -64,12 +70,16 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
+      
+      {/* All protected routes */}
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/dashboard/:page" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
       <Route path="/assets" element={<ProtectedRoute><Assets /></ProtectedRoute>} />
       <Route path="/assets/:id" element={<ProtectedRoute><AssetDetail /></ProtectedRoute>} />
+      
+      {/* Catch all route */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
