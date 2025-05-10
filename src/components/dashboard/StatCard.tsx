@@ -48,8 +48,8 @@ const StatCard = ({
     >
       <CardContent className="p-6">
         <div className="flex flex-col">
-          <div className="flex justify-between items-start mb-1">
-            <p className="text-sm font-medium text-muted-foreground">
+          <div className="flex justify-between items-center mb-1">
+            <p className="text-sm font-medium ">
               {title}
             </p>
             {icon && <span className="text-muted-foreground">{icon}</span>}

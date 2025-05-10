@@ -97,7 +97,7 @@ const SeederLeecher3DChart: React.FC<SeederLeecher3DChartProps> = ({
       },
       itemMargin: {
         horizontal: 8,
-        vertical: 3
+        vertical: 18
       },
       formatter: function(seriesName, opts) {
         // Made the count bold, similar to IspDistributionPieChart

@@ -26,7 +26,7 @@ const Dashboard = () => {
   
   // Move all useState declarations to the top level to maintain consistent hook order
   const [content, setContent] = useState<string | null>(null);
-  const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("weekly");
+  const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("daily");
   const [detailsLoaded, setDetailsLoaded] = useState(false);
   const [loadingFinished, setLoadingFinished] = useState(false);
   const [assetDetailsRequested, setAssetDetailsRequested] = useState(false);
