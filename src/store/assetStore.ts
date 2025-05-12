@@ -171,6 +171,9 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 // Blacklist these properties from persistence
 const blacklistedProps: (keyof AssetState)[] = ['isLoading', 'isLoadingDetail', 'error', 'pendingRequests'];
 
+// Create a controller for cancelling requests
+let abortController: AbortController | null = null;
+
 // Create the store with devtools and persistence
 export const useAssetStore = create<AssetState>()(
   devtools(
@@ -202,8 +205,15 @@ export const useAssetStore = create<AssetState>()(
           
           // If this exact request is already in progress, don't duplicate it
           if (get().pendingRequests[requestKey]) {
+            console.log('Skipping duplicate assets request');
             return;
           }
+          
+          // Cancel any pending requests before making a new one
+          if (abortController) {
+            abortController.abort();
+          }
+          abortController = new AbortController();
           
           set(state => ({ 
             pendingRequests: { ...state.pendingRequests, [requestKey]: true },
@@ -214,7 +224,8 @@ export const useAssetStore = create<AssetState>()(
           try {
             const response = await axios.get(`${API_BASE_URL}/company/get_assets`, {
               params: { page, limit },
-              withCredentials: true
+              withCredentials: true,
+              signal: abortController.signal
             });
             
             if (response.status === 200) {
@@ -236,12 +247,17 @@ export const useAssetStore = create<AssetState>()(
               }));
             }
           } catch (error: any) {
-            set(state => ({
-              isLoading: false,
-              error: error.response?.data?.message || 'Failed to fetch assets',
-              pendingRequests: { ...state.pendingRequests, [requestKey]: false }
-            }));
-            toast.error(error.response?.data?.message || 'Failed to fetch assets');
+            // Don't show error if it's an abort error (cancelled on purpose)
+            if (error.name !== 'AbortError') {
+              set(state => ({
+                isLoading: false,
+                error: error.response?.data?.message || 'Failed to fetch assets',
+                pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+              }));
+              toast.error(error.response?.data?.message || 'Failed to fetch assets');
+            }
+          } finally {
+            abortController = null;
           }
         },
 
@@ -272,6 +288,12 @@ export const useAssetStore = create<AssetState>()(
             return targetAsset._detail;
           }
           
+          // Cancel any pending detail requests before making a new one
+          if (abortController) {
+            abortController.abort();
+          }
+          abortController = new AbortController();
+          
           // Otherwise, fetch the details
           set(state => ({ 
             pendingRequests: { ...state.pendingRequests, [requestKey]: true },
@@ -281,7 +303,8 @@ export const useAssetStore = create<AssetState>()(
           
           try {        
             const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
-              withCredentials: true
+              withCredentials: true,
+              signal: abortController.signal
             });
             
             if (response.status === 200) {
@@ -320,13 +343,18 @@ export const useAssetStore = create<AssetState>()(
               return null;
             }
           } catch (error: any) {
-            set(state => ({
-              isLoadingDetail: false,
-              error: error.response?.data?.message || 'Failed to fetch asset details',
-              pendingRequests: { ...state.pendingRequests, [requestKey]: false }
-            }));
-            toast.error(error.response?.data?.message || 'Failed to fetch asset details');
+            // Don't show error if it's an abort error (cancelled on purpose)
+            if (error.name !== 'AbortError') {
+              set(state => ({
+                isLoadingDetail: false,
+                error: error.response?.data?.message || 'Failed to fetch asset details',
+                pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+              }));
+              toast.error(error.response?.data?.message || 'Failed to fetch asset details');
+            }
             return null;
+          } finally {
+            abortController = null;
           }
         },
 

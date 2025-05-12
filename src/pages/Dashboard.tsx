@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
 import { useAssetStore } from "@/store/assetStore";
@@ -17,6 +17,20 @@ import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 import { useProtectedRoute } from "@/hooks/useProtectedRoute";
 import AnimatedCounter from "@/components/common/AnimatedCounter";
 
+interface PlatformChartData {
+  name: string;
+  value: number;
+  color: string;
+  icon: string;  // Changed from optional to required to match component expectations
+}
+
+interface DetectionDataPoint {
+  name: string;
+  detected: number;
+  enforced: number;
+  removed: number;
+}
+
 const Dashboard = () => {
   const { isLoading: isAuthLoading } = useProtectedRoute();
   const { user } = useAuthStore();
@@ -31,7 +45,10 @@ const Dashboard = () => {
   );
   const [detailsLoaded, setDetailsLoaded] = useState(false);
   const [loadingFinished, setLoadingFinished] = useState(false);
-  const [assetDetailsRequested, setAssetDetailsRequested] = useState(false);
+  
+  // Use refs to prevent duplicate asset loading
+  const assetsFetched = useRef(false);
+  const detailsFetched = useRef(false);
 
   // Used for detection activity chart
   const colors = {
@@ -40,60 +57,64 @@ const Dashboard = () => {
     removed: "#FF6B6B",
   };
 
-  // Load initial assets
-  useEffect(() => {
-    if (!user) {
+  // Load initial assets with useCallback to prevent re-creation
+  const loadAssets = useCallback(async () => {
+    if (!user || assetsFetched.current) {
       return;
     }
 
-    const loadData = async () => {
-      try {
-        // Get assets with a smaller batch size to prevent browser freezes
-        await getAssets(1, 20);
-        setContent(`Welcome, ${user.name}! No more Guessing...`);
-      } catch (error) {
-        console.error("Error loading dashboard data:", error);
-        toast.error("Failed to load dashboard data");
-      }
-    };
+    try {
+      assetsFetched.current = true;
+      // Get assets with a smaller batch size to prevent browser freezes
+      await getAssets(1, 20);
+      setContent(`Welcome, ${user.name}! No more Guessing...`);
+    } catch (error) {
+      console.error("Error loading dashboard data:", error);
+      toast.error("Failed to load dashboard data");
+    }
+  }, [user, getAssets]);
 
-    loadData();
-  }, [user, navigate, getAssets]);
+  // Load initial assets
+  useEffect(() => {
+    loadAssets();
+  }, [loadAssets]);
 
   // Load asset details in parallel, but only once
-  useEffect(() => {
-    const loadAllAssetDetails = async () => {
-      if (!assets || assets.length === 0 || assetDetailsRequested) return;
+  const loadAssetDetails = useCallback(async () => {
+    if (!assets || assets.length === 0 || detailsFetched.current) {
+      return;
+    }
 
-      try {
-        setAssetDetailsRequested(true); // Mark that we've started the requests
+    try {
+      detailsFetched.current = true;
 
-        // Create an array of promises to load all asset details - but limit to first 5 to avoid excessive requests
-        const assetsToLoad = assets.slice(0, 5);
-        const detailPromises = assetsToLoad.map((asset) =>
-          getAssetDetail(asset.id)
-        );
+      // Create an array of promises to load all asset details - but limit to first 5 to avoid excessive requests
+      const assetsToLoad = assets.slice(0, 5);
+      const detailPromises = assetsToLoad.map((asset) =>
+        getAssetDetail(asset.id)
+      );
 
-        // Wait for all details to be loaded
-        await Promise.all(detailPromises);
-        setDetailsLoaded(true);
+      // Wait for all details to be loaded
+      await Promise.all(detailPromises);
+      setDetailsLoaded(true);
 
-        // Add a small delay before showing content to allow for animations
-        setTimeout(() => {
-          setLoadingFinished(true);
-        }, 300);
-      } catch (error) {
-        console.error("Error loading asset details:", error);
-        // Still mark as finished even if there's an error
+      // Add a small delay before showing content to allow for animations
+      setTimeout(() => {
         setLoadingFinished(true);
-      }
-    };
+      }, 300);
+    } catch (error) {
+      console.error("Error loading asset details:", error);
+      // Still mark as finished even if there's an error
+      setLoadingFinished(true);
+    }
+  }, [assets, getAssetDetail]);
 
-    loadAllAssetDetails();
-  }, [assets, getAssetDetail, assetDetailsRequested]);
+  // Load asset details effect
+  useEffect(() => {
+    loadAssetDetails();
+  }, [loadAssetDetails]);
 
   // Calculate summary stats using memoization to prevent recalculations
-  // Make sure hooks are always called in the same order - move useMemo outside of conditionals
   const { summaryStats, detectionData } = useMemo(() => {
     // Initialize with default values
     const stats = {
@@ -240,12 +261,7 @@ const Dashboard = () => {
   // Always call platformChartData useMemo regardless of conditions - fixed the extra hook issue
   const platformChartData = useMemo(() => {
     // Start with empty data
-    const platformData: Array<{
-      name: string;
-      value: number;
-      color: string;
-      icon: string;
-    }> = [];
+    const platformData: PlatformChartData[] = [];
 
     // Only process if we have loaded assets with details
     if (assets && assets.length > 0 && detailsLoaded) {
@@ -278,7 +294,7 @@ const Dashboard = () => {
           name,
           value: data.count,
           color: data.color,
-          icon: name.toLowerCase(),
+          icon: name.toLowerCase(), // Ensure icon is always provided, using lowercase name as fallback
         });
       });
 
@@ -288,6 +304,14 @@ const Dashboard = () => {
 
     return platformData;
   }, [assets, detailsLoaded]);
+
+  // Reset refs when component unmounts to allow for re-fetching on remount
+  useEffect(() => {
+    return () => {
+      assetsFetched.current = false;
+      detailsFetched.current = false;
+    };
+  }, []);
 
   if (!user) {
     return null;

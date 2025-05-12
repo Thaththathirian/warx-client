@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, memo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import AnimatedCounter from "@/components/common/AnimatedCounter";
 import CircularProgressCountUp from "@/components/common/CircularProgressCountUp";
@@ -13,7 +14,8 @@ interface StatCardProps {
   className?: string;
 }
 
-const StatCard = ({
+// Memoize the StatCard component to prevent unnecessary rerenders
+const StatCard = memo(({
   title,
   value,
   icon,
@@ -83,6 +85,9 @@ const StatCard = ({
       </CardContent>
     </Card>
   );
-};
+});
+
+// Add display name for better debugging
+StatCard.displayName = "StatCard";
 
 export default StatCard;

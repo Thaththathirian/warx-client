@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import axios from 'axios';
@@ -9,6 +9,7 @@ export const useProtectedRoute = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const authChecked = useRef(false);
 
   // Setup axios defaults and interceptors only once
   useEffect(() => {
@@ -46,8 +47,8 @@ export const useProtectedRoute = () => {
   // Verify authentication on mount and route changes
   useEffect(() => {
     const verifyAuth = async () => {
-      // Skip auth check for public routes
-      if (location.pathname === '/login') {
+      // Skip auth check for public routes or if already checked
+      if (location.pathname === '/login' || authChecked.current) {
         setIsInitialLoading(false);
         return;
       }
@@ -60,6 +61,8 @@ export const useProtectedRoute = () => {
           navigate('/login', { replace: true });
         }
         
+        // Mark that we've checked auth for this session
+        authChecked.current = true;
         setIsInitialLoading(false);
       } catch (error) {
         logout();
