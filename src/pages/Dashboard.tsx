@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
@@ -21,12 +20,15 @@ import AnimatedCounter from "@/components/common/AnimatedCounter";
 const Dashboard = () => {
   const { isLoading: isAuthLoading } = useProtectedRoute();
   const { user } = useAuthStore();
-  const { assets, getAssets, getAssetDetail, isInitialLoad, isLoading } = useAssetStore();
+  const { assets, getAssets, getAssetDetail, isInitialLoad, isLoading } =
+    useAssetStore();
   const navigate = useNavigate();
-  
+
   // Move all useState declarations to the top level to maintain consistent hook order
   const [content, setContent] = useState<string | null>(null);
-  const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("daily");
+  const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">(
+    "daily"
+  );
   const [detailsLoaded, setDetailsLoaded] = useState(false);
   const [loadingFinished, setLoadingFinished] = useState(false);
   const [assetDetailsRequested, setAssetDetailsRequested] = useState(false);
@@ -68,12 +70,14 @@ const Dashboard = () => {
 
         // Create an array of promises to load all asset details - but limit to first 5 to avoid excessive requests
         const assetsToLoad = assets.slice(0, 5);
-        const detailPromises = assetsToLoad.map((asset) => getAssetDetail(asset.id));
+        const detailPromises = assetsToLoad.map((asset) =>
+          getAssetDetail(asset.id)
+        );
 
         // Wait for all details to be loaded
         await Promise.all(detailPromises);
         setDetailsLoaded(true);
-        
+
         // Add a small delay before showing content to allow for animations
         setTimeout(() => {
           setLoadingFinished(true);
@@ -249,7 +253,8 @@ const Dashboard = () => {
       const assetsWithDetails = assets.filter((asset) => asset._detail);
 
       // Platform counts
-      const platformCounts: Record<string, { count: number; color: string }> = {};
+      const platformCounts: Record<string, { count: number; color: string }> =
+        {};
 
       // Process all assets
       assetsWithDetails.forEach((asset) => {
@@ -401,11 +406,6 @@ const Dashboard = () => {
               title="Enforcement Rate"
               value={`${enforcementRate}%`}
               description="of detected content enforced"
-              trend={
-                enforcementRate > 60
-                  ? { value: 5.2, isPositive: true }
-                  : { value: 3.1, isPositive: false }
-              }
               delay={0}
               animate={true}
             />
@@ -413,30 +413,20 @@ const Dashboard = () => {
               title="Removal Rate"
               value={`${removalRate}%`}
               description="of enforced content removed"
-              trend={
-                removalRate > 50
-                  ? { value: 2.5, isPositive: true }
-                  : { value: 1.8, isPositive: false }
-              }
               delay={1}
               animate={true}
             />
             <StatCard
               title="Protection Coverage"
-              value={`${assets?.length || 0}`}
+              value={assets?.length || 0}
               description="assets under protection"
-              trend={{ value: 0, isPositive: true }}
               delay={2}
               animate={true}
             />
             <StatCard
               title="Total Actions"
-              value={`${totalActions}`}
+              value={totalActions}
               description="across all assets"
-              trend={{
-                value: totalActions > 100 ? 12.5 : 0,
-                isPositive: totalActions > 100,
-              }}
               delay={3}
               animate={true}
             />
@@ -458,9 +448,7 @@ const Dashboard = () => {
             {/* Platform Distribution Chart - upgraded with better sizing */}
             <Card className="overflow-hidden h-full flex flex-col">
               <CardHeader className="pb-2">
-                <CardTitle className="text-xl">
-                  Platform Distribution
-                </CardTitle>
+                <CardTitle className="text-xl">Platform Distribution</CardTitle>
               </CardHeader>
               <CardContent className="flex-1 flex items-center justify-center py-4">
                 <div className="w-full h-full flex items-center justify-center">
@@ -484,9 +472,7 @@ const Dashboard = () => {
           </Card>
 
           {/* Torrent Summary */}
-          {detailsLoaded && (
-            <DashboardTorrentSummary />
-          )}
+          {detailsLoaded && <DashboardTorrentSummary />}
         </div>
       </div>
     </DashboardLayout>
