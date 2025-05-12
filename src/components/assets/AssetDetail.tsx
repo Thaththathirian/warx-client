@@ -91,7 +91,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
   // Improved progress calculation function
   const calculateProgress = useCallback(() => {
     if (!assetDetail?.asset?.start_date || !assetDetail?.asset?.end_date) {
-      console.log("Missing start or end date, can't calculate progress");
+      // console.log("Missing start or end date, can't calculate progress");
       return 0;
     }
     
@@ -111,21 +111,21 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
       }
 
       // Log dates for debugging
-      console.log("Dates for progress calculation:", {
-        start: startDate.toISOString(),
-        end: endDate.toISOString(),
-        current: currentDate.toISOString()
-      });
+      // console.log("Dates for progress calculation:", {
+      //   start: startDate.toISOString(),
+      //   end: endDate.toISOString(),
+      //   current: currentDate.toISOString()
+      // });
       
       // Simple calculation based on dates
       const totalDays = (endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
       const daysPassed = (currentDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24);
       
-      console.log("Progress calculation:", {
-        totalDays,
-        daysPassed,
-        progressPercent: (daysPassed / totalDays) * 100
-      });
+      // console.log("Progress calculation:", {
+      //   totalDays,
+      //   daysPassed,
+      //   progressPercent: (daysPassed / totalDays) * 100
+      // });
       
       // Handle edge cases
       if (totalDays <= 0) return 0;  // Prevent division by zero
@@ -133,7 +133,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
       if (daysPassed > totalDays) return 100; // Already completed
       
       const progress = Math.min(Math.max(Math.round((daysPassed / totalDays) * 100), 0), 100);
-      console.log("Final calculated progress:", progress);
+      // console.log("Final calculated progress:", progress);
       return progress;
     } catch (error) {
       console.error("Progress calculation error:", error);

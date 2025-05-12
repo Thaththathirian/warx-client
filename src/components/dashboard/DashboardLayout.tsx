@@ -20,7 +20,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         isOpen ? "md:ml-64" : "md:ml-16"
       )}>
         <Header />
-        <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">
+        <main className="flex-1 overflow-auto p-4 pt-0 md:p-6 md:pt-0 lg:p-8 lg:pt-0">
           <div className="max-w-7xl mx-auto animate-fade-in">
             {children}
           </div>

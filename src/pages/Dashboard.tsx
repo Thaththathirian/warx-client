@@ -355,7 +355,7 @@ const Dashboard = () => {
 
   return (
     <DashboardLayout>
-      <div className="container mx-auto p-4 overflow-x-hidden">
+      <div className="container mx-auto p-4 pt-1 overflow-x-hidden">
         <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
 
         <div className="grid grid-cols-1 gap-6">
