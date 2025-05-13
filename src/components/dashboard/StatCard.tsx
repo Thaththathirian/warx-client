@@ -42,7 +42,7 @@ const StatCard = memo(({
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
       } ${className}`}
     >
-      <CardContent className="p-6 h-full">
+      <CardContent className="p-4 md:p-6 h-full">
         <div className="flex flex-col h-full justify-between">
           <div className="flex justify-between items-center w-full">
             <p className="text-sm font-medium">{title}</p>

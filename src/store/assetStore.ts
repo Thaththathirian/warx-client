@@ -199,7 +199,7 @@ export const useAssetStore = create<AssetState>()(
           // Check if data is already loaded and we're not on initial load
           const existingAssets = get().assets;
           if (existingAssets.length > 0 && !get().isInitialLoad && !get().pendingRequests[requestKey]) {
-            console.log('Using cached assets data');
+            // console.log('Using cached assets data');
             return;
           }
           
@@ -283,7 +283,7 @@ export const useAssetStore = create<AssetState>()(
           
           if (targetAsset?._detail && get().detailsLoaded[id]) {
             // We already have this asset's details cached
-            console.log(`Using cached details for asset ${id}`);
+            // console.log(`Using cached details for asset ${id}`);
             set({ assetDetail: targetAsset._detail });
             return targetAsset._detail;
           }
