@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import React, { useEffect, useRef, useState } from "react";
+import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import {
   AreaChart,
@@ -39,6 +40,7 @@ const PiratedLinksBarChart = () => {
   const { assetDetail } = useAssetStore();
   const [containerRef, dimensions] = useResizeObserver();
   const [isSmallScreen, setIsSmallScreen] = useState(false);
+  const chartRef = useRef(null);
 
   useEffect(() => {
     if (dimensions) {
@@ -111,15 +113,87 @@ const PiratedLinksBarChart = () => {
     return item.detected + item.enforced + item.removed;
   };
 
+  const renderChart = () => (
+    <AreaChart
+      data={chartData}
+      margin={{ 
+        top: 10, 
+        right: 10, 
+        left: isSmallScreen ? 0 : 5, 
+        bottom: isSmallScreen ? 10 : 20 
+      }}
+    >
+      <defs>
+        <linearGradient id="colorDetected" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="5%" stopColor={COLORS.detected} stopOpacity={0.2} />
+          <stop offset="95%" stopColor={COLORS.detected} stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id="colorEnforced" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="5%" stopColor={COLORS.enforced} stopOpacity={0.2} />
+          <stop offset="95%" stopColor={COLORS.enforced} stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id="colorRemoved" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="5%" stopColor={COLORS.removed} stopOpacity={0.2} />
+          <stop offset="95%" stopColor={COLORS.removed} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+      <XAxis
+        dataKey={isSmallScreen ? "shortName" : "name"}
+        height={isSmallScreen ? 30 : 50}
+        tick={{ fontSize: isSmallScreen ? 10 : 12 }}
+        tickLine={false}
+        tickFormatter={(value, index) => formatXAxis(value, index, isSmallScreen)}
+      />
+      <YAxis 
+        tickLine={false} 
+        tick={{ fontSize: isSmallScreen ? 10 : 12 }}
+        width={isSmallScreen ? 30 : 40}
+      />
+      <Tooltip content={<ChartTooltipContent />} />
+      <Legend 
+        verticalAlign="bottom"
+        height={isSmallScreen ? 24 : 36}
+        iconType="circle"
+        wrapperStyle={{ fontSize: isSmallScreen ? '10px' : '12px' }}
+      />
+      <Area
+        type="monotone"
+        dataKey="detected"
+        name="Detected"
+        stroke={COLORS.detected}
+        fill="url(#colorDetected)"
+        strokeWidth={2}
+      />
+      <Area
+        type="monotone"
+        dataKey="enforced"
+        name="Enforced"
+        stroke={COLORS.enforced}
+        fill="url(#colorEnforced)"
+        strokeWidth={2}
+      />
+      <Area
+        type="monotone"
+        dataKey="removed"
+        name="Removed"
+        stroke={COLORS.removed}
+        fill="url(#colorRemoved)"
+        strokeWidth={2}
+      />
+    </AreaChart>
+  );
+
   return (
-    <Card className="h-full flex flex-col" ref={containerRef}>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center">
-          <TrendingUp className="h-5 w-5 mr-2" />
-          Top Pirated Platforms
-        </CardTitle>
+    <Card className="w-full" ref={containerRef}>
+      <CardHeader className="pb-0">
+        <div className="flex items-center">
+          <TrendingUp className="mr-2 h-5 w-5" />
+          <CardTitle>Top Pirated Platforms</CardTitle>
+        </div>
       </CardHeader>
-      <CardContent className="pt-0 flex-grow flex flex-col">
+      
+      <CardContent className="pt-4">
         {/* Platform names legend for small screens */}
         {isSmallScreen && (
           <div className="mb-3 text-sm">
@@ -128,7 +202,7 @@ const PiratedLinksBarChart = () => {
                 <div key={item.name} className="flex items-center">
                   <div 
                     className="w-3 h-3 rounded-full mr-2"
-                    // style={{ backgroundColor: item.color || COLORS.detected }}
+                    style={{ backgroundColor: item.color || COLORS.detected }}
                   ></div>
                   <span className="font-medium">{item.shortName}: </span>
                   <span className="ml-1 truncate" title={item.name}>
@@ -140,7 +214,7 @@ const PiratedLinksBarChart = () => {
           </div>
         )}
         
-        <div className={`w-full aspect-[16/9]`}>
+        <div className="w-full aspect-[16/9]" ref={chartRef}>
           <ChartContainer
             config={{
               detected: { color: COLORS.detected },
@@ -148,76 +222,7 @@ const PiratedLinksBarChart = () => {
               removed: { color: COLORS.removed },
             }}
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={chartData}
-                margin={{ 
-                  top: 10, 
-                  right: 10, 
-                  left: isSmallScreen ? 0 : 5, 
-                  bottom: isSmallScreen ? 10 : 20 
-                }}
-              >
-                <defs>
-                  <linearGradient id="colorDetected" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORS.detected} stopOpacity={0.2} />
-                    <stop offset="95%" stopColor={COLORS.detected} stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="colorEnforced" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORS.enforced} stopOpacity={0.2} />
-                    <stop offset="95%" stopColor={COLORS.enforced} stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="colorRemoved" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORS.removed} stopOpacity={0.2} />
-                    <stop offset="95%" stopColor={COLORS.removed} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey={isSmallScreen ? "shortName" : "name"}
-                  height={isSmallScreen ? 30 : 50}
-                  tick={{ fontSize: isSmallScreen ? 10 : 12 }}
-                  tickLine={false}
-                  tickFormatter={(value, index) => formatXAxis(value, index, isSmallScreen)}
-                />
-                <YAxis 
-                  tickLine={false} 
-                  tick={{ fontSize: isSmallScreen ? 10 : 12 }}
-                  width={isSmallScreen ? 30 : 40}
-                />
-                <Tooltip content={<ChartTooltipContent />} />
-                <Legend 
-                  verticalAlign="bottom"
-                  height={isSmallScreen ? 24 : 36}
-                  iconType="circle"
-                  wrapperStyle={{ fontSize: isSmallScreen ? '10px' : '12px' }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="detected"
-                  name="Detected"
-                  stroke={COLORS.detected}
-                  fill="url(#colorDetected)"
-                  strokeWidth={2}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="enforced"
-                  name="Enforced"
-                  stroke={COLORS.enforced}
-                  fill="url(#colorEnforced)"
-                  strokeWidth={2}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="removed"
-                  name="Removed"
-                  stroke={COLORS.removed}
-                  fill="url(#colorRemoved)"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            {renderChart()}
           </ChartContainer>
         </div>
       </CardContent>
