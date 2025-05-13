@@ -92,6 +92,12 @@ const PiratedLinksBarChart = () => {
     )
     .slice(0, 5); // Top 5 platforms
 
+  // Add indexing to ensure platforms appear in correct order
+  chartData.forEach((item, index) => {
+    item.index = index;
+    item.shortName = `P${index + 1}`;
+  });
+  
   if (chartData.length === 0) {
     return (
       <Card className="h-full flex flex-col" ref={containerRef}>
@@ -198,7 +204,8 @@ const PiratedLinksBarChart = () => {
         {isSmallScreen && (
           <div className="mb-3 text-sm">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-              {chartData.map((item, index) => (
+              {/* Sort chartData by index to ensure P1-P5 are displayed in correct order */}
+              {[...chartData].sort((a, b) => a.index - b.index).map((item, index) => (
                 <div key={item.name} className="flex items-center">
                   <div 
                     className="w-3 h-3 rounded-full mr-2"

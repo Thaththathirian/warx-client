@@ -3,6 +3,7 @@ import { useEffect, useState, memo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import AnimatedCounter from "@/components/common/AnimatedCounter";
 import CircularProgressCountUp from "@/components/common/CircularProgressCountUp";
+import { cn } from "@/lib/utils";
 
 interface StatCardProps {
   title: string;
@@ -36,11 +37,34 @@ const StatCard = memo(({
   const isPercentage = stringValue.endsWith("%");
   const numericValue = parseInt(stringValue.replace(/[^0-9.-]+/g, "")) || 0;
 
+  // Determine gradient based on title (case-insensitive)
+  const getGradientClass = () => {
+    const lowerTitle = title.toLowerCase();
+    
+    if (lowerTitle.includes('enforcement') || lowerTitle.includes('enforced')) {
+      return 'bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/10';
+    }
+    
+    if (lowerTitle.includes('removal') || lowerTitle.includes('removed')) {
+      return 'bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/10';
+    }
+    
+    if (lowerTitle.includes('protection') || lowerTitle.includes('coverage')) {
+      return 'bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10';
+    }
+    
+    if (lowerTitle.includes('actions') || lowerTitle.includes('total')) {
+      return 'bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/10';
+    }
+    
+    return '';
+  };
+
   return (
     <Card
-      className={`overflow-hidden transition-all duration-500 ${
+      className={cn(`overflow-hidden transition-all duration-500 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-      } ${className}`}
+      } ${getGradientClass()}`, className)}
     >
       <CardContent className="p-4 md:p-6 h-full">
         <div className="flex flex-col h-full justify-between">
