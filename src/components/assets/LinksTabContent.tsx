@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React from 'react';
 import { TabsContent } from "@/components/ui/tabs";
 import { Activity } from 'lucide-react';
 import { Shield, Check } from './icons/CustomIcons';
@@ -18,6 +19,7 @@ interface LinksTabContentProps {
     removed: number;
   }>;
   timeframe: "daily" | "weekly" | "monthly";
+  setTimeframe: (timeframe: "daily" | "weekly" | "monthly") => void;
   colors: {
     detected: string;
     enforced: string;
@@ -25,7 +27,7 @@ interface LinksTabContentProps {
   };
 }
 
-const LinksTabContent: React.FC<LinksTabContentProps> = ({ assetDetail, detectionData, timeframe, colors }) => {
+const LinksTabContent: React.FC<LinksTabContentProps> = ({ assetDetail, detectionData, timeframe, setTimeframe, colors }) => {
   return (
     <TabsContent value="links" className="space-y-6 mt-6">
       <PiratedLinksPieCharts />
@@ -35,6 +37,7 @@ const LinksTabContent: React.FC<LinksTabContentProps> = ({ assetDetail, detectio
         <DetectionTimelineChart 
           detectionData={detectionData} 
           timeframe={timeframe} 
+          setTimeframe={setTimeframe}
           colors={colors} 
         />
       </div>
