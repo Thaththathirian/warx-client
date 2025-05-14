@@ -70,24 +70,39 @@ const DashboardDetectionActivityChart = ({
         }
 
         if (timeframe === "weekly") {
-          // For weekly data, only show the start date in MMM dd format
-          if (/^\d{4}-W\d{2}$/.test(item.name)) {
-            const year = parseInt(item.name.substring(0, 4), 10);
-            const weekNum = parseInt(item.name.substring(6), 10);
+          // For weekly data, show only start date in MMM dd format
+          if (/^\d{4}-W\d{2}$/.test(item.name) || item.name.includes("to")) {
+            // If it's in ISO format like "2024-W18"
+            if (/^\d{4}-W\d{2}$/.test(item.name)) {
+              const year = parseInt(item.name.substring(0, 4), 10);
+              const weekNum = parseInt(item.name.substring(6), 10);
 
-            // Calculate the first day of the year
-            const firstDayOfYear = new Date(year, 0, 1);
-            // Calculate days until first Monday
-            const daysToFirstMonday = (8 - firstDayOfYear.getDay()) % 7;
-            // Get the first Monday of the year
-            const firstMonday = new Date(year, 0, 1 + daysToFirstMonday);
+              // Calculate the first day of the year
+              const firstDayOfYear = new Date(year, 0, 1);
+              // Calculate days until first Monday
+              const daysToFirstMonday = (8 - firstDayOfYear.getDay()) % 7;
+              // Get the first Monday of the year
+              const firstMonday = new Date(year, 0, 1 + daysToFirstMonday);
 
-            // Calculate start date of the week
-            const startDate = new Date(firstMonday);
-            startDate.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
+              // Calculate start date of the week
+              const startDate = new Date(firstMonday);
+              startDate.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
 
-            // Return only the start date in MMM dd format
-            return format(startDate, "MMM dd");
+              // Return only the start date in MMM dd format
+              return format(startDate, "MMM dd");
+            } 
+            // If it's in range format like "2025-04-29 to 2025-05-05"
+            else if (item.name.includes("to")) {
+              const startDateStr = item.name.split(" to ")[0];
+              try {
+                const startDate = parse(startDateStr, "yyyy-MM-dd", new Date());
+                if (isValid(startDate)) {
+                  return format(startDate, "MMM dd");
+                }
+              } catch (e) {
+                console.error("Error parsing date range:", e);
+              }
+            }
           }
           return item.name;
         }
@@ -110,6 +125,58 @@ const DashboardDetectionActivityChart = ({
       }
     });
   }, [detectionData, timeframe]);
+
+  // Format dates for tooltip
+  const formatTooltipDate = (label: string): string => {
+    try {
+      // For weekly data
+      if (timeframe === "weekly") {
+        // Handle ISO week format
+        if (/^\d{4}-W\d{2}$/.test(label)) {
+          const year = parseInt(label.substring(0, 4), 10);
+          const weekNum = parseInt(label.substring(6), 10);
+          
+          // Calculate first Monday of the year
+          const firstDayOfYear = new Date(year, 0, 1);
+          const daysToFirstMonday = (8 - firstDayOfYear.getDay()) % 7;
+          const firstMonday = new Date(year, 0, 1 + daysToFirstMonday);
+          
+          // Get start date
+          const startDate = new Date(firstMonday);
+          startDate.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
+          
+          return format(startDate, "MMM dd");
+        }
+        // Handle range format
+        else if (label.includes("to")) {
+          const startDateStr = label.split(" to ")[0];
+          const startDate = parse(startDateStr, "yyyy-MM-dd", new Date());
+          if (isValid(startDate)) {
+            return format(startDate, "MMM dd");
+          }
+        }
+      }
+      // For daily data
+      else if (timeframe === "daily" && /^\d{4}-\d{2}-\d{2}$/.test(label)) {
+        const date = parse(label, "yyyy-MM-dd", new Date());
+        if (isValid(date)) {
+          return format(date, "MMM dd");
+        }
+      }
+      // For monthly data
+      else if (timeframe === "monthly" && /^\d{4}-\d{2}$/.test(label)) {
+        const date = parse(label + "-01", "yyyy-MM-dd", new Date());
+        if (isValid(date)) {
+          return format(date, "MMM");
+        }
+      }
+      
+      return label;
+    } catch (error) {
+      console.error("Error formatting tooltip date:", label, error);
+      return label;
+    }
+  };
 
   // Chart options
   const chartOptions: ApexOptions = useMemo(
@@ -184,12 +251,21 @@ const DashboardDetectionActivityChart = ({
       },
       tooltip: {
         x: {
-          format: "dd MMM yyyy",
+          formatter: function(value, { dataPointIndex, w }) {
+            const rawValue = w.globals.initialSeries[0].data[dataPointIndex]?.x || value;
+            return formatTooltipDate(rawValue.toString());
+          }
         },
         y: {
           formatter: function (value) {
             return value.toString();
           },
+        },
+        fixed: {
+          enabled: false,
+          position: 'topRight',
+          offsetX: 0,
+          offsetY: 0,
         },
         theme: "light",
         style: {
@@ -197,7 +273,14 @@ const DashboardDetectionActivityChart = ({
         },
         marker: {
           show: true,
-        }
+        },
+        // Prevent tooltip clipping
+        onDatasetHover: {
+          highlightDataSeries: true,
+        },
+        intersect: false,
+        position: 'nearest',
+        shared: true,
       },
       grid: {
         borderColor: "var(--chart-grid-color, #f1f1f1)",
@@ -210,6 +293,12 @@ const DashboardDetectionActivityChart = ({
           lines: {
             show: true,
           },
+        },
+        padding: {
+          right: 10,
+          left: 10,
+          top: 5,
+          bottom: 5
         },
       },
       legend: {
@@ -225,6 +314,7 @@ const DashboardDetectionActivityChart = ({
           width: 10, // Smaller markers
           height: 10, // Smaller markers
           offsetX: -2,
+          radius: 2,
         },
         onItemHover: {
           highlightDataSeries: true,
@@ -235,12 +325,31 @@ const DashboardDetectionActivityChart = ({
         },
         labels: {
           colors: 'var(--chart-legend-color, #fff)' // Make legend text white in dark mode
+        },
+        containerMargin: {
+          top: 10,
+          bottom: 10
         }
       },
-      // Increase right padding to extend the graph to the right
+      // Fixed padding to prevent clipping
       padding: {
-        right: 30
-      }
+        top: 10,
+        right: 30,
+        bottom: 10,
+        left: 10
+      },
+      // Prevent clipping elements
+      responsive: [
+        {
+          breakpoint: 768,
+          options: {
+            legend: {
+              position: 'bottom',
+              offsetY: 0
+            }
+          }
+        }
+      ]
     }),
     [categories, colors]
   );
@@ -283,7 +392,7 @@ const DashboardDetectionActivityChart = ({
             options={chartOptions}
             series={chartSeries}
             type="area"
-            height={330}
+            height={340}
           />
         </div>
       </CardContent>
