@@ -54,7 +54,7 @@ const DashboardDetectionActivityChart = ({
     [detectionData]
   );
 
-  // Format readable dates for x-axis with improved compact formatting for weekly data
+  // Format readable dates for x-axis with improved compact formatting
   const categories = useMemo(() => {
     return detectionData.map((item) => {
       try {
@@ -126,7 +126,7 @@ const DashboardDetectionActivityChart = ({
     });
   }, [detectionData, timeframe]);
 
-  // Format dates for tooltip
+  // Format dates for tooltip - consistent with legend format
   const formatTooltipDate = (label: string): string => {
     try {
       // For weekly data
@@ -147,12 +147,16 @@ const DashboardDetectionActivityChart = ({
           
           return format(startDate, "MMM dd");
         }
-        // Handle range format
+        // Handle range format - extract only the start date
         else if (label.includes("to")) {
           const startDateStr = label.split(" to ")[0];
-          const startDate = parse(startDateStr, "yyyy-MM-dd", new Date());
-          if (isValid(startDate)) {
-            return format(startDate, "MMM dd");
+          try {
+            const startDate = parse(startDateStr, "yyyy-MM-dd", new Date());
+            if (isValid(startDate)) {
+              return format(startDate, "MMM dd");
+            }
+          } catch (e) {
+            console.error("Error parsing date range:", e);
           }
         }
       }
@@ -236,7 +240,12 @@ const DashboardDetectionActivityChart = ({
         },
         axisTicks: {
           show: false,
-        }
+        },
+        // Prevent clipping for monthly labels
+        tickAmount: timeframe === "monthly" ? categories.length - 1 : undefined,
+        tickPlacement: "on",
+        // Extra space for monthly labels
+        tickAmount: timeframe === "monthly" ? Math.min(6, categories.length) : undefined
       },
       yaxis: {
         labels: {
@@ -252,8 +261,14 @@ const DashboardDetectionActivityChart = ({
       tooltip: {
         x: {
           formatter: function(value, { dataPointIndex, w }) {
-            const rawValue = w.globals.initialSeries[0].data[dataPointIndex]?.x || value;
-            return formatTooltipDate(rawValue.toString());
+            // Always show the clean date format rather than raw data
+            const rawValue = w.globals.seriesNames ? w.globals.initialSeries[0].data[dataPointIndex]?.x || value : value;
+            const originalDateString = typeof rawValue === 'object' ? 
+              w.globals.initialSeries[0].data[dataPointIndex]?.x?.toString() :
+              w.globals.categoryLabels[dataPointIndex] || rawValue.toString();
+              
+            // Apply consistent formatting like in the legend
+            return formatTooltipDate(originalDateString);
           }
         },
         y: {
@@ -263,9 +278,6 @@ const DashboardDetectionActivityChart = ({
         },
         fixed: {
           enabled: false,
-          position: 'topRight',
-          offsetX: 0,
-          offsetY: 0,
         },
         theme: "light",
         style: {
@@ -279,8 +291,12 @@ const DashboardDetectionActivityChart = ({
           highlightDataSeries: true,
         },
         intersect: false,
-        position: 'nearest',
         shared: true,
+        position: 'nearest',
+        followCursor: false,
+        // Extra spacing to prevent clipping
+        custom: undefined,
+        fillSeriesColor: false,
       },
       grid: {
         borderColor: "var(--chart-grid-color, #f1f1f1)",
@@ -295,7 +311,7 @@ const DashboardDetectionActivityChart = ({
           },
         },
         padding: {
-          right: 10,
+          right: timeframe === "monthly" ? 20 : 10, // Extra padding for monthly view
           left: 10,
           top: 5,
           bottom: 5
@@ -331,14 +347,14 @@ const DashboardDetectionActivityChart = ({
           bottom: 10
         }
       },
-      // Fixed padding to prevent clipping
+      // Improved padding to prevent clipping
       padding: {
         top: 10,
         right: 30,
         bottom: 10,
         left: 10
       },
-      // Prevent clipping elements
+      // Better responsive design
       responsive: [
         {
           breakpoint: 768,
@@ -346,12 +362,18 @@ const DashboardDetectionActivityChart = ({
             legend: {
               position: 'bottom',
               offsetY: 0
+            },
+            xaxis: {
+              labels: {
+                rotate: timeframe === "monthly" ? -45 : 0, // Rotate labels on small screens for monthly view
+                maxHeight: 60
+              }
             }
           }
         }
       ]
     }),
-    [categories, colors]
+    [categories, colors, timeframe]
   );
 
   return (
