@@ -1,4 +1,3 @@
-
 import React, { useMemo } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BarChart3 } from "lucide-react";
@@ -241,10 +240,9 @@ const DashboardDetectionActivityChart = ({
         axisTicks: {
           show: false,
         },
-        // Prevent clipping for monthly labels
-        tickAmount: timeframe === "monthly" ? categories.length - 1 : undefined,
+        // Fixed: removed the duplicate tickAmount property and merged functionality
         tickPlacement: "on",
-        // Extra space for monthly labels
+        // Extra space for monthly labels (keeping only this one)
         tickAmount: timeframe === "monthly" ? Math.min(6, categories.length) : undefined
       },
       yaxis: {
