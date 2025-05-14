@@ -280,6 +280,7 @@ const DashboardDetectionActivityChart = ({
         theme: "light",
         style: {
           fontSize: '11px', // Smaller tooltip text
+          colors: 'var(--chart-tooltip-color, #333)'
         },
         marker: {
           show: true,
