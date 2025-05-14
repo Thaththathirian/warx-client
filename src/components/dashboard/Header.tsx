@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Search, Bell, HelpCircle, Settings, Menu, Moon, Sun } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -48,8 +49,8 @@ export function Header() {
     setTheme(newTheme);
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login'); // Explicitly redirect to login page after logout
   };
 

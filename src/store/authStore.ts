@@ -22,7 +22,7 @@ interface AuthState {
   theme: 'light' | 'dark';
   setTheme: (theme: 'light' | 'dark') => void;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   checkAuth: () => Promise<boolean>;
 }
 
@@ -75,37 +75,46 @@ export const useAuthStore = create<AuthState>()(
             toast.error(error.response?.data?.message || 'Login failed');
           }
         },
-        logout: () => {
-          // Cancel all pending requests to prevent responses after logout
-          const controller = new AbortController();
-          controller.abort();
-          
-          // Reset Axios defaults and clear any auth headers
-          axios.defaults.headers.common['Authorization'] = '';
-          
-          // Clear all session data
-          sessionStorage.clear();
-          localStorage.removeItem('dashboard-data');
-          
-          // Clear all application caches
-          if ('caches' in window) {
-            caches.keys().then(cacheNames => {
-              cacheNames.forEach(cacheName => {
-                caches.delete(cacheName);
-              });
+        logout: async () => {
+          try {
+            // Call the logout API endpoint
+            await axios.get(`${API_BASE_URL}/auth/logout`, {
+              withCredentials: true
             });
+          } catch (error) {
+            console.error('Logout API call failed:', error);
+          } finally {
+            // Cancel all pending requests to prevent responses after logout
+            const controller = new AbortController();
+            controller.abort();
+            
+            // Reset Axios defaults and clear any auth headers
+            axios.defaults.headers.common['Authorization'] = '';
+            
+            // Clear all session data
+            sessionStorage.clear();
+            localStorage.removeItem('dashboard-data');
+            
+            // Clear all application caches
+            if ('caches' in window) {
+              caches.keys().then(cacheNames => {
+                cacheNames.forEach(cacheName => {
+                  caches.delete(cacheName);
+                });
+              });
+            }
+            
+            // Reset auth state but maintain theme preference
+            const currentTheme = get().theme;
+            set({ 
+              user: null, 
+              isAuthenticated: false, 
+              theme: currentTheme,
+              error: null
+            });
+            
+            toast.info('Logged out successfully');
           }
-          
-          // Reset auth state but maintain theme preference
-          const currentTheme = get().theme;
-          set({ 
-            user: null, 
-            isAuthenticated: false, 
-            theme: currentTheme,
-            error: null
-          });
-          
-          toast.info('Logged out successfully');
         },
         checkAuth: async () => {
           set({ isLoading: true });
