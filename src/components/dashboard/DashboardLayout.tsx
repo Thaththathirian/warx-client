@@ -21,12 +21,12 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       let captureAttempted = false;
       
       // Detect visibility change (may indicate screenshot in some browsers)
-      document.addEventListener('visibilitychange', () => {
-        if (!captureAttempted && document.visibilityState === 'hidden') {
-          captureAttempted = true;
-          handleCaptureAttempt();
-        }
-      });
+      // document.addEventListener('visibilitychange', () => {
+      //   if (!captureAttempted && document.visibilityState === 'hidden') {
+      //     captureAttempted = true;
+      //     handleCaptureAttempt();
+      //   }
+      // });
       
       // Keyboard shortcut detection for screenshots
       document.addEventListener('keydown', (e) => {
@@ -97,11 +97,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         variant: "destructive",
       });
       
-      // Apply blur for 5 seconds
+      // Apply blur for 3 seconds
       setIsBlurred(true);
       setTimeout(() => {
         setIsBlurred(false);
-      }, 5000);
+      }, 3000);
     };
     
     // Check periodically for other capture methods

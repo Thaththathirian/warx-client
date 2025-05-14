@@ -205,7 +205,7 @@ export const useAssetStore = create<AssetState>()(
           
           // If this exact request is already in progress, don't duplicate it
           if (get().pendingRequests[requestKey]) {
-            console.log('Skipping duplicate assets request');
+            // console.log('Skipping duplicate assets request');
             return;
           }
           
@@ -273,7 +273,7 @@ export const useAssetStore = create<AssetState>()(
           
           // If this exact request is already in progress, don't duplicate it
           if (get().pendingRequests[requestKey]) {
-            console.log(`Request for asset ${id} already in progress, skipping duplicate`);
+            // console.log(`Request for asset ${id} already in progress, skipping duplicate`);
             return get().assetDetail;
           }
           
@@ -311,9 +311,9 @@ export const useAssetStore = create<AssetState>()(
               const detailData = response.data;
               
               // Handle case where torrent data might be missing
-              if (!detailData.torrent) {
-                console.log("No torrent data available for this asset");
-              }
+              // if (!detailData.torrent) {
+              //   console.log("No torrent data available for this asset");
+              // }
               
               // Cache the detail in the asset object for future use
               const existingAssets = get().assets;

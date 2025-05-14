@@ -204,7 +204,7 @@ const GeographicDistributionChart: React.FC<GeographicDistributionChartProps> = 
       labels: {
         style: {
           fontSize: isMobile ? '10px' : '12px',
-          colors: 'var(--chart-axis-color, #333)'
+          colors: 'var(--chart-axis-title-color, #333)'
         },
         formatter: function(val) {
           // Fix: Convert val to number explicitly before using toFixed
