@@ -70,18 +70,23 @@ const DashboardDetectionActivityChart = ({
         }
 
         if (timeframe === "weekly") {
+          // For weekly data, only show the start date in MMM dd format
           if (/^\d{4}-W\d{2}$/.test(item.name)) {
             const year = parseInt(item.name.substring(0, 4), 10);
             const weekNum = parseInt(item.name.substring(6), 10);
 
+            // Calculate the first day of the year
             const firstDayOfYear = new Date(year, 0, 1);
+            // Calculate days until first Monday
             const daysToFirstMonday = (8 - firstDayOfYear.getDay()) % 7;
+            // Get the first Monday of the year
             const firstMonday = new Date(year, 0, 1 + daysToFirstMonday);
 
+            // Calculate start date of the week
             const startDate = new Date(firstMonday);
             startDate.setDate(firstMonday.getDate() + (weekNum - 1) * 7);
 
-            // Only show start date in "MMM dd" format
+            // Return only the start date in MMM dd format
             return format(startDate, "MMM dd");
           }
           return item.name;
