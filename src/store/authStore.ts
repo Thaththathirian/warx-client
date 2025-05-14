@@ -78,7 +78,7 @@ export const useAuthStore = create<AuthState>()(
         logout: async () => {
           try {
             // Call the logout API endpoint
-            await axios.get(`${API_BASE_URL}/auth/logout`, {
+            await axios.post(`${API_BASE_URL}/auth/logout`, {
               withCredentials: true
             });
           } catch (error) {
