@@ -67,44 +67,49 @@ export const useAuthStore = create<AuthState>()(
             }
             
             set({ isLoading: false, error: 'An error occurred' });
+            // Only show error toast after loading is complete
+            toast.error('An error occurred');
           } catch (error: any) {
             set({ 
               isLoading: false, 
               error: error.response?.data?.message || 'Login failed' 
             });
+            // Only show error toast after loading is complete
             toast.error(error.response?.data?.message || 'Login failed');
           }
         },
         logout: async () => {
+          // First prepare for logout by canceling requests and clearing local data
+          // Reset Axios defaults and clear any auth headers
+          axios.defaults.headers.common['Authorization'] = '';
+          
+          // Cancel all pending requests to prevent responses after logout
+          const controller = new AbortController();
+          controller.abort();
+          
+          // Clear all session data
+          sessionStorage.clear();
+          localStorage.removeItem('dashboard-data');
+          
+          // Explicitly remove auth_credentials as requested
+          localStorage.removeItem('auth_credentials');
+          
+          // Clear all application caches
+          if ('caches' in window) {
+            caches.keys().then(cacheNames => {
+              cacheNames.forEach(cacheName => {
+                caches.delete(cacheName);
+              });
+            });
+          }
+          
           try {
-            // Call the logout API endpoint
+            // Call the logout API endpoint and wait for it to complete
             await axios.post(`${API_BASE_URL}/auth/logout`, {
               withCredentials: true
             });
-          } catch (error) {
-            console.error('Logout API call failed:', error);
-          } finally {
-            // Cancel all pending requests to prevent responses after logout
-            const controller = new AbortController();
-            controller.abort();
             
-            // Reset Axios defaults and clear any auth headers
-            axios.defaults.headers.common['Authorization'] = '';
-            
-            // Clear all session data
-            sessionStorage.clear();
-            localStorage.removeItem('dashboard-data');
-            
-            // Clear all application caches
-            if ('caches' in window) {
-              caches.keys().then(cacheNames => {
-                cacheNames.forEach(cacheName => {
-                  caches.delete(cacheName);
-                });
-              });
-            }
-            
-            // Reset auth state but maintain theme preference
+            // After successful API call, update the state
             const currentTheme = get().theme;
             set({ 
               user: null, 
@@ -114,6 +119,22 @@ export const useAuthStore = create<AuthState>()(
             });
             
             toast.info('Logged out successfully');
+            return; // Successfully logged out
+          } catch (error) {
+            console.error('Logout API call failed:', error);
+            
+            // Even if API call fails, we should still reset the authentication state
+            // as we've already cleared local data
+            const currentTheme = get().theme;
+            set({ 
+              user: null, 
+              isAuthenticated: false, 
+              theme: currentTheme,
+              error: null
+            });
+            
+            toast.info('Logged out successfully');
+            return;
           }
         },
         checkAuth: async () => {
@@ -135,6 +156,8 @@ export const useAuthStore = create<AuthState>()(
               isLoading: false,
               error: 'Authentication check failed'
             });
+            // Only show error toast after loading is complete
+            toast.error('Authentication check failed');
             return false;
           }
         }

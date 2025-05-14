@@ -1,3 +1,4 @@
+
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import axios from 'axios';
@@ -245,6 +246,8 @@ export const useAssetStore = create<AssetState>()(
                 error: 'Failed to fetch assets',
                 pendingRequests: { ...state.pendingRequests, [requestKey]: false }
               }));
+              // Only show error toast after loading is complete
+              toast.error('Failed to fetch assets');
             }
           } catch (error: any) {
             // Don't show error if it's an abort error (cancelled on purpose)
@@ -254,6 +257,7 @@ export const useAssetStore = create<AssetState>()(
                 error: error.response?.data?.message || 'Failed to fetch assets',
                 pendingRequests: { ...state.pendingRequests, [requestKey]: false }
               }));
+              // Only show error toast after loading is complete
               toast.error(error.response?.data?.message || 'Failed to fetch assets');
             }
           } finally {
@@ -340,6 +344,8 @@ export const useAssetStore = create<AssetState>()(
                 error: 'Failed to fetch asset details',
                 pendingRequests: { ...state.pendingRequests, [requestKey]: false }
               }));
+              // Only show error toast after loading is complete
+              toast.error('Failed to fetch asset details');
               return null;
             }
           } catch (error: any) {
@@ -350,6 +356,7 @@ export const useAssetStore = create<AssetState>()(
                 error: error.response?.data?.message || 'Failed to fetch asset details',
                 pendingRequests: { ...state.pendingRequests, [requestKey]: false }
               }));
+              // Only show error toast after loading is complete
               toast.error(error.response?.data?.message || 'Failed to fetch asset details');
             }
             return null;
