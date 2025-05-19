@@ -79,20 +79,35 @@ export const useAuthStore = create<AuthState>()(
           }
         },
         logout: async () => {
-          // First prepare for logout by canceling requests and clearing local data
-          // Reset Axios defaults and clear any auth headers
+          // Set loading state to indicate logout is in progress
+          set({ isLoading: true });
+          
+          // Immediately clear authentication state
+          // This ensures UI updates happen right away without waiting for API
+          const currentTheme = get().theme;
+          set({ 
+            user: null, 
+            isAuthenticated: false, 
+            theme: currentTheme,
+            error: null
+          });
+          
+          // Reset Axios defaults and clear auth headers
           axios.defaults.headers.common['Authorization'] = '';
           
           // Cancel all pending requests to prevent responses after logout
           const controller = new AbortController();
-          controller.abort();
+          controller.abort('User logged out');
           
           // Clear all session data
           sessionStorage.clear();
           localStorage.removeItem('dashboard-data');
-          
-          // Explicitly remove auth_credentials as requested
           localStorage.removeItem('auth_credentials');
+          
+          // Clear React Query cache if available
+          if (window.__REACT_QUERY_CACHE__) {
+            window.__REACT_QUERY_CACHE__.clear();
+          }
           
           // Clear all application caches
           if ('caches' in window) {
@@ -104,37 +119,26 @@ export const useAuthStore = create<AuthState>()(
           }
           
           try {
-            // Call the logout API endpoint and wait for it to complete
-            await axios.post(`${API_BASE_URL}/auth/logout`, {
+            // Show toast message immediately
+            toast.info('Logged out successfully');
+            
+            // Call the logout API endpoint but don't wait for it
+            // This ensures the user experience is not delayed
+            axios.post(`${API_BASE_URL}/auth/logout`, {
               withCredentials: true
+            }).catch(error => {
+              console.error('Logout API call failed:', error);
+              // Error handling for API call failure (optional, since user is already logged out in UI)
+            }).finally(() => {
+              // Complete the loading state when API call completes (success or failure)
+              set({ isLoading: false });
             });
             
-            // After successful API call, update the state
-            const currentTheme = get().theme;
-            set({ 
-              user: null, 
-              isAuthenticated: false, 
-              theme: currentTheme,
-              error: null
-            });
-            
-            toast.info('Logged out successfully');
-            return; // Successfully logged out
+            return Promise.resolve();
           } catch (error) {
-            console.error('Logout API call failed:', error);
-            
-            // Even if API call fails, we should still reset the authentication state
-            // as we've already cleared local data
-            const currentTheme = get().theme;
-            set({ 
-              user: null, 
-              isAuthenticated: false, 
-              theme: currentTheme,
-              error: null
-            });
-            
-            toast.info('Logged out successfully');
-            return;
+            console.error('Error during logout:', error);
+            set({ isLoading: false });
+            return Promise.resolve();
           }
         },
         checkAuth: async () => {

@@ -10,6 +10,7 @@ export const useProtectedRoute = () => {
   const location = useLocation();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const authChecked = useRef(false);
+  const logoutInProgress = useRef(false);
 
   // Setup axios defaults and interceptors only once
   useEffect(() => {
@@ -20,10 +21,16 @@ export const useProtectedRoute = () => {
     const interceptor = axios.interceptors.response.use(
       response => response,
       error => {
-        // If we get a 401 Unauthorized, log out automatically
-        if (error?.response?.status === 401) {
-          logout();
-          navigate('/login', { replace: true });
+        // If we get a 401 Unauthorized and not already logging out, log out automatically
+        if (error?.response?.status === 401 && !logoutInProgress.current) {
+          logoutInProgress.current = true;
+          logout().then(() => {
+            navigate('/login', { replace: true });
+            // Reset logout flag after redirect completes
+            setTimeout(() => {
+              logoutInProgress.current = false;
+            }, 100);
+          });
         }
         return Promise.reject(error);
       }
@@ -65,9 +72,12 @@ export const useProtectedRoute = () => {
         authChecked.current = true;
         setIsInitialLoading(false);
       } catch (error) {
-        logout();
-        navigate('/login', { replace: true });
-        setIsInitialLoading(false);
+        // Handle authentication error - log out and redirect
+        authChecked.current = false; // Reset so we can try again later if needed
+        logout().then(() => {
+          navigate('/login', { replace: true });
+          setIsInitialLoading(false);
+        });
       }
     };
 

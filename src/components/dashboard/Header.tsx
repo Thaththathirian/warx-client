@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Search, Bell, HelpCircle, Settings, Menu, Moon, Sun } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,6 +22,7 @@ export function Header() {
   const { isOpen, toggleSidebar } = useSidebar();
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Only access theme state after component mounts to avoid hydration mismatch
   useEffect(() => {
@@ -50,8 +50,18 @@ export function Header() {
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login'); // Explicitly redirect to login page after logout
+    if (isLoggingOut) return; // Prevent multiple clicks
+    
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      // Navigate after logout is complete
+      navigate('/login', { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   const getInitials = (name: string = "User") => {
@@ -171,8 +181,12 @@ export function Header() {
               {/* <DropdownMenuItem>Profile</DropdownMenuItem>
               <DropdownMenuItem>Settings</DropdownMenuItem> */}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="text-destructive dark:text-[#f85353]">
-                Sign out
+              <DropdownMenuItem 
+                onClick={handleLogout} 
+                disabled={isLoggingOut}
+                className="text-destructive dark:text-[#f85353]"
+              >
+                {isLoggingOut ? 'Signing out...' : 'Sign out'}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
