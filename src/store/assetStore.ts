@@ -1,4 +1,3 @@
-
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import axios from 'axios';
@@ -200,13 +199,13 @@ export const useAssetStore = create<AssetState>()(
           // Check if data is already loaded and we're not on initial load
           const existingAssets = get().assets;
           if (existingAssets.length > 0 && !get().isInitialLoad && !get().pendingRequests[requestKey]) {
-            // console.log('Using cached assets data');
+            console.log('Using cached assets data');
             return;
           }
           
           // If this exact request is already in progress, don't duplicate it
           if (get().pendingRequests[requestKey]) {
-            // console.log('Skipping duplicate assets request');
+            console.log('Skipping duplicate assets request');
             return;
           }
           
@@ -238,7 +237,8 @@ export const useAssetStore = create<AssetState>()(
                 totalPages: data.total_pages,
                 isLoading: false,
                 isInitialLoad: false,
-                pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+                pendingRequests: { ...state.pendingRequests, [requestKey]: false },
+                isDashboardDataLoaded: true // Mark dashboard data as loaded after successful fetch
               }));
             } else {
               set(state => ({ 
@@ -277,7 +277,7 @@ export const useAssetStore = create<AssetState>()(
           
           // If this exact request is already in progress, don't duplicate it
           if (get().pendingRequests[requestKey]) {
-            // console.log(`Request for asset ${id} already in progress, skipping duplicate`);
+            console.log(`Request for asset ${id} already in progress, skipping duplicate`);
             return get().assetDetail;
           }
           
@@ -287,7 +287,7 @@ export const useAssetStore = create<AssetState>()(
           
           if (targetAsset?._detail && get().detailsLoaded[id]) {
             // We already have this asset's details cached
-            // console.log(`Using cached details for asset ${id}`);
+            console.log(`Using cached details for asset ${id}`);
             set({ assetDetail: targetAsset._detail });
             return targetAsset._detail;
           }
@@ -313,11 +313,6 @@ export const useAssetStore = create<AssetState>()(
             
             if (response.status === 200) {
               const detailData = response.data;
-              
-              // Handle case where torrent data might be missing
-              // if (!detailData.torrent) {
-              //   console.log("No torrent data available for this asset");
-              // }
               
               // Cache the detail in the asset object for future use
               const existingAssets = get().assets;
