@@ -1,9 +1,23 @@
+
 import React, { useEffect, useState, useMemo } from "react";
 import { useAssetStore } from "@/store/assetStore";
 import { PLATFORMS, getPlatformIcon } from "../common/PlatformIcons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+
+// Add proper type definitions
+interface PlatformData {
+  name: string;
+  color_code: string;
+  link_count: number;
+}
+
+interface DetectedPlatform {
+  name: string;
+  color_code?: string;
+  link_count: number;
+}
 
 const PlatformDistributionSummary = () => {
   const { assets } = useAssetStore();
@@ -27,8 +41,8 @@ const PlatformDistributionSummary = () => {
     refetchOnWindowFocus: false
   });
 
-  // Calculate platform distribution data
-  const calculatePlatformSummary = (assetData) => {
+  // Calculate platform distribution data with proper typing
+  const calculatePlatformSummary = (assetData: any[]): PlatformData[] => {
     // Use only assets that already have details loaded
     const assetsWithDetails = assetData.filter(asset => asset._detail);
     
@@ -36,7 +50,7 @@ const PlatformDistributionSummary = () => {
       return [];
     }
     
-    const platformCounts = {};
+    const platformCounts: Record<string, { count: number; color_code: string }> = {};
     
     // Process all assets at once instead of chunking
     assetsWithDetails.forEach(asset => {
@@ -45,7 +59,7 @@ const PlatformDistributionSummary = () => {
       
       // Only process top detected platforms for performance
       const topPlatforms = assetDetail.count.detected.slice(0, 8);
-      topPlatforms.forEach(platform => {
+      topPlatforms.forEach((platform: DetectedPlatform) => {
         if (!platformCounts[platform.name]) {
           platformCounts[platform.name] = { 
             count: 0, 
