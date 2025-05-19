@@ -1,9 +1,11 @@
+
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
 import { useSidebar } from "@/hooks/use-sidebar";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/common/Logo";
 import {
   FiUsers,
   FiLogOut,
@@ -91,9 +93,7 @@ export function AppSidebar() {
         {/* Logo and toggle */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
           <Link to="/dashboard" className="flex items-center">
-            <div className="bg-gradient-to-r from-theme-green-600 to-theme-green-400 w-8 h-8 rounded-md flex items-center justify-center">
-              <FiShield className="text-white" />
-            </div>
+            <Logo size={isOpen ? "32px" : "28px"} />
             {isOpen && (
               <span className="ml-2 font-bold text-xl bg-gradient-to-r from-theme-green-600 to-theme-green-400 bg-clip-text text-transparent">
                 WarX

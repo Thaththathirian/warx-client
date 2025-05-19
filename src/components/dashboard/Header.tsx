@@ -1,9 +1,11 @@
+
 import { useState, useEffect } from "react";
 import { Search, Bell, HelpCircle, Settings, Menu, Moon, Sun } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { Logo } from "@/components/common/Logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -94,6 +96,7 @@ export function Header() {
 
         <div className="hidden md:flex items-center gap-2">
           <div className="flex items-center gap-1.5">
+            <Logo size="24px" />
             <span className="text-xl font-medium bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
               Anti-Piracy
             </span>
