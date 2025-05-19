@@ -105,8 +105,19 @@ export const useAuthStore = create<AuthState>()(
           localStorage.removeItem('auth_credentials');
           
           // Clear React Query cache if available
-          if (window.__REACT_QUERY_CACHE__) {
-            window.__REACT_QUERY_CACHE__.clear();
+          // Safely access and clear any query cache without TypeScript errors
+          try {
+            // Clear any cache from react-query if it exists in the window object
+            if (window && 'queryClient' in window && typeof window.queryClient?.clear === 'function') {
+              window.queryClient.clear();
+            }
+            
+            // For react-query v3 compatibility
+            if (window && 'ReactQueryCacheInstance' in window && typeof window.ReactQueryCacheInstance?.clear === 'function') {
+              window.ReactQueryCacheInstance.clear();
+            }
+          } catch (e) {
+            console.error('Failed to clear query cache:', e);
           }
           
           // Clear all application caches
@@ -122,18 +133,16 @@ export const useAuthStore = create<AuthState>()(
             // Show toast message immediately
             toast.info('Logged out successfully');
             
-            // Call the logout API endpoint but don't wait for it
-            // This ensures the user experience is not delayed
-            axios.post(`${API_BASE_URL}/auth/logout`, {
+            // Call the logout API endpoint and properly wait for the response
+            await axios.post(`${API_BASE_URL}/auth/logout`, {}, {
               withCredentials: true
             }).catch(error => {
               console.error('Logout API call failed:', error);
               // Error handling for API call failure (optional, since user is already logged out in UI)
-            }).finally(() => {
-              // Complete the loading state when API call completes (success or failure)
-              set({ isLoading: false });
             });
             
+            // Complete the loading state
+            set({ isLoading: false });
             return Promise.resolve();
           } catch (error) {
             console.error('Error during logout:', error);
@@ -177,3 +186,15 @@ export const useAuthStore = create<AuthState>()(
     )
   )
 );
+
+// TypeScript declaration to extend Window interface
+declare global {
+  interface Window {
+    queryClient?: {
+      clear: () => void;
+    };
+    ReactQueryCacheInstance?: {
+      clear: () => void;
+    };
+  }
+}

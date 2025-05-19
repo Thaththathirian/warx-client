@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import axios from 'axios';
+import { toast } from 'sonner';
 
 export const useProtectedRoute = () => {
   const { isAuthenticated, isLoading, checkAuth, logout } = useAuthStore();
@@ -24,8 +25,12 @@ export const useProtectedRoute = () => {
         // If we get a 401 Unauthorized and not already logging out, log out automatically
         if (error?.response?.status === 401 && !logoutInProgress.current) {
           logoutInProgress.current = true;
+          
+          // Execute logout with immediate UI feedback
           logout().then(() => {
-            navigate('/login', { replace: true });
+            // Make sure to use replace:true to prevent back navigation to protected routes
+            navigate('/login', { replace: true, state: { from: location } });
+            
             // Reset logout flag after redirect completes
             setTimeout(() => {
               logoutInProgress.current = false;
@@ -40,7 +45,7 @@ export const useProtectedRoute = () => {
     return () => {
       axios.interceptors.response.eject(interceptor);
     };
-  }, [logout, navigate]);
+  }, [logout, navigate, location]);
 
   // Clean up request cache if not authenticated
   useEffect(() => {
@@ -65,7 +70,8 @@ export const useProtectedRoute = () => {
         
         // If we're not authenticated and not on the login page, redirect
         if (!isValid && location.pathname !== '/login') {
-          navigate('/login', { replace: true });
+          // Use replace: true to prevent back navigation to protected routes
+          navigate('/login', { replace: true, state: { from: location } });
         }
         
         // Mark that we've checked auth for this session
@@ -74,15 +80,27 @@ export const useProtectedRoute = () => {
       } catch (error) {
         // Handle authentication error - log out and redirect
         authChecked.current = false; // Reset so we can try again later if needed
-        logout().then(() => {
-          navigate('/login', { replace: true });
-          setIsInitialLoading(false);
-        });
+        
+        // Prevent multiple logout attempts
+        if (!logoutInProgress.current) {
+          logoutInProgress.current = true;
+          
+          logout().then(() => {
+            // Use replace: true to prevent back navigation
+            navigate('/login', { replace: true, state: { from: location } });
+            setIsInitialLoading(false);
+            
+            // Reset logout flag
+            setTimeout(() => {
+              logoutInProgress.current = false;
+            }, 100);
+          });
+        }
       }
     };
 
     verifyAuth();
-  }, [checkAuth, location.pathname, logout, navigate]);
+  }, [checkAuth, location.pathname, logout, navigate, location]);
 
   // Effect to redirect if authentication status changes
   useEffect(() => {
@@ -90,12 +108,16 @@ export const useProtectedRoute = () => {
       if (!isAuthenticated && location.pathname !== '/login') {
         // Clear any cached data
         sessionStorage.clear();
-        navigate('/login', { replace: true });
+        
+        // Use replace: true to prevent back navigation
+        navigate('/login', { replace: true, state: { from: location } });
       } else if (isAuthenticated && location.pathname === '/login') {
-        navigate('/dashboard', { replace: true });
+        // After login, navigate to dashboard or to the requested route
+        const from = location.state?.from?.pathname || '/dashboard';
+        navigate(from, { replace: true });
       }
     }
-  }, [isAuthenticated, isLoading, navigate, location.pathname, isInitialLoading]);
+  }, [isAuthenticated, isLoading, navigate, location, isInitialLoading]);
 
   return { 
     isLoading: isInitialLoading || isLoading, 
