@@ -72,11 +72,11 @@ const Login = () => {
       >
         <motion.div variants={itemVariants} className="mb-6 text-center">
           <h1 className="text-3xl font-bold bg-gradient-to-r from-theme-green-600 to-theme-green-400 bg-clip-text text-transparent mb-2">
-            Anti-Piracy Dashboard
+           Warx Antipiracy
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">
+          {/* <p className="text-gray-600 dark:text-gray-400 text-sm">
             Enter your credentials to sign in
-          </p>
+          </p> */}
         </motion.div>
 
         <motion.div variants={itemVariants}>
@@ -85,7 +85,7 @@ const Login = () => {
             
             <CardHeader className="pb-2">
               <CardTitle>Sign In</CardTitle>
-              <CardDescription>Access your dashboard</CardDescription>
+              {/* <CardDescription>Access your dashboard</CardDescription> */}
             </CardHeader>
             
             <form onSubmit={handleSubmit}>
@@ -165,9 +165,9 @@ const Login = () => {
           </Card>
         </motion.div>
 
-        <motion.div variants={itemVariants} className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400 bg-white/50 dark:bg-black/20 p-3 rounded-md shadow-sm">
+        {/* <motion.div variants={itemVariants} className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400 bg-white/50 dark:bg-black/20 p-3 rounded-md shadow-sm">
           <p>Demo credentials: john.smith@company.com / newpassword123</p>
-        </motion.div>
+        </motion.div> */}
       </motion.div>
     </div>
   );

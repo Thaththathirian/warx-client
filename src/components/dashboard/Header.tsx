@@ -98,7 +98,7 @@ export function Header() {
           <div className="flex items-center gap-1.5">
             <Logo size="24px" />
             <span className="text-xl font-medium bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              Anti-Piracy
+              Warx Antipiracy
             </span>
           </div>
         </div>

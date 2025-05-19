@@ -47,7 +47,7 @@ const Index = () => {
         transition={{ delay: 0.3, duration: 0.5 }}
         className="text-4xl font-bold text-white mb-2"
       >
-        Anti-Piracy Dashboard
+        Antipiracy Dashboard
       </motion.h1>
       
       <motion.p
