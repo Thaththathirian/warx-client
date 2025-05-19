@@ -69,8 +69,8 @@ const PlatformDistributionSummary = () => {
 
   // Determine responsive grid columns based on platform count
   const gridCols = platformSummary.length <= 4 ? 
-    "grid-cols-1 sm:grid-cols-2 md:grid-cols-4" : 
-    "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+    "grid-cols-1 md:grid-cols-2 lg:grid-cols-4" : 
+    "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
     
   // Icons for status types - mapping the labels to their corresponding icons
   const statusIcons = {
@@ -101,7 +101,7 @@ const PlatformDistributionSummary = () => {
       <div className="font-semibold text-base mb-3">Social Media Platform Distribution</div>
 
       {/* Platform Distribution Boxes */}
-      <div className={`grid ${gridCols} gap-3`}>
+      <div className={`grid ${gridCols} gap-y-3 gap-x-6`}>
         {platformSummary.map((platform) => {
           // Generate a gradient using the platform color
           const backgroundColor = platform.color_code;
