@@ -25,7 +25,7 @@ interface ReportState {
   isLoading: boolean;
   error: string | null;
   dataLoaded: boolean;
-  getReports: () => Promise<void>;
+  getReports: (force?: boolean) => Promise<void>;
   addReport: (link: string) => Promise<boolean>;
 }
 
@@ -44,9 +44,9 @@ export const useReportStore = create<ReportState>()(
         error: null,
         dataLoaded: false,
 
-        getReports: async () => {
-          // Skip fetch if data is already loaded
-          if (get().dataLoaded && get().reports.length > 0) {
+        getReports: async (force = false) => {
+          // Skip fetch if data is already loaded, unless force is true
+          if (!force && get().dataLoaded && get().reports.length > 0) {
             console.log('Using cached reports data');
             return;
           }
@@ -86,15 +86,8 @@ export const useReportStore = create<ReportState>()(
             
             if (response.status === 200) {
               toast.success('Report added successfully');
-              // Add the new report to the existing reports instead of refetching all
-              if (response.data.external_report) {
-                set(state => ({
-                  reports: [...state.reports, response.data.external_report],
-                  isLoading: false
-                }));
-              } else {
-                await get().getReports();
-              }
+              await get().getReports(true); // Always fetch latest reports
+              set({ isLoading: false });
               return true;
             } else {
               set({ isLoading: false, error: 'Failed to add report' });

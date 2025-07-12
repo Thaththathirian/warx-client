@@ -37,7 +37,7 @@ export function AssetGrid({ onAssetClick }: AssetGridProps) {
     if (onAssetClick) {
       onAssetClick(asset);
     } else {
-      navigate(`/assets/${asset.id}`);
+      navigate(`/asset/${asset.id}`);
     }
   };
 

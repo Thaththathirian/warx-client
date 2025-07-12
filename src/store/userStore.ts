@@ -28,7 +28,7 @@ interface UsersState {
   limit: number;
   searchQuery: string;
   dataLoaded: boolean;
-  getEmployees: (page?: number, limit?: number, search?: string) => Promise<void>;
+  getEmployees: (page?: number, limit?: number, search?: string, force?: boolean) => Promise<void>;
   getEmployee: (id: number) => Promise<void>;
   addEmployee: (employee: {
     name: string;
@@ -89,9 +89,9 @@ export const useUsersStore = create<UsersState>()(
           get().getEmployees(page, get().limit, get().searchQuery);
         },
 
-        getEmployees: async (page = 1, limit = 10, search = '') => {
-          // Check if data is already loaded for subsequent calls
-          if (get().dataLoaded && get().employees.length > 0) {
+        getEmployees: async (page = 1, limit = 10, search = '', force = false) => {
+          // Check if data is already loaded for subsequent calls, unless force is true
+          if (!force && get().dataLoaded && get().employees.length > 0) {
             console.log('Using cached employees data');
             return;
           }
@@ -162,7 +162,8 @@ export const useUsersStore = create<UsersState>()(
             
             if (response.status === 200) {
               toast.success('Employee added successfully');
-              await get().getEmployees(); // Refresh the list
+              const { limit, searchQuery } = get();
+              await get().getEmployees(1, limit, searchQuery, true); // Use current limit and search
               set({ isLoading: false });
             } else {
               set({ isLoading: false, error: 'Failed to add employee' });

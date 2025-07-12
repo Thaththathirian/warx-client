@@ -40,7 +40,7 @@ const AssetDetail = () => {
   }, [id, getAssetDetail, isAuthLoading]);
 
   const handleBack = () => {
-    navigate('/assets');
+    navigate('/asset');
   };
   
   if (isAuthLoading || initialLoading) {

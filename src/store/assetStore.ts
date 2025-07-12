@@ -160,7 +160,7 @@ interface AssetState {
   pendingRequests: Record<string, boolean>; // Track ongoing requests to prevent duplicates
   isDashboardDataLoaded: boolean;
   isInitialLoad: boolean;
-  getAssets: (page?: number, limit?: number) => Promise<void>;
+  getAssets: (page?: number, limit?: number, force?: boolean) => Promise<void>;
   selectAsset: (asset: Asset | null) => void;
   getAssetDetail: (id: number) => Promise<AssetDetail | null>;
   processAssetsData: () => { platformStats: any[], detectionData: any[] };
@@ -193,12 +193,12 @@ export const useAssetStore = create<AssetState>()(
         isDashboardDataLoaded: false,
         isInitialLoad: true,
 
-        getAssets: async (page = 1, limit = 10) => {
+        getAssets: async (page = 1, limit = 10, force = false) => {
           const requestKey = `assets_${page}_${limit}`;
           
-          // Check if data is already loaded and we're not on initial load
+          // Check if data is already loaded and we're not on initial load, unless force is true
           const existingAssets = get().assets;
-          if (existingAssets.length > 0 && !get().isInitialLoad && !get().pendingRequests[requestKey]) {
+          if (!force && existingAssets.length > 0 && !get().isInitialLoad && !get().pendingRequests[requestKey]) {
             console.log('Using cached assets data');
             return;
           }

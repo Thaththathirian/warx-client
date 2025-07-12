@@ -56,7 +56,7 @@ const Assets = () => {
     <DashboardLayout>
       <div className="container mx-auto p-4">
         <h1 className="text-2xl font-bold mb-6">Content Assets</h1>
-        <AssetGrid onAssetClick={(asset) => navigate(`/assets/${asset.id}`)} />
+        <AssetGrid onAssetClick={(asset) => navigate(`/asset/${asset.id}`)} />
       </div>
     </DashboardLayout>
   );

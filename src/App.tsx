@@ -76,8 +76,8 @@ const AppRoutes = () => {
       <Route path="/dashboard/:page" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
-      <Route path="/assets" element={<ProtectedRoute><Assets /></ProtectedRoute>} />
-      <Route path="/assets/:id" element={<ProtectedRoute><AssetDetail /></ProtectedRoute>} />
+      <Route path="/asset" element={<ProtectedRoute><Assets /></ProtectedRoute>} />
+      <Route path="/asset/:id" element={<ProtectedRoute><AssetDetail /></ProtectedRoute>} />
       
       {/* Catch all route */}
       <Route path="*" element={<NotFound />} />

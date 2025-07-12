@@ -70,7 +70,7 @@ const Users = () => {
   }, [getEmployees, isAuthLoading]);
 
   const handleRefresh = () => {
-    getEmployees();
+    getEmployees(1, 10, '', true); // force refresh
   };
 
   if (isAuthLoading || (isLoading && !dataLoaded)) {

@@ -30,7 +30,7 @@ export function AppSidebar() {
       icon: <FiGrid className="h-5 w-5" />,
       path: "/dashboard",
     },
-    { name: "Assets", icon: <FiImage className="h-5 w-5" />, path: "/assets" },
+    { name: "Assets", icon: <FiImage className="h-5 w-5" />, path: "/asset" },
     {
       name: "Report",
       icon: <FiFileText className="h-5 w-5" />,

@@ -64,12 +64,12 @@ const Reports = () => {
   
   useEffect(() => {
     if (!isAuthLoading) {
-      getReports();
+      getReports(true); // force fetch on mount
     }
   }, [getReports, isAuthLoading]);
 
   const handleRefresh = () => {
-    getReports();
+    getReports(true); // force fetch on refresh
   };
 
   if (isAuthLoading || (isLoading && !dataLoaded)) {

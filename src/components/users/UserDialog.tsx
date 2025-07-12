@@ -93,6 +93,8 @@ export function UserDialog({ user, open, onOpenChange, mode }: UserDialogProps) 
         });
 
         toast.success('New user created successfully');
+        onOpenChange(false);
+        form.reset();
       } else if (mode === 'edit' && user) {
         await updateEmployee(user.id, {
           name: values.name,
@@ -103,9 +105,10 @@ export function UserDialog({ user, open, onOpenChange, mode }: UserDialogProps) 
         });
 
         toast.success('User updated successfully');
+        onOpenChange(false);
+        form.reset();
       }
       
-      onOpenChange(false);
     } catch (error) {
       toast.error('An error occurred while saving the user');
     }
@@ -223,6 +226,7 @@ export function UserDialog({ user, open, onOpenChange, mode }: UserDialogProps) 
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
+                disabled={isLoading}
               >
                 Cancel
               </Button>

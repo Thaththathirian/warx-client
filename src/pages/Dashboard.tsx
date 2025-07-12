@@ -45,6 +45,7 @@ const Dashboard = () => {
   );
   const [detailsLoaded, setDetailsLoaded] = useState(false);
   const [loadingFinished, setLoadingFinished] = useState(false);
+  const [hasTried, setHasTried] = useState(false);
   
   // Use refs to prevent duplicate asset loading
   const assetsFetched = useRef(false);
@@ -58,7 +59,7 @@ const Dashboard = () => {
   };
 
   // Load initial assets with useCallback to prevent re-creation
-  const loadAssets = useCallback(async () => {
+  const loadAssets = useCallback(async (force = false) => {
     if (!user || assetsFetched.current) {
       return;
     }
@@ -66,17 +67,20 @@ const Dashboard = () => {
     try {
       assetsFetched.current = true;
       // Get assets with a smaller batch size to prevent browser freezes
-      await getAssets(1, 20);
+      await getAssets(1, 20, force);
       setContent(`Welcome, ${user.name}! No more Guessing...`);
     } catch (error) {
       console.error("Error loading dashboard data:", error);
-      toast.error("Failed to load dashboard data");
+      if (hasTried) {
+        toast.error("Failed to load dashboard data");
+      }
     }
-  }, [user, getAssets]);
+    setHasTried(true);
+  }, [user, getAssets, hasTried]);
 
   // Load initial assets
   useEffect(() => {
-    loadAssets();
+    loadAssets(true); // force fetch on mount
   }, [loadAssets]);
 
   // Load asset details in parallel, but only once

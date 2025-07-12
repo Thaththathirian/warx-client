@@ -30,6 +30,8 @@ export function ReportForm() {
     const success = await addReport(link);
     if (success) {
       setLink('');
+    } else {
+      setError('Failed to add report. Please try again.');
     }
   };
 
