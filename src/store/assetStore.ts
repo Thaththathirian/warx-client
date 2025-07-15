@@ -209,49 +209,42 @@ export const useAssetStore = create<AssetState>()(
             return;
           }
           
-          // Cancel any pending requests before making a new one
-          if (abortController) {
-            abortController.abort();
-          }
-          abortController = new AbortController();
-          
           set(state => ({ 
             pendingRequests: { ...state.pendingRequests, [requestKey]: true },
             isLoading: state.isInitialLoad, // Only show loading state on initial load
             error: null 
           }));
           
-          try {
-            const response = await axios.get(`${API_BASE_URL}/company/get_assets`, {
-              params: { page, limit },
-              withCredentials: true,
-              signal: abortController.signal
-            });
-            
-            if (response.status === 200) {
-              const data = response.data;
-              set(state => ({
-                assets: data.assets,
-                totalAssets: data.total,
-                currentPage: data.page,
-                totalPages: data.total_pages,
-                isLoading: false,
-                isInitialLoad: false,
-                pendingRequests: { ...state.pendingRequests, [requestKey]: false },
-                isDashboardDataLoaded: true // Mark dashboard data as loaded after successful fetch
-              }));
-            } else {
-              set(state => ({ 
-                isLoading: false, 
-                error: 'Failed to fetch assets',
-                pendingRequests: { ...state.pendingRequests, [requestKey]: false }
-              }));
-              // Only show error toast after loading is complete
-              toast.error('Failed to fetch assets');
-            }
-          } catch (error: any) {
-            // Don't show error if it's an abort error (cancelled on purpose)
-            if (error.name !== 'AbortError') {
+          const makeRequest = async (retryCount = 0) => {
+            try {
+              const response = await axios.get(`${API_BASE_URL}/company/get_assets`, {
+                params: { page, limit },
+                withCredentials: true
+              });
+              
+              if (response.status === 200) {
+                const data = response.data;
+                set(state => ({
+                  assets: data.assets,
+                  totalAssets: data.total,
+                  currentPage: data.page,
+                  totalPages: data.total_pages,
+                  isLoading: false,
+                  isInitialLoad: false,
+                  pendingRequests: { ...state.pendingRequests, [requestKey]: false },
+                  isDashboardDataLoaded: true // Mark dashboard data as loaded after successful fetch
+                }));
+              } else {
+                throw new Error('Failed to fetch assets');
+              }
+            } catch (error: any) {
+              // Retry logic for 403/401 errors (authentication issues)
+              if ((error.response?.status === 403 || error.response?.status === 401) && retryCount < 2) {
+                console.log(`Authentication error, retrying in 1 second... (attempt ${retryCount + 1})`);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                return makeRequest(retryCount + 1);
+              }
+              
               set(state => ({
                 isLoading: false,
                 error: error.response?.data?.message || 'Failed to fetch assets',
@@ -260,9 +253,9 @@ export const useAssetStore = create<AssetState>()(
               // Only show error toast after loading is complete
               toast.error(error.response?.data?.message || 'Failed to fetch assets');
             }
-          } finally {
-            abortController = null;
-          }
+          };
+          
+          await makeRequest();
         },
 
         selectAsset: (asset: Asset | null) => {
@@ -292,12 +285,6 @@ export const useAssetStore = create<AssetState>()(
             return targetAsset._detail;
           }
           
-          // Cancel any pending detail requests before making a new one
-          if (abortController) {
-            abortController.abort();
-          }
-          abortController = new AbortController();
-          
           // Otherwise, fetch the details
           set(state => ({ 
             pendingRequests: { ...state.pendingRequests, [requestKey]: true },
@@ -305,35 +292,45 @@ export const useAssetStore = create<AssetState>()(
             error: null 
           }));
           
-          try {        
-            const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
-              withCredentials: true,
-              signal: abortController.signal
-            });
-            
-            if (response.status === 200) {
-              const detailData = response.data;
+          const makeRequest = async (retryCount = 0) => {
+            try {        
+              const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
+                withCredentials: true
+              });
               
-              // Cache the detail in the asset object for future use
-              const existingAssets = get().assets;
-              const updatedAssets = existingAssets.map(asset => 
-                asset.id === id ? { ...asset, _detail: detailData } : asset
-              );
+              if (response.status === 200) {
+                const detailData = response.data;
+                
+                // Cache the detail in the asset object for future use
+                const existingAssets = get().assets;
+                const updatedAssets = existingAssets.map(asset => 
+                  asset.id === id ? { ...asset, _detail: detailData } : asset
+                );
+                
+                set(state => ({
+                  assetDetail: detailData,
+                  assets: updatedAssets,
+                  isLoadingDetail: false,
+                  // Mark this asset as having its details loaded
+                  detailsLoaded: {
+                    ...state.detailsLoaded,
+                    [id]: true
+                  },
+                  pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+                }));
+                
+                return detailData;
+              } else {
+                throw new Error('Failed to fetch asset details');
+              }
+            } catch (error: any) {
+              // Retry logic for 403/401 errors (authentication issues)
+              if ((error.response?.status === 403 || error.response?.status === 401) && retryCount < 2) {
+                console.log(`Authentication error for asset ${id}, retrying in 1 second... (attempt ${retryCount + 1})`);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                return makeRequest(retryCount + 1);
+              }
               
-              set(state => ({
-                assetDetail: detailData,
-                assets: updatedAssets,
-                isLoadingDetail: false,
-                // Mark this asset as having its details loaded
-                detailsLoaded: {
-                  ...state.detailsLoaded,
-                  [id]: true
-                },
-                pendingRequests: { ...state.pendingRequests, [requestKey]: false }
-              }));
-              
-              return detailData;
-            } else {
               set(state => ({ 
                 isLoadingDetail: false, 
                 error: 'Failed to fetch asset details',
@@ -343,21 +340,10 @@ export const useAssetStore = create<AssetState>()(
               toast.error('Failed to fetch asset details');
               return null;
             }
-          } catch (error: any) {
-            // Don't show error if it's an abort error (cancelled on purpose)
-            if (error.name !== 'AbortError') {
-              set(state => ({
-                isLoadingDetail: false,
-                error: error.response?.data?.message || 'Failed to fetch asset details',
-                pendingRequests: { ...state.pendingRequests, [requestKey]: false }
-              }));
-              // Only show error toast after loading is complete
-              toast.error(error.response?.data?.message || 'Failed to fetch asset details');
-            }
-            return null;
-          } finally {
-            abortController = null;
-          }
+          };
+          
+          const result = await makeRequest();
+          return result;
         },
 
         // Process data for all assets (used by dashboard)

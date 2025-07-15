@@ -32,7 +32,7 @@ interface DetectionDataPoint {
 }
 
 const Dashboard = () => {
-  const { isLoading: isAuthLoading } = useProtectedRoute();
+  const { isLoading: isAuthLoading, isAuthenticated } = useProtectedRoute();
   const { user } = useAuthStore();
   const { assets, getAssets, getAssetDetail, isInitialLoad, isLoading } =
     useAssetStore();
@@ -80,10 +80,17 @@ const Dashboard = () => {
 
   // Load initial assets
   useEffect(() => {
-    loadAssets(true); // force fetch on mount
-  }, [loadAssets]);
+    if (isAuthenticated) {
+      // Add a small delay to ensure session is fully established
+      const timer = setTimeout(() => {
+        loadAssets(true); // force fetch on mount
+      }, 500); // 500ms delay
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, loadAssets]);
 
-  // Load asset details in parallel, but only once
+  // Load asset details sequentially, but only once AND after assets are loaded
   const loadAssetDetails = useCallback(async () => {
     if (!assets || assets.length === 0 || detailsFetched.current) {
       return;
@@ -92,14 +99,23 @@ const Dashboard = () => {
     try {
       detailsFetched.current = true;
 
-      // Create an array of promises to load all asset details - but limit to first 5 to avoid excessive requests
-      const assetsToLoad = assets.slice(0, 5);
-      const detailPromises = assetsToLoad.map((asset) =>
-        getAssetDetail(asset.id)
-      );
+      // Add delay before fetching details to ensure session is stable
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      // Wait for all details to be loaded
-      await Promise.all(detailPromises);
+      // Load asset details sequentially instead of parallel to prevent conflicts
+      const assetsToLoad = assets.slice(0, 5);
+      
+      for (const asset of assetsToLoad) {
+        try {
+          await getAssetDetail(asset.id);
+          // Add small delay between each request to prevent overwhelming the server
+          await new Promise(resolve => setTimeout(resolve, 200));
+        } catch (error) {
+          console.error(`Error loading asset ${asset.id} details:`, error);
+          // Continue with other assets even if one fails
+        }
+      }
+      
       setDetailsLoaded(true);
 
       // Add a small delay before showing content to allow for animations
