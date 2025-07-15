@@ -92,6 +92,7 @@ export function UserDialog({ user, open, onOpenChange, mode }: UserDialogProps) 
           phone: values.phone || undefined,
         });
 
+        // Only close popup and reset form on success
         toast.success('New user created successfully');
         onOpenChange(false);
         form.reset();
@@ -104,13 +105,43 @@ export function UserDialog({ user, open, onOpenChange, mode }: UserDialogProps) 
           status: values.status,
         });
 
+        // Only close popup and reset form on success
         toast.success('User updated successfully');
         onOpenChange(false);
         form.reset();
       }
       
-    } catch (error) {
+    } catch (error: any) {
+      // Handle backend validation errors - keep popup open
+      if (error?.response?.data?.errors) {
+        const errors = error.response.data.errors;
+        
+        // Check for email uniqueness error - handle the specific backend message
+        const emailError = errors.find((err: string) => 
+          err.toLowerCase().includes('email') && 
+          (err.toLowerCase().includes('unique') || 
+           err.toLowerCase().includes('already') || 
+           err.toLowerCase().includes('must contain a unique value'))
+        );
+        
+        if (emailError) {
+          form.setError('email', {
+            type: 'manual',
+            message: 'Email already taken'
+          });
+          return; // Keep popup open
+        }
+        
+        // Handle other validation errors
+        if (errors.length > 0) {
+          toast.error(errors[0]);
+          return; // Keep popup open
+        }
+      }
+      
+      // Generic error fallback - keep popup open
       toast.error('An error occurred while saving the user');
+      // Don't close popup on error
     }
   };
 

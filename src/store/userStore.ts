@@ -161,19 +161,20 @@ export const useUsersStore = create<UsersState>()(
             );
             
             if (response.status === 200) {
-              toast.success('Employee added successfully');
               const { limit, searchQuery } = get();
               await get().getEmployees(1, limit, searchQuery, true); // Use current limit and search
               set({ isLoading: false });
             } else {
               set({ isLoading: false, error: 'Failed to add employee' });
+              throw new Error('Failed to add employee');
             }
           } catch (error: any) {
             set({
               isLoading: false,
               error: error.response?.data?.message || 'Failed to add employee'
             });
-            toast.error(error.response?.data?.message || 'Failed to add employee');
+            // Don't show toast here - let the dialog handle it
+            throw error; // Re-throw the error so the dialog can catch it
           }
         },
 
