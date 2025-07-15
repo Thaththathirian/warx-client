@@ -94,7 +94,7 @@ export function AssetHeader({
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back to all assets
         </Button>
-        <Badge variant={asset.status === "active" ? "success" : "outline"}>
+        <Badge variant={asset.status === "active" ? "success" : "inactive"}>
           {asset.status}
         </Badge>
       </div>

@@ -132,12 +132,17 @@ export function UserTable() {
   };
 
   const handleLimitChange = (value: string) => {
+    console.log('handleLimitChange called with value:', value);
     setLimit(parseInt(value));
   };
 
   const handlePageChange = (page: number) => {
+    console.log('handlePageChange called with page:', page, 'totalPages:', totalPages);
     if (page > 0 && page <= totalPages) {
+      console.log('Setting current page to:', page);
       setCurrentPage(page);
+    } else {
+      console.log('Page change rejected - invalid page number');
     }
   };
 
@@ -264,7 +269,7 @@ export function UserTable() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={employee.status === 'active' ? 'success' : 'secondary'}>
+                    <Badge variant={employee.status === 'active' ? 'success' : 'inactive'}>
                       {employee.status}
                     </Badge>
                   </TableCell>

@@ -261,12 +261,12 @@ export function UserDialog({ user, open, onOpenChange, mode }: UserDialogProps) 
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading} className="flex items-center justify-center min-w-[120px]">
                 {isLoading ? (
-                  <>
-                    <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></span>
-                    Saving...
-                  </>
+                  <div className="flex items-center justify-center w-full">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></span>
+                    <span>Saving...</span>
+                  </div>
                 ) : mode === 'add' ? 'Create User' : 'Save Changes'}
               </Button>
             </DialogFooter>

@@ -76,26 +76,30 @@ export const useUsersStore = create<UsersState>()(
 
         setSearchQuery: (query: string) => {
           set({ searchQuery: query });
-          get().getEmployees(1, get().limit, query);
+          get().getEmployees(1, get().limit, query, true); // Force refresh when changing search
         },
 
         setLimit: (limit: number) => {
+          console.log('setLimit called with limit:', limit);
           set({ limit });
-          get().getEmployees(1, limit, get().searchQuery);
+          get().getEmployees(1, limit, get().searchQuery, true); // Force refresh when changing limit
         },
 
         setCurrentPage: (page: number) => {
+          console.log('setCurrentPage called with page:', page);
           set({ currentPage: page });
-          get().getEmployees(page, get().limit, get().searchQuery);
+          get().getEmployees(page, get().limit, get().searchQuery, true); // Force refresh when changing pages
         },
 
         getEmployees: async (page = 1, limit = 10, search = '', force = false) => {
-          // Check if data is already loaded for subsequent calls, unless force is true
-          if (!force && get().dataLoaded && get().employees.length > 0) {
+          console.log('getEmployees called with:', { page, limit, search, force });
+          // Only use cache for initial load, not for pagination/search/limit changes
+          if (!force && get().dataLoaded && get().employees.length > 0 && page === 1 && limit === get().limit && search === get().searchQuery) {
             console.log('Using cached employees data');
             return;
           }
           
+          console.log('Making API call to fetch employees');
           set({ isLoading: true, error: null });
           try {
             // Construct the URL with query parameters
@@ -104,11 +108,13 @@ export const useUsersStore = create<UsersState>()(
               url += `&search=${encodeURIComponent(search)}`;
             }
 
+            console.log('API URL:', url);
             const response = await axios.get(url, {
               withCredentials: true
             });
             
             if (response.status === 200) {
+              console.log('API response:', response.data);
               set({
                 employees: response.data.employees,
                 totalEmployees: response.data.total,
@@ -122,6 +128,7 @@ export const useUsersStore = create<UsersState>()(
               set({ isLoading: false, error: 'Failed to fetch employees' });
             }
           } catch (error: any) {
+            console.error('API error:', error);
             set({
               isLoading: false,
               error: error.response?.data?.message || 'Failed to fetch employees'

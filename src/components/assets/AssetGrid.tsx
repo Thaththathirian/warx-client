@@ -115,7 +115,7 @@ export function AssetGrid({ onAssetClick }: AssetGridProps) {
 
               <div className="absolute top-2 right-2">
                 <Badge
-                  variant={asset.status === "active" ? "success" : "outline"}
+                  variant={asset.status === "active" ? "success" : "inactive"}
                 >
                   {asset.status}
                 </Badge>

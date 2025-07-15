@@ -5,6 +5,7 @@ import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { useAssetStore } from '@/store/assetStore';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import AssetDetailSkeleton from '@/components/assets/AssetDetailSkeleton';
+import { useAuthStore } from '@/store/authStore';
 
 // Import component for the Asset Detail - using named export
 import { AssetDetail as AssetDetailContent } from '@/components/assets/AssetDetail';
@@ -14,15 +15,27 @@ const AssetDetail = () => {
   const navigate = useNavigate();
   const { isLoading: isAuthLoading } = useProtectedRoute();
   const { getAssetDetail, assetDetail, isLoadingDetail } = useAssetStore();
+  const { isAuthenticated } = useAuthStore();
   const [initialLoading, setInitialLoading] = useState(true);
 
   useEffect(() => {
     const loadAsset = async () => {
-      if (!id) return;
+      if (!id) {
+        setInitialLoading(false);
+        return;
+      }
       
       try {
+        // Add timeout to prevent infinite loading
+        const timeoutId = setTimeout(() => {
+          console.error('Asset loading timeout');
+          setInitialLoading(false);
+        }, 10000); // 10 second timeout
+        
         // Check if we already have this asset's details
         await getAssetDetail(parseInt(id));
+        
+        clearTimeout(timeoutId);
         
         // Add a small delay to allow for animations
         setTimeout(() => {
@@ -34,10 +47,13 @@ const AssetDetail = () => {
       }
     };
     
-    if (!isAuthLoading) {
+    if (!isAuthLoading && isAuthenticated) {
       loadAsset();
+    } else if (!isAuthenticated && !isAuthLoading) {
+      // If not authenticated and auth loading is done, set loading to false
+      setInitialLoading(false);
     }
-  }, [id, getAssetDetail, isAuthLoading]);
+  }, [id, getAssetDetail, isAuthLoading, isAuthenticated]);
 
   const handleBack = () => {
     navigate('/asset');
