@@ -219,7 +219,8 @@ export const useAssetStore = create<AssetState>()(
             try {
               const response = await axios.get(`${API_BASE_URL}/company/get_assets`, {
                 params: { page, limit },
-                withCredentials: true
+                withCredentials: true,
+                timeout: 15000 // 15 second timeout for better reliability
               });
               
               if (response.status === 200) {
@@ -238,11 +239,34 @@ export const useAssetStore = create<AssetState>()(
                 throw new Error('Failed to fetch assets');
               }
             } catch (error: any) {
-              // Retry logic for 403/401 errors (authentication issues)
-              if ((error.response?.status === 403 || error.response?.status === 401) && retryCount < 2) {
-                console.log(`Authentication error, retrying in 1 second... (attempt ${retryCount + 1})`);
-                await new Promise(resolve => setTimeout(resolve, 1000));
-                return makeRequest(retryCount + 1);
+              // Handle authentication errors more gracefully
+              if (error.response?.status === 401 || error.response?.status === 403) {
+                console.log(`Authentication error in getAssets (attempt ${retryCount + 1})`);
+                
+                // Only retry once for auth errors to prevent cascading failures
+                if (retryCount < 1) {
+                  console.log('Retrying assets request after auth error...');
+                  await new Promise(resolve => setTimeout(resolve, 3000)); // 3 second delay
+                  return makeRequest(retryCount + 1);
+                } else {
+                  console.log('Max retries reached for auth error, not logging out');
+                  set(state => ({
+                    isLoading: false,
+                    error: 'Authentication required. Please log in again.',
+                    pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+                  }));
+                  // Don't show error toast for auth errors to prevent user confusion
+                  return;
+                }
+              }
+              
+              // Handle network errors
+              if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+                console.log('Request timeout, retrying...');
+                if (retryCount < 2) {
+                  await new Promise(resolve => setTimeout(resolve, 2000));
+                  return makeRequest(retryCount + 1);
+                }
               }
               
               set(state => ({
@@ -250,8 +274,10 @@ export const useAssetStore = create<AssetState>()(
                 error: error.response?.data?.message || 'Failed to fetch assets',
                 pendingRequests: { ...state.pendingRequests, [requestKey]: false }
               }));
-              // Only show error toast after loading is complete
-              toast.error(error.response?.data?.message || 'Failed to fetch assets');
+              // Only show error toast for non-auth errors
+              if (error.response?.status !== 401 && error.response?.status !== 403) {
+                toast.error(error.response?.data?.message || 'Failed to fetch assets');
+              }
             }
           };
           
@@ -295,7 +321,8 @@ export const useAssetStore = create<AssetState>()(
           const makeRequest = async (retryCount = 0) => {
             try {        
               const response = await axios.get(`${API_BASE_URL}/company/get_asset/${id}`, {
-                withCredentials: true
+                withCredentials: true,
+                timeout: 15000 // 15 second timeout for better reliability
               });
               
               if (response.status === 200) {
@@ -324,11 +351,34 @@ export const useAssetStore = create<AssetState>()(
                 throw new Error('Failed to fetch asset details');
               }
             } catch (error: any) {
-              // Retry logic for 403/401 errors (authentication issues)
-              if ((error.response?.status === 403 || error.response?.status === 401) && retryCount < 2) {
-                console.log(`Authentication error for asset ${id}, retrying in 1 second... (attempt ${retryCount + 1})`);
-                await new Promise(resolve => setTimeout(resolve, 1000));
-                return makeRequest(retryCount + 1);
+              // Handle authentication errors more gracefully
+              if (error.response?.status === 401 || error.response?.status === 403) {
+                console.log(`Authentication error in getAssetDetail for asset ${id} (attempt ${retryCount + 1})`);
+                
+                // Only retry once for auth errors to prevent cascading failures
+                if (retryCount < 1) {
+                  console.log('Retrying asset detail request after auth error...');
+                  await new Promise(resolve => setTimeout(resolve, 3000)); // 3 second delay
+                  return makeRequest(retryCount + 1);
+                } else {
+                  console.log('Max retries reached for auth error, not logging out');
+                  set(state => ({ 
+                    isLoadingDetail: false, 
+                    error: 'Authentication required. Please log in again.',
+                    pendingRequests: { ...state.pendingRequests, [requestKey]: false }
+                  }));
+                  // Don't show error toast for auth errors to prevent user confusion
+                  return null;
+                }
+              }
+              
+              // Handle network errors
+              if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+                console.log('Request timeout, retrying...');
+                if (retryCount < 2) {
+                  await new Promise(resolve => setTimeout(resolve, 2000));
+                  return makeRequest(retryCount + 1);
+                }
               }
               
               set(state => ({ 
@@ -336,8 +386,10 @@ export const useAssetStore = create<AssetState>()(
                 error: 'Failed to fetch asset details',
                 pendingRequests: { ...state.pendingRequests, [requestKey]: false }
               }));
-              // Only show error toast after loading is complete
-              toast.error('Failed to fetch asset details');
+              // Only show error toast for non-auth errors
+              if (error.response?.status !== 401 && error.response?.status !== 403) {
+                toast.error('Failed to fetch asset details');
+              }
               return null;
             }
           };
