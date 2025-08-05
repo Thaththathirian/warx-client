@@ -231,12 +231,12 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               >
                 Overview
               </TabsTrigger>
-              <TabsTrigger 
+              {/* <TabsTrigger 
                 value="torrents" 
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
               >
                 Torrent Data
-              </TabsTrigger>
+              </TabsTrigger> */}
               {/* <TabsTrigger 
                 value="links" 
                 className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 rounded-md"
@@ -251,7 +251,7 @@ export function AssetDetail({ asset, onBack }: AssetDetailProps) {
               setTimeframe={setTimeframe} 
               colors={COLORS}
             />
-            <TorrentsTabContent />
+            {/* <TorrentsTabContent /> */}
             <LinksTabContent 
               assetDetail={assetDetail} 
               detectionData={activityData} 

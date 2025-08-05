@@ -515,8 +515,8 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
-          {/* Torrent Summary */}
-          {detailsLoaded && <DashboardTorrentSummary />}
+          {/* Torrent Summary - Commented out as requested */}
+          {/* {detailsLoaded && <DashboardTorrentSummary />} */}
         </div>
       </div>
     </DashboardLayout>
