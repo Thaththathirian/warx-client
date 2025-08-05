@@ -62,7 +62,7 @@ export function ReportTable() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>ID</TableHead>
+            <TableHead>SI No.</TableHead>
             <TableHead>Link</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Submitted</TableHead>
@@ -70,9 +70,9 @@ export function ReportTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {reports.map((report) => (
+          {reports.map((report, index) => (
             <TableRow key={report.id}>
-              <TableCell className="font-medium">{report.id}</TableCell>
+              <TableCell className="font-medium">{index + 1}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-1 max-w-xs overflow-hidden">
                   <a 
